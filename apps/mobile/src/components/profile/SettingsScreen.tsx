@@ -28,6 +28,7 @@ type SettingsScreenProps = {
   onEditProfile: () => void;
   onDeleteAccount: () => void;
   onSafetyCentre: () => void;
+  onNotifications: () => void;
 };
 
 export function SettingsScreen({
@@ -38,6 +39,7 @@ export function SettingsScreen({
   onEditProfile,
   onDeleteAccount,
   onSafetyCentre,
+  onNotifications,
 }: SettingsScreenProps) {
   const { profile, loading, saving, error, reload, update } = useMyProfile(repository, hasSession);
 
@@ -152,6 +154,14 @@ export function SettingsScreen({
             />
             <Text style={styles.deliveryNote}>No push, SMS, or email notification service is installed. These switches do not start background delivery.</Text>
           </SurfaceCard>
+          <Pressable accessibilityRole="button" onPress={onNotifications} style={styles.safetyRow} testID="open-notices">
+            <View style={[styles.sectionIcon, styles.bellIcon]}><Bell color="#5B4A92" size={17} /></View>
+            <View style={styles.sectionCopy}>
+              <Text style={styles.cardTitle}>What’s new</Text>
+              <Text style={styles.mutedText}>Open the private in-app notice list. Synthetic notices are local-demo-only.</Text>
+            </View>
+            <ChevronRight color="#8A8493" size={20} />
+          </Pressable>
 
           {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
           <Button onPress={onEditProfile} variant="secondary">Edit profile details</Button>

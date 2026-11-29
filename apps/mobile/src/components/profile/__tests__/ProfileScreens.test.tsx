@@ -66,10 +66,13 @@ describe('profile and settings screens', () => {
     const { findByRole, findByText, queryByText } = await renderSafe(
       <ProfileOverviewScreen
         hasSession
+        isDemoSession
         mode="demo"
         onEdit={jest.fn()}
+        onNotifications={jest.fn()}
         onSettings={jest.fn()}
         onSignOut={jest.fn()}
+        unreadNotificationCount={2}
         repository={repository}
       />,
     );
@@ -79,6 +82,7 @@ describe('profile and settings screens', () => {
     expect(await findByText('Your story')).toBeTruthy();
     expect(await findByText('Curious mind')).toBeTruthy();
     expect(await findByText(/no points, ranks, or comparisons/i)).toBeTruthy();
+    expect(await findByRole('button', { name: "What's new, 2 unread" })).toBeTruthy();
     expect(queryByText(/profile visitors|online now|share my profile/i)).toBeNull();
   });
 
@@ -106,6 +110,7 @@ describe('profile and settings screens', () => {
   it('keeps in-app preferences separate and does not add presence or visitor-tracking switches', async () => {
     const { repository, updateMyProfile } = makeRepository();
     const onSafetyCentre = jest.fn();
+    const onNotifications = jest.fn();
     const { findByRole, queryByRole, findByText, getByRole } = await renderSafe(
       <SettingsScreen
         hasSession
@@ -113,6 +118,7 @@ describe('profile and settings screens', () => {
         onBack={jest.fn()}
         onDeleteAccount={jest.fn()}
         onEditProfile={jest.fn()}
+        onNotifications={onNotifications}
         onSafetyCentre={onSafetyCentre}
         repository={repository}
       />,
@@ -126,6 +132,8 @@ describe('profile and settings screens', () => {
     expect(queryByRole('switch', { name: /online|visitor|profile view/i })).toBeNull();
     await fireEvent.press(getByRole('button', { name: /Safety Centre/ }));
     expect(onSafetyCentre).toHaveBeenCalledTimes(1);
+    await fireEvent.press(getByRole('button', { name: /What’s new/ }));
+    expect(onNotifications).toHaveBeenCalledTimes(1);
   });
 
   it('requires both exact typed confirmation and acknowledgement before local deletion', async () => {

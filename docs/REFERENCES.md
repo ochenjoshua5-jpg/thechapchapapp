@@ -79,3 +79,17 @@ Checked 2026-11-29 by reviewing targeted public source excerpts. This is a patte
 | [ROOST Coop](https://github.com/roostorg/coop) | `client/src/webpages/dashboard/mrt/ManualReviewQueueForm.tsx` | Assign review access to roles/individual reviewers rather than assuming a staffed queue exists. |
 
 Applied principles: separate reporter status from report evidence, validate server-side, rate-limit writes, explicitly gate reviewer access, audit moderation decisions, and make operational gaps visible. ChapChap has no assigned reviewer, staffed review schedule, safety operations owner, or child-safety contact in this slice. These examples do not validate ChapChap's safety policies, legal obligations, or launch readiness.
+
+## Day 13 focused chat and notification source review
+
+Checked 2026-11-29 through targeted public source paths and excerpts. This is not a full code/license/security audit. No upstream source or package was copied or added.
+
+| Repository/source | Exact source reviewed | Pattern considered; not adopted without ChapChap-specific checks |
+|---|---|---|
+| [supabase/supabase](https://github.com/supabase/supabase) | `apps/docs/content/guides/realtime/authorization.mdx` | Realtime Broadcast/Presence authorization is RLS-backed; private topics need `private: true` and public access disabled. A Realtime client sample is not a membership/block policy. |
+| [supabase/supabase](https://github.com/supabase/supabase) UI-library Realtime chat | `apps/ui-library/registry/default/blocks/realtime-chat/hooks/use-realtime-chat.tsx`, `components/realtime-chat.tsx`, `components/chat-message.tsx` | Read as a UI example only. Its unqualified channel and optimistic send path lack the accepted-connection/block authorization and robust failed-send recovery required here; neither was reused. |
+| [Rocket.Chat/Rocket.Chat.ReactNative](https://github.com/RocketChat/Rocket.Chat.ReactNative) — MIT | `app/containers/MessageComposer/MessageComposer.tsx`, `app/containers/MessageErrorActions.tsx`, `app/containers/RoomItem/LastMessage.tsx` | Restore user input after failure, expose explicit retry actions, and keep list previews compact. This app implements only text/local demo retries. |
+| [mattermost/mattermost-mobile](https://github.com/mattermost/mattermost-mobile) — Apache-2.0 | `app/components/channel_list_row/index.tsx`, `app/hooks/handle_send_message.test.tsx` | Accessible row semantics and asynchronous send-hook tests. No Mattermost code or channel behavior was transplanted. |
+| [matrix-org/synapse](https://github.com/matrix-org/synapse) | Repository status and membership/auth source paths | The repository was archived in the reviewed snapshot; it was not selected as an active client implementation. |
+
+The absence of local Supabase/Postgres/container tooling led to fixed synthetic on-device fixtures and a fail-closed local-Supabase Chat adapter. Any later Realtime implementation needs explicit seeded-account, `auth.uid()`, accepted-connection, current-membership, block, and private-channel authorization tests before enabling the feature. See `docs/DAY13_CHAT_NOTIFICATIONS.md` for exact runtime and test boundaries.

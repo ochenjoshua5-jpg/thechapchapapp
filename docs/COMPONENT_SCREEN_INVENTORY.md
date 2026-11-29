@@ -59,16 +59,16 @@ The PNGs are visual references for responsive, accessible components—not produ
 | `plan.png` | Poll/daily question or planning card | Implement only the PRD-confirmed behavior; poll votes must be server-validated/idempotent. |
 | `special cards.png` | Poll/highlight/special card patterns | No “Hot Profile” or popularity scoring in teen mode. |
 | `highligts.png` | Highlights | Exact spelling preserved; require approved content and a defined owner. |
-| `notify me.png` | Notification preference/action reference | In-app notification preferences only; no paid push service. |
-| `what s new.png` | Updates/announcement notification | Do not include sensitive data in notification preview. |
+| `notify me.png` | Notification preference/action reference | Private in-app preferences remain optional and default off; no paid push service or background delivery. |
+| `what s new.png` | Updates/announcement notification | Day 13 adds generic, on-device demo notices and a private unread count in My Space; no sender/message/report details. |
 
 ## 5. Chat — 3 files
 
 | Exact PNG filename | Component/screen use | Implementation notes |
 |---|---|---|
-| `chats.png` | Chat list/inbox | Real teen chat disabled by default; local synthetic accounts only in demo. |
-| `empty chat.png` | Empty conversation list | Offer safe, non-romantic next step or explain feature is unavailable. |
-| `active chat.png` | Conversation/message thread | If demoed, enforce accepted-connection/membership/block checks; no calls, location, attachments or unsupported encryption claims. |
+| `chats.png` | Chat list/inbox | Day 13 list/search/unread state is synthetic-demo-only; it contains accepted Mukwanos only, not a public stranger-DM path. |
+| `empty chat.png` | Empty conversation list | Day 13 empty state links to Mukwanos; no accepted connection means no thread or new-chat action. |
+| `active chat.png` | Conversation/message thread | Demo text thread checks accepted connection, fixed membership and blocks; sending/retry is idempotent. No calls, location, attachments or unsupported encryption claims. |
 
 ## 6. My Space, profile, settings and safety — 6 files
 

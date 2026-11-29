@@ -38,11 +38,14 @@ function ProfileWithSession({ repository }: { repository: ProfileRepository }) {
       <AuthStatusLabel />
       <ProfileOverviewScreen
         hasSession={Boolean(session)}
+        isDemoSession={session?.isDemo === true}
         mode={mode}
         onEdit={() => undefined}
+        onNotifications={() => undefined}
         onSettings={() => undefined}
         onSignOut={() => void signOut()}
         repository={repository}
+        unreadNotificationCount={0}
       />
     </>
   );
