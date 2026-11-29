@@ -27,6 +27,7 @@ type SettingsScreenProps = {
   onBack: () => void;
   onEditProfile: () => void;
   onDeleteAccount: () => void;
+  onSafetyCentre: () => void;
 };
 
 export function SettingsScreen({
@@ -36,6 +37,7 @@ export function SettingsScreen({
   onBack,
   onEditProfile,
   onDeleteAccount,
+  onSafetyCentre,
 }: SettingsScreenProps) {
   const { profile, loading, saving, error, reload, update } = useMyProfile(repository, hasSession);
 
@@ -115,6 +117,15 @@ export function SettingsScreen({
               Online presence and profile-view tracking are not part of this app. No visitor list is collected.
             </PrivateNote>
           </SurfaceCard>
+
+          <Pressable accessibilityRole="button" onPress={onSafetyCentre} style={styles.safetyRow}>
+            <View style={styles.sectionIcon}><ShieldCheck color="#6944CE" size={18} /></View>
+            <View style={styles.sectionCopy}>
+              <Text style={styles.cardTitle}>Safety Centre</Text>
+              <Text style={styles.mutedText}>Manage report status and blocked people.</Text>
+            </View>
+            <ChevronRight color="#8A8493" size={20} />
+          </Pressable>
 
           <SectionHeading title="In-app notifications" detail="Optional preferences only; this build has no background delivery." />
           <SurfaceCard style={styles.sectionCard}>
@@ -207,6 +218,18 @@ const styles = StyleSheet.create({
   },
   sectionCard: {
     gap: 12,
+  },
+  safetyRow: {
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#EAE6F3',
+    borderRadius: 17,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 11,
+    minHeight: 70,
+    paddingHorizontal: 13,
+    paddingVertical: 12,
   },
   sectionIntro: {
     alignItems: 'flex-start',

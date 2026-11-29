@@ -60,3 +60,22 @@ Checked 2026-11-29 through GitHub metadata and exact upstream source paths. This
 | [diaspora/diaspora](https://github.com/diaspora/diaspora) | Repository tree search | No obvious friendship/request implementation was surfaced in the focused tree search; no source was adopted. |
 
 Applied principles: keep one directed relationship row per pair, require recipient authorization for transitions, recheck current block/eligibility server-side, persist idempotency outcomes, and test denies as well as happy paths. ChapChap-specific decisions come from the current user request and existing local schema, not from upstream product behavior.
+
+## Day 12 focused report/moderation source review
+
+Checked 2026-11-29 by reviewing targeted public source excerpts. This is a pattern review, not a verified top-ten ranking, complete source audit, licensing review, or recommendation to import these products' policies. No code was copied and no dependency was added.
+
+| Repository | Exact source reviewed | Pattern considered; not adopted as product behavior |
+|---|---|---|
+| [mastodon/mastodon](https://github.com/mastodon/mastodon) | `app/controllers/api/v1/reports_controller.rb`, `app/controllers/admin/reports/actions_controller.rb` | Report parameter allow-lists, report rate-limit family, and explicit moderator authorization. |
+| [discourse/discourse](https://github.com/discourse/discourse) | `app/controllers/reviewables_controller.rb` | Review queue filter validation and visibility permissions checked server-side. |
+| [NodeBB/NodeBB](https://github.com/NodeBB/NodeBB) | `src/controllers/write/flags.js`, `src/user/blocks.js` | Report access boundaries, actor/target checks, and reusable block filtering. |
+| [LemmyNet/lemmy](https://github.com/LemmyNet/lemmy) | `crates/api/api/src/reports/post_report/create.rs`, `resolve.rs` | Trimmed reason validation, target availability, and moderator-only resolution. |
+| [misskey-dev/misskey](https://github.com/misskey-dev/misskey) | `packages/backend/src/core/AbuseReportService.ts`, `ModerationLogService.ts` | Moderation actions and separate audit/log records. |
+| [pixelfed/pixelfed](https://github.com/pixelfed/pixelfed) | `app/Http/Controllers/ReportController.php`, `app/Models/Report.php` | Report object/type allow-lists, duplicate/self checks, and participant checks for DM reports. |
+| [bluesky-social/ozone](https://github.com/bluesky-social/ozone) | `app/reports/[id]/page-content.tsx`, `components/custom-actions/close-reports.test.ts` | Role-gated moderator actions with confirmation/revalidation tests. |
+| [matrix-org/mjolnir](https://github.com/matrix-org/mjolnir) | `src/report/ReportManager.ts`, `docs/moderators.md` | Private moderator coordination and explicit permission setup. |
+| [ROOST Osprey](https://github.com/roostorg/osprey) | README | Distinguish obvious automatable cases from ambiguous cases requiring human investigation. |
+| [ROOST Coop](https://github.com/roostorg/coop) | `client/src/webpages/dashboard/mrt/ManualReviewQueueForm.tsx` | Assign review access to roles/individual reviewers rather than assuming a staffed queue exists. |
+
+Applied principles: separate reporter status from report evidence, validate server-side, rate-limit writes, explicitly gate reviewer access, audit moderation decisions, and make operational gaps visible. ChapChap has no assigned reviewer, staffed review schedule, safety operations owner, or child-safety contact in this slice. These examples do not validate ChapChap's safety policies, legal obligations, or launch readiness.

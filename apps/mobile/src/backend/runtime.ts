@@ -25,6 +25,10 @@ import { DemoConnectionsRepository } from '@/src/connections/demoRepository';
 import { LocalSupabaseConnectionsRepository } from '@/src/connections/localSupabaseRepository';
 import { UnavailableConnectionsRepository } from '@/src/connections/unavailableRepository';
 import type { CommunityConnectionsRepository } from '@/src/connections/types';
+import { DemoSafetyRepository } from '@/src/safety/demoRepository';
+import { LocalSupabaseSafetyRepository } from '@/src/safety/localSupabaseRepository';
+import { UnavailableSafetyRepository } from '@/src/safety/unavailableRepository';
+import type { SafetyRepository } from '@/src/safety/types';
 
 export type RuntimeRepositories = {
   authRepository: AuthRepository;
@@ -33,6 +37,7 @@ export type RuntimeRepositories = {
   profileRepository: ProfileRepository;
   ugcRepository: UgcRepository;
   connectionsRepository: CommunityConnectionsRepository;
+  safetyRepository: SafetyRepository;
 };
 
 /** Resolve one mode for auth and data, sharing the same Supabase client when local mode is selected. */
@@ -65,6 +70,7 @@ export function createRuntimeRepositories(
       ),
       ugcRepository: new LocalSupabaseUgcRepository(client),
       connectionsRepository: new LocalSupabaseConnectionsRepository(client),
+      safetyRepository: new LocalSupabaseSafetyRepository(client),
     };
   }
 
@@ -77,6 +83,7 @@ export function createRuntimeRepositories(
       profileRepository: new DemoProfileRepository(storage, onboardingRepository, configuration.configurationNotice),
       ugcRepository: new DemoUgcRepository(storage),
       connectionsRepository: new DemoConnectionsRepository(storage),
+      safetyRepository: new DemoSafetyRepository(storage),
     };
   }
 
@@ -87,6 +94,7 @@ export function createRuntimeRepositories(
     profileRepository: new UnavailableProfileRepository(configuration.configurationNotice),
     ugcRepository: new UnavailableUgcRepository(),
     connectionsRepository: new UnavailableConnectionsRepository(),
+    safetyRepository: new UnavailableSafetyRepository(),
   };
 }
 
@@ -98,3 +106,4 @@ export const onboardingRepository = runtimeRepositories.onboardingRepository;
 export const profileRepository = runtimeRepositories.profileRepository;
 export const ugcRepository = runtimeRepositories.ugcRepository;
 export const connectionsRepository = runtimeRepositories.connectionsRepository;
+export const safetyRepository = runtimeRepositories.safetyRepository;

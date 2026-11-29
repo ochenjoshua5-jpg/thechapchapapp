@@ -76,7 +76,7 @@ insert into public.user_blocks (blocker_user_id, blocked_user_id) values
   ('00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000105')
 on conflict (blocker_user_id, blocked_user_id) do nothing;
 
-select plan(60);
+select plan(61);
 
 set local role anon;
 select throws_ok($$select public.get_my_community_connections()$$, '42501', null, 'anonymous users cannot list community connections');
@@ -143,8 +143,11 @@ reset role;
 set local role authenticated;
 set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000103';
-insert into public.user_blocks (blocker_user_id, blocked_user_id)
-values ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000110');
+select is(
+  public.block_safety_target('profile', '00000000-0000-4000-8000-000000000110') ->> 'blocked',
+  'true',
+  'an authenticated owner can add a block through the validated pair-lock path'
+);
 select is(
   (select count(*)::int from public.user_blocks
     where blocker_user_id = auth.uid()

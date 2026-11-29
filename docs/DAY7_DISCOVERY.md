@@ -1,6 +1,6 @@
 # Day 7 — teen-safe campus and interest discovery
 
-Status: implementation complete; app checks pass. All 32 assertion queries in the Day 7 authorization file passed in an ephemeral PGlite harness after applying migrations 001–005 against a minimal `auth.uid()`/`auth.users`/role stub. Lightweight local functions substituted for the pgTAP extension, so this is not a native pgTAP run or a full Supabase-stack test.
+Status: implementation complete. The original Day 7 authorization checks passed 32 assertions in an ephemeral PGlite replay of migrations 001–005 with a minimal Auth stub and pgTAP-compatible shims (not native pgTAP or a full Supabase stack). The current regression file retains 32 assertions and was updated for Day 12: historical block rows are trusted fixtures, while direct client table writes are now denied and block mutations use the Safety Centre RPC.
 
 ## References reviewed
 

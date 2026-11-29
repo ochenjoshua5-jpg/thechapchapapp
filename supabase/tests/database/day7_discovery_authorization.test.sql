@@ -59,6 +59,13 @@ insert into public.group_memberships (group_id, member_user_id, membership_statu
   ('day7-visible-a', '00000000-0000-4000-8000-000000000072', 'active')
 on conflict (group_id, member_user_id) do nothing;
 
+-- Existing blocks are seeded as trusted fixtures. Day 12 removes direct client table writes;
+-- those are tested as denied below.
+insert into public.user_blocks (blocker_user_id, blocked_user_id) values
+  ('00000000-0000-4000-8000-000000000071', '00000000-0000-4000-8000-000000000073'),
+  ('00000000-0000-4000-8000-000000000074', '00000000-0000-4000-8000-000000000071')
+on conflict (blocker_user_id, blocked_user_id) do nothing;
+
 select plan(32);
 
 set local role anon;
@@ -90,17 +97,19 @@ set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000071';
 select is((select count(*)::int from public.profiles), 1, 'a signed-in viewer can read only their own profile row');
 select is((select campus_slug from public.profiles), 'namugongo', 'the viewer sees only their own campus value');
 select is((select count(*)::int from public.group_memberships), 1, 'a viewer can read only their own group membership');
-select lives_ok(
+select throws_ok(
   $$insert into public.user_blocks (blocker_user_id, blocked_user_id)
     values ('00000000-0000-4000-8000-000000000071', '00000000-0000-4000-8000-000000000073')$$,
-  'a viewer may create their own block'
+  '42501', null,
+  'a viewer cannot bypass validated block writes through the table'
 );
 
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000074';
-select lives_ok(
+select throws_ok(
   $$insert into public.user_blocks (blocker_user_id, blocked_user_id)
     values ('00000000-0000-4000-8000-000000000074', '00000000-0000-4000-8000-000000000071')$$,
-  'another user may create a private block of the viewer'
+  '42501', null,
+  'another user cannot bypass validated block writes through the table'
 );
 
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000071';

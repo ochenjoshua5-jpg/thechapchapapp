@@ -1,6 +1,9 @@
 import { DEMO_USER_ID } from '@/src/auth/demoAuthRepository';
 import type { KeyValueStorage } from '@/src/auth/storage';
 import { ConnectionFailure } from '@/src/connections/errors';
+import { DEMO_CONNECTIONS_STORAGE_KEY } from '@/src/connections/demoStorage';
+import { getDemoBlockedUserIds } from '@/src/safety/demoRepository';
+import { DEMO_SAFETY_PEOPLE } from '@/src/safety/demoData';
 import type {
   CommunityConnectionCandidate,
   CommunityConnectionEntry,
@@ -11,17 +14,12 @@ import type {
 } from '@/src/connections/types';
 import { isIdempotencyKey } from '@/src/ugc/idempotency';
 
-export const DEMO_CONNECTIONS_STORAGE_KEY = 'chapchap.connections.demo.v1';
+export { DEMO_CONNECTIONS_STORAGE_KEY };
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DEMO_INCOMING_REQUEST_ID = '00000000-0000-4000-8000-000000800000';
 const MAX_CANDIDATES = 50;
 
-const DEMO_PEOPLE: readonly CommunityConnectionCandidate[] = [
-  { userId: '00000000-0000-4000-8000-000000000005', displayName: 'Ari Example' },
-  { userId: '00000000-0000-4000-8000-000000000006', displayName: 'Kito Sample' },
-  { userId: '00000000-0000-4000-8000-000000000007', displayName: 'Nia Demo' },
-  { userId: '00000000-0000-4000-8000-000000000008', displayName: 'Lumi Example' },
-];
+const DEMO_PEOPLE: readonly CommunityConnectionCandidate[] = DEMO_SAFETY_PEOPLE;
 
 const PERSON_BY_ID = new Map(DEMO_PEOPLE.map((person) => [person.userId, person]));
 
@@ -169,7 +167,12 @@ export class DemoConnectionsRepository implements CommunityConnectionsRepository
   async getConnections(): Promise<CommunityConnectionSnapshot> {
     await this.actionQueue;
     const state = await this.readState();
-    const visibleRequests = state.requests.filter((request) => !this.isBlocked(request.requesterUserId, request.recipientUserId));
+    const dynamicBlockedIds = new Set(await getDemoBlockedUserIds(this.storage));
+    const visibleRequests = state.requests.filter((request) => !this.isBlockedWithDynamic(
+      request.requesterUserId,
+      request.recipientUserId,
+      dynamicBlockedIds,
+    ));
     const accepted = visibleRequests
       .filter((request) => request.status === 'accepted')
       .map((request) => toEntry(request, DEMO_USER_ID))
@@ -189,7 +192,9 @@ export class DemoConnectionsRepository implements CommunityConnectionsRepository
       .filter((request) => request.requesterUserId === DEMO_USER_ID || request.recipientUserId === DEMO_USER_ID)
       .map((request) => request.requesterUserId === DEMO_USER_ID ? request.recipientUserId : request.requesterUserId));
     const candidates = DEMO_PEOPLE
-      .filter((person) => person.userId !== DEMO_USER_ID && !relatedUserIds.has(person.userId) && !this.isBlocked(DEMO_USER_ID, person.userId))
+      .filter((person) => person.userId !== DEMO_USER_ID
+        && !relatedUserIds.has(person.userId)
+        && !this.isBlockedWithDynamic(DEMO_USER_ID, person.userId, dynamicBlockedIds))
       .slice(0, MAX_CANDIDATES)
       .map((person) => ({ ...person }));
 
@@ -199,7 +204,9 @@ export class DemoConnectionsRepository implements CommunityConnectionsRepository
   async requestConnection(input: { targetUserId: string; idempotencyKey: string }): Promise<CommunityConnectionResult> {
     if (!UUID_PATTERN.test(input.targetUserId) || !isIdempotencyKey(input.idempotencyKey)) throw invalidInputFailure();
     if (input.targetUserId === DEMO_USER_ID) throw invalidInputFailure();
-    if (!PERSON_BY_ID.has(input.targetUserId) || this.isBlocked(DEMO_USER_ID, input.targetUserId)) {
+    const dynamicBlockedIds = new Set(await getDemoBlockedUserIds(this.storage));
+    if (!PERSON_BY_ID.has(input.targetUserId)
+      || this.isBlockedWithDynamic(DEMO_USER_ID, input.targetUserId, dynamicBlockedIds)) {
       throw new ConnectionFailure('FORBIDDEN', 'Community connections are not available for this person.');
     }
 
@@ -239,6 +246,7 @@ export class DemoConnectionsRepository implements CommunityConnectionsRepository
 
   async acceptRequest(input: { requestId: string; idempotencyKey: string }): Promise<CommunityConnectionResult> {
     if (!UUID_PATTERN.test(input.requestId) || !isIdempotencyKey(input.idempotencyKey)) throw invalidInputFailure();
+    const dynamicBlockedIds = new Set(await getDemoBlockedUserIds(this.storage));
     return this.mutate((state) => {
       const replay = this.getReplay(state, input.idempotencyKey, 'accept', input.requestId);
       if (replay) return replay;
@@ -247,7 +255,7 @@ export class DemoConnectionsRepository implements CommunityConnectionsRepository
       if (request.recipientUserId !== DEMO_USER_ID) {
         throw new ConnectionFailure('FORBIDDEN', 'Only the person who received the request can respond to it.');
       }
-      if (this.isBlocked(DEMO_USER_ID, request.requesterUserId)) {
+      if (this.isBlockedWithDynamic(DEMO_USER_ID, request.requesterUserId, dynamicBlockedIds)) {
         throw new ConnectionFailure('FORBIDDEN', 'Community connections are not available for this person.');
       }
       if (request.status === 'rejected') throw conflictFailure();
@@ -264,6 +272,7 @@ export class DemoConnectionsRepository implements CommunityConnectionsRepository
 
   async rejectRequest(input: { requestId: string; idempotencyKey: string }): Promise<CommunityConnectionResult> {
     if (!UUID_PATTERN.test(input.requestId) || !isIdempotencyKey(input.idempotencyKey)) throw invalidInputFailure();
+    const dynamicBlockedIds = new Set(await getDemoBlockedUserIds(this.storage));
     return this.mutate((state) => {
       const replay = this.getReplay(state, input.idempotencyKey, 'reject', input.requestId);
       if (replay) return replay;
@@ -271,6 +280,9 @@ export class DemoConnectionsRepository implements CommunityConnectionsRepository
       if (!request) throw new ConnectionFailure('NOT_FOUND', 'That community request is no longer available. Refresh and try again.');
       if (request.recipientUserId !== DEMO_USER_ID) {
         throw new ConnectionFailure('FORBIDDEN', 'Only the person who received the request can respond to it.');
+      }
+      if (this.isBlockedWithDynamic(DEMO_USER_ID, request.requesterUserId, dynamicBlockedIds)) {
+        throw new ConnectionFailure('FORBIDDEN', 'Community connections are not available for this person.');
       }
       if (request.status === 'accepted') throw conflictFailure();
       const idempotent = request.status === 'rejected';
@@ -326,6 +338,16 @@ export class DemoConnectionsRepository implements CommunityConnectionsRepository
     result: CommunityConnectionResult,
   ): void {
     state.ledger.push({ idempotencyKey, operation, payloadId, result });
+  }
+
+  private isBlockedWithDynamic(
+    firstUserId: string,
+    secondUserId: string,
+    dynamicBlockedIds: ReadonlySet<string>,
+  ): boolean {
+    return this.isBlocked(firstUserId, secondUserId)
+      || firstUserId === DEMO_USER_ID && dynamicBlockedIds.has(secondUserId)
+      || secondUserId === DEMO_USER_ID && dynamicBlockedIds.has(firstUserId);
   }
 
   private isBlocked(firstUserId: string, secondUserId: string): boolean {
