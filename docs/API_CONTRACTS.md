@@ -1,10 +1,10 @@
-# ChapChap API and repository contracts — Day 1 draft
+# ChapChap API and repository contracts
 
-Status: **interface draft only**. The actual ChapChap PRD v3 has not been located, so confirm profile fields, consent, verification, post types, relationships and campus rules before freezing schema or generating Supabase migrations.
+Status: the broad product API remains provisional because the actual ChapChap PRD v3 has not been located. The Day 9 text/poll UGC subset is now implemented in migration `20261129000600_day9_safe_ugc.sql` with a typed client adapter; see the Day 9 contract below. Do not infer unreviewed PRD-dependent fields or features from this slice.
 
 ## Boundary rule
 
-UI screens depend on typed repositories, not on Supabase tables or client calls directly. The implemented data boundary is a data-only `BackendRepository`, with `DemoBackendRepository` (deterministic fixture/local persistence) and `LocalSupabaseBackendRepository` (local read-only catalogue). `AuthRepository` remains separate; `createRuntimeRepositories` selects both from the same `EXPO_PUBLIC_BACKEND_MODE` configuration and shares one client in local Supabase mode. The broad product API sketched below remains provisional until PRD v3.
+UI screens depend on typed repositories, not on Supabase tables or client calls directly. The implemented group-discovery boundary is a data-only `BackendRepository`, with `DemoBackendRepository` (deterministic fixture/local persistence) and `LocalSupabaseBackendRepository` (catalogue plus filtered discovery RPC). `AuthRepository` remains separate; `createRuntimeRepositories` selects them from the same `EXPO_PUBLIC_BACKEND_MODE` configuration and shares one client in local Supabase mode. Day 9 adds `LocalSupabaseUgcRepository` as a separate text/poll API adapter; it does not add feed UI or change the Day 8 screen runtime. Other broad product API sketches remain provisional until PRD v3 is reviewed.
 
 Keep the app able to start in either supported mode. A demo-mode account or row is not a real student, not verified, not remotely shared, and not a security substitute for RLS.
 
@@ -47,13 +47,14 @@ export interface CommunityCard {
   localIllustrationKey?: string;
 }
 
-export interface FeedItem {
+export interface CampusFeedItem {
   id: string;
-  kind: 'text-post' | 'poll' | 'announcement';
-  author: { id: string; displayName: string; campus: CampusSlug | null };
+  kind: 'text' | 'poll';
   body: string;
   createdAt: string;
-  moderationState: 'approved'; // Public feed DTOs must not include pending rows.
+  moderationState: 'approved'; // Only approved same-campus posts reach this DTO.
+  options: Array<{ id: string; position: number; text: string }>;
+  // No author/profile ID, campus identity, reaction count, or vote count is returned.
 }
 
 export type AppErrorCode =
@@ -75,11 +76,11 @@ export interface AppError {
 }
 ```
 
-**Privacy invariant:** never add exact date of birth, student/admission ID, phone, guardian contact, schedule/timetable, precise location, verification evidence, or private safety/report details to `SessionProfile`, `CommunityCard`, or a public `FeedItem` DTO. Do not expose `user_id` chosen by a client; derive identity from the authenticated session.
+**Privacy invariant:** never add exact date of birth, student/admission ID, phone, guardian contact, schedule/timetable, precise location, verification evidence, or private safety/report details to `SessionProfile`, `CommunityCard`, or a public `CampusFeedItem` DTO. Do not expose a caller-selected `user_id`; derive identity from the authenticated session.
 
 ## Repository interfaces
 
-The following is a future product-contract sketch, not the currently implemented TypeScript interface. PRD-dependent methods and DTOs remain deferred. The concrete Day 3 catalogue interface and its exact methods are documented below in the implementation note.
+The broad authentication/profile/report/connection interface below remains a future product-contract sketch, not the implemented TypeScript interface. Day 9 UGC methods are not part of that sketch: they are implemented separately as `UgcRepository` in `apps/mobile/src/ugc/types.ts`, with the local adapter and exact SQL contract documented in the Day 9 section below.
 
 ```ts
 export interface AuthRepository {
@@ -99,26 +100,20 @@ export interface BackendRepository extends AuthRepository {
     interest?: string;
     cursor?: string | null;
   }): Promise<Page<CommunityCard>>;
-  getFeed(input: {
-    campus?: CampusSlug;
-    cursor?: string | null;
-  }): Promise<Page<FeedItem>>;
-  createPost(input: CreatePostInput): Promise<{ id: string; state: 'pending' | 'approved' }>;
-  reactToPost(input: { postId: string; reaction: string; idempotencyKey: string }): Promise<void>;
-  voteInPoll(input: { pollId: string; optionId: string; idempotencyKey: string }): Promise<void>;
+  // The separate Day 9 UgcRepository below owns feed/post/poll/reaction/vote calls.
   createReport(input: ReportInput): Promise<{ reportId: string; state: 'received' }>;
   blockUser(input: { targetId: string }): Promise<void>;
   getInAppNotifications(): Promise<InAppNotification[]>;
 }
 ```
 
-`MyProfile`, `AllowedProfileUpdate`, `CreatePostInput`, `ReportInput`, and `InAppNotification` are deliberately not fully specified until PRD v3 and privacy decisions are reviewed. Do not invent final fields. The PRD's daily Super Nkusiimye action and teen romantic matches have no repository method. `requestConnection`/`acceptConnection` and chat methods are optional, feature-gated contracts only; real teen chat remains disabled in the current scope.
+`MyProfile`, `AllowedProfileUpdate`, `ReportInput`, and `InAppNotification` are deliberately not fully specified until PRD v3 and privacy decisions are reviewed. Do not invent final fields. For the implemented text/poll API, use the exact Day 9 contracts below rather than adding fields to this older sketch. The PRD's daily Super Nkusiimye action and teen romantic matches have no repository method. `requestConnection`/`acceptConnection` and chat methods are optional, feature-gated contracts only; real teen chat remains disabled in the current scope.
 
 ## Behavior and error contract
 
 - Lists use stable cursor pagination, explicit loading/empty/error/offline states, and bounded page size.
-- `createPost` returns a moderation state; public `getFeed` returns approved items only.
-- Retriable writes carry a client-generated idempotency key; the server is authoritative for reactions, votes, membership, verification, moderation and action limits.
+- `createPost`/`createPoll` return a moderation state; `getCampusFeed` returns approved same-campus items only.
+- Retriable UGC writes carry a client-generated UUID idempotency key; the server is authoritative for ownership, reactions, votes, moderation state and campus boundaries.
 - Translate infrastructure errors to stable `AppErrorCode` values and plain user messages. Never return raw SQL, auth error strings, service keys or private report data to screens/logs.
 - Disabled product features return `FEATURE_DISABLED` from the backend as well as being hidden/disabled in UI. UI visibility is not authorization.
 - A block must be enforced in discovery/feed/connection/chat queries at the backend, not only by hiding a card.
@@ -193,3 +188,37 @@ The DTO is deliberately group-only. It does not contain a user/profile/author ID
 | `BACKEND_UNAVAILABLE` | Network or generic backend failure, without provider detail. | Yes. |
 
 The original PRD v3 itself is still not present in the accessible workspace; implementation follows the reviewed Day 7 requirements in the build playbooks and the teen-safe boundary. See `docs/DAY7_DISCOVERY.md` for reviewed image notes, repository research, the exact schema/RLS choices, and validation limitations.
+
+## Day 9 — minimum safe UGC data and API
+
+Migration `supabase/migrations/20261129000600_day9_safe_ugc.sql` implements a text/poll-only UGC slice. The typed client adapter is class `LocalSupabaseUgcRepository` in `apps/mobile/src/ugc/localSupabaseRepository.ts`; it is ready for the Day 10 feed UI but is not yet wired into `AppShell` or an on-screen composer/feed. It sends all reads and writes through the following RPCs:
+
+| Repository method | RPC | Contract |
+|---|---|---|
+| `getCampusFeed(cursor?, pageSize?)` | `get_campus_feed(p_cursor, p_page_size)` | Authenticated, fully onboarded active account only. Campus comes only from `auth.uid()`'s profile. Returns approved posts by currently active, consented, fully onboarded authors from that campus, ordered newest-first by `(created_at, id)` keyset; default 20, max 50. |
+| `createPost({ body, idempotencyKey })` | `create_community_post(p_body, p_idempotency_key)` | Creates one text post in the caller's own profile campus, returns `{ postId, moderationState, createdAt, idempotent }`. New rows default to `pending`. |
+| `createPoll({ prompt, options, idempotencyKey })` | `create_community_poll(p_prompt, p_options, p_idempotency_key)` | Creates a pending poll and 2–6 ordered options atomically; returns the same post result. |
+| `reactToPost({ postId, reactionType, idempotencyKey })` | `react_to_community_post(p_post_id, p_reaction_type, p_idempotency_key)` | Sets one `support`, `helpful`, or `celebrate` reaction per actor/post, only on an approved same-campus post. It is a set operation, not a toggle. |
+| `voteInPoll({ postId, optionId, idempotencyKey })` | `vote_in_community_poll(p_post_id, p_option_id, p_idempotency_key)` | One immutable vote per user/poll, only on an approved same-campus poll and an option belonging to that poll. |
+
+The `get_campus_feed` cursor is opaque, capped at 2048 characters, and bound to the authenticated profile's current campus. Changing campus invalidates a cursor. Input limits are enforced again in Postgres: post body 1–1000 characters / 4000 bytes; poll prompt 1–500 characters / 2000 bytes; 2–6 unique case-insensitive options, each 1–80 characters / 320 bytes; reaction type allow-list; cursor page size 1–50. No client write accepts an author ID, campus, or moderation state.
+
+| SQLSTATE | Client error | Meaning |
+|---|---|---|
+| `42501` | `NOT_AUTHENTICATED` / `FORBIDDEN` | No session, incomplete/inactive account, or content/action outside the caller's campus. |
+| `22023` | `INVALID_INPUT` / `INVALID_CURSOR` | Bounds, allow-list, or cursor validation failed. |
+| `23505` | `CONFLICT` | Idempotency key reused with a different request or an immutable poll vote already exists. |
+| `P0002` | `NOT_FOUND` | A previous idempotent write's resource is no longer available. |
+| Other | `BACKEND_UNAVAILABLE` | Provider details are hidden from the UI; generic failures are retryable. |
+
+### Visibility, ownership, and moderation
+
+- Anonymous access is denied. Base-table grants are limited to authenticated `SELECT` for owner-private views: authors can read their own pending/approved/rejected/removed post rows and poll options; actors/voters can read only their own reaction/vote rows. Direct client inserts, updates, and deletes are revoked, and the idempotency ledger has no client grant or policy.
+- Other users cannot scan the post/options base tables. `get_campus_feed` is the public-to-this-campus read path and only emits approved same-campus rows. The DTO includes `id`, `kind`, `body`, `createdAt`, constant `moderationState: 'approved'`, and ordered poll options; it omits author/profile IDs, campus identity, vote totals, reaction totals, and moderation details.
+- A post/poll's author and campus are derived server-side from `auth.uid()` and an active profile with accepted consent and completed onboarding. Reactions/votes require the target and author to be currently eligible and same-campus; cross-campus IDs are treated as unavailable.
+- All user-created content starts `pending`; nothing auto-approves. `moderate_community_post` is executable only by the server-only `service_role` and allows `pending → approved/rejected/removed` and `approved → removed`. It is an integration hook, not a staffed queue or review operation; it currently records state/timestamps but no moderator identity/audit history. No service-role key, moderator UI, review SLA, rate limiter, or paid moderation service is added. If no staffed reviewer is available, submitted UGC stays private in pending state and the fresh-reset feed has no seeded posts.
+- The replay ledger is scoped to `(actor_user_id, idempotency_key)` and shared across write types. A transaction advisory lock serializes retries; identical retries return the existing resource, while reuse with a different operation/payload conflicts. Reaction rows are unique per actor/post and poll votes per voter/poll in addition to the ledger. Ledger rows have no expiry so a delayed create retry cannot duplicate a post; cleanup/retention policy is a follow-up before large-scale use.
+
+The SQL allow/deny suite is `supabase/tests/database/day9_ugc_authorization.test.sql`. Native `supabase db reset` / `supabase test db` could not be run in this environment because Supabase CLI, PostgreSQL, Docker, and Podman are absent. A disposable PGlite fixture replayed migrations 001–006 with minimal mocked `auth` schema/roles. The committed SQL test file executed all 88 assertions using lightweight pgTAP-compatible helpers, plus runtime checks for pending-by-default writes, approved-only feed, duplicate-free retries, owner/private access, same-campus filtering, and service-role moderation. This is not native Supabase/Postgres or the pgTAP extension; run both reset and the committed test on a full local stack before release. See `docs/DAY9_UGC.md` for source review and the exact validation boundary.
+
+Uploads/media, storage buckets, public comments, replies, story replies, reactions or votes counts, and external moderation services are not part of this contract.
