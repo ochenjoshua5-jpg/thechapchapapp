@@ -80,7 +80,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
       } else {
         await auth.signInWithEmail(credentials);
       }
-      router.replace('/(tabs)');
+      router.replace('/');
     } catch (error) {
       const mapped = error instanceof AuthFailure ? error : new AuthFailure('UNKNOWN', getSafeErrorMessage(error));
       setAuthError(mapped);
@@ -95,7 +95,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
     setSubmitting(true);
     try {
       await auth.signInWithDemo();
-      router.replace('/(tabs)');
+      router.replace('/');
     } catch (error) {
       const mapped = error instanceof AuthFailure ? error : new AuthFailure('UNKNOWN', getSafeErrorMessage(error));
       setAuthError(mapped);
