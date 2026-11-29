@@ -34,6 +34,13 @@ export const designTokens = {
       mutedForeground: '#716F7B',
       border: '#E3E0E9',
       focusOutline: '#151329',
+      authCanvas: '#130D21',
+      authSurface: '#211A35',
+      authSurfaceRaised: '#2B2440',
+      authForeground: '#F8F7FF',
+      authMuted: '#BDB8CE',
+      accentTeal: '#2CE4CE',
+      accentCoral: '#FF889B',
     },
     dimensions: {
       screenInset: 20,

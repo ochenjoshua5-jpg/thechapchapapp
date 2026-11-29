@@ -6,10 +6,12 @@ import {
   UserRound,
   type LucideIcon,
 } from 'lucide-react-native';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { resolveProtectedRoute, useAuth } from '@/src/auth/AuthProvider';
+import { AuthLoadingView } from '@/src/components/auth/AuthLoadingView';
 import { TAB_BACK_BEHAVIOR, TAB_ROUTES, type TabRouteName } from '@/src/navigation/tabRoutes';
 import { designTokens } from '@/src/theme/tokens';
 
@@ -23,7 +25,16 @@ const tabIcons: Record<TabRouteName, LucideIcon> = {
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const { status } = useAuth();
+  const routeDecision = resolveProtectedRoute(status);
   const bottomPadding = Math.max(insets.bottom, designTokens.verified.dimensions.safeAreaBottomPadding);
+
+  if (routeDecision === 'loading') {
+    return <AuthLoadingView />;
+  }
+  if (routeDecision === 'redirect-to-welcome') {
+    return <Redirect href="/" />;
+  }
 
   // React Navigation retains visited tab route state; no unmount-on-blur behavior is enabled.
   return (

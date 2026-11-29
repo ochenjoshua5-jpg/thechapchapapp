@@ -138,3 +138,7 @@ After PRD review, the likely minimal domains are campuses, profiles, consent rec
 - `local-supabase` points only to a developer-controlled local stack. Android hardware uses the machine's private LAN IP, not `localhost`; never expose development services publicly.
 - A hosted Supabase free plan is optional and must not be assumed permanent or required. Stop if setup asks for a card, paid trial, SMS provider or upgrade.
 - No real student signup, ID-upload verification or production messaging is enabled by this Day 1 contract.
+
+## Day 4 auth/session implementation note
+
+The Day 1 `SessionProfile` shape above remains provisional; PRD-dependent onboarding and verification values are not populated by the Day 4 app. The implemented client session DTO is intentionally narrower (`userId` and `isDemo` only), and the only private profile database column is `user_id`. The authenticated app query accepts no caller-supplied user ID and relies on the `profiles` RLS policy. The development fixture is an explicit `signInWithDemo` action, not a fake email/password account; email/password auth is handled only by the local Supabase adapter. Do not treat the local fixture as a server-authenticated student or add profile fields before PRD/privacy review.
