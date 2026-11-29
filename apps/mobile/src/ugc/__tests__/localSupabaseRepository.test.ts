@@ -96,6 +96,44 @@ describe('local Supabase UGC repository', () => {
     });
   });
 
+  it('reads only the signed-in author status fields through the owner-scoped RLS projection', async () => {
+    const select = jest.fn();
+    const order = jest.fn();
+    const limit = jest.fn().mockResolvedValue({
+      data: [{
+        id: postId,
+        post_kind: 'text',
+        body: 'Private author text.',
+        created_at: timestamp,
+        moderation_state: 'rejected',
+        author_user_id: 'private-author',
+        campus_slug: 'private-campus',
+      }],
+      error: null,
+    });
+    const builder = {
+      select: (...args: unknown[]) => { select(...args); return builder; },
+      order: (...args: unknown[]) => { order(...args); return builder; },
+      limit,
+    };
+    const from = jest.fn().mockReturnValue(builder);
+    const client = { from } as unknown as SupabaseClient;
+    const repository = new LocalSupabaseUgcRepository(client);
+
+    await expect(repository.getMySubmissions()).resolves.toEqual([{
+      id: postId,
+      kind: 'text',
+      body: 'Private author text.',
+      createdAt: timestamp,
+      moderationState: 'rejected',
+    }]);
+    expect(from).toHaveBeenCalledWith('community_posts');
+    expect(select).toHaveBeenCalledWith('id, post_kind, body, created_at, moderation_state');
+    expect(order).toHaveBeenNthCalledWith(1, 'created_at', { ascending: false });
+    expect(order).toHaveBeenNthCalledWith(2, 'id', { ascending: false });
+    expect(limit).toHaveBeenCalledWith(20);
+  });
+
   it('creates text posts with server-aligned trimming and reads the pending state', async () => {
     const result = {
       postId,

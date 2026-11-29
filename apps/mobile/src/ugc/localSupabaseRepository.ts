@@ -4,6 +4,7 @@ import { UgcFailure, invalidUgcCursorFailure, invalidUgcInputFailure, ugcUnavail
 import type {
   CampusFeedItem,
   UgcActionResult,
+  UgcAuthorSubmission,
   UgcModerationState,
   UgcPollOption,
   UgcRepository,
@@ -111,6 +112,34 @@ function toPage(value: unknown): Page<CampusFeedItem> {
   return { items: value.items.map(toFeedItem), nextCursor };
 }
 
+function toAuthorSubmission(value: unknown): UgcAuthorSubmission {
+  if (
+    !isRecord(value)
+    || (value.post_kind !== 'text' && value.post_kind !== 'poll')
+    || typeof value.body !== 'string'
+    || characterCount(value.body) < 1
+    || characterCount(value.body) > (value.post_kind === 'poll' ? 500 : 1000)
+    || typeof value.moderation_state !== 'string'
+    || !MODERATION_STATES.includes(value.moderation_state as UgcModerationState)
+  ) {
+    throw new UgcFailure('INVALID_DATA', 'Your private submission list returned unexpected content.');
+  }
+  return {
+    id: requireUuid(value.id),
+    kind: value.post_kind,
+    body: value.body,
+    createdAt: requireTimestamp(value.created_at),
+    moderationState: value.moderation_state as UgcModerationState,
+  };
+}
+
+function toAuthorSubmissions(value: unknown): UgcAuthorSubmission[] {
+  if (!Array.isArray(value)) {
+    throw new UgcFailure('INVALID_DATA', 'Your private submission list was not in the expected format.');
+  }
+  return value.map(toAuthorSubmission);
+}
+
 function toWriteResult(value: unknown): UgcWriteResult {
   if (
     !isRecord(value)
@@ -191,6 +220,20 @@ export class LocalSupabaseUgcRepository implements UgcRepository {
       throw mapUgcError(error);
     }
     return toPage(data as unknown);
+  }
+
+  async getMySubmissions(): Promise<UgcAuthorSubmission[]> {
+    // RLS limits this table projection to auth.uid()'s own rows; never request author IDs or campus fields.
+    const { data, error } = await this.client
+      .from('community_posts')
+      .select('id, post_kind, body, created_at, moderation_state')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(20);
+    if (error) {
+      throw mapUgcError(error);
+    }
+    return toAuthorSubmissions(data as unknown);
   }
 
   async createPost(input: { body: string; idempotencyKey: string }): Promise<UgcWriteResult> {
