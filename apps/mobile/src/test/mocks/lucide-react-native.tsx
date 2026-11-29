@@ -16,6 +16,15 @@ function createIcon(): ComponentType<IconProps> {
 export const ArrowLeft = createIcon();
 export const ArrowRight = createIcon();
 export const AlertTriangle = createIcon();
+export const BookOpen = createIcon();
+export const CircleDot = createIcon();
+export const Code2 = createIcon();
+export const Dice5 = createIcon();
+export const Flag = createIcon();
+export const Leaf = createIcon();
+export const MapPin = createIcon();
+export const Music2 = createIcon();
+export const Palette = createIcon();
 export const Bell = createIcon();
 export const Check = createIcon();
 export const ChevronLeft = createIcon();
