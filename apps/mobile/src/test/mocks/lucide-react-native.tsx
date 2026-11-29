@@ -15,15 +15,23 @@ function createIcon(): ComponentType<IconProps> {
 
 export const ArrowLeft = createIcon();
 export const ArrowRight = createIcon();
+export const AlertTriangle = createIcon();
+export const Bell = createIcon();
+export const Check = createIcon();
+export const ChevronLeft = createIcon();
+export const ChevronRight = createIcon();
 export const Eye = createIcon();
 export const EyeOff = createIcon();
 export const Flame = createIcon();
 export const Heart = createIcon();
 export const House = createIcon();
+export const LockKeyhole = createIcon();
 export const KeyRound = createIcon();
 export const Mail = createIcon();
 export const MessageCircle = createIcon();
 export const Phone = createIcon();
 export const ShieldCheck = createIcon();
 export const Sparkles = createIcon();
+export const Trash2 = createIcon();
 export const UserRound = createIcon();
+export const X = createIcon();

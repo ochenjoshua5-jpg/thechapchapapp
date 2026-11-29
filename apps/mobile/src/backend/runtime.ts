@@ -13,11 +13,16 @@ import { DemoOnboardingRepository } from '@/src/onboarding/demoRepository';
 import { LocalSupabaseOnboardingRepository } from '@/src/onboarding/localSupabaseRepository';
 import { UnavailableOnboardingRepository } from '@/src/onboarding/unavailableRepository';
 import type { OnboardingRepository } from '@/src/onboarding/types';
+import { DemoProfileRepository } from '@/src/profile/demoRepository';
+import { LocalSupabaseProfileRepository } from '@/src/profile/localSupabaseRepository';
+import { UnavailableProfileRepository } from '@/src/profile/unavailableRepository';
+import type { ProfileRepository } from '@/src/profile/types';
 
 export type RuntimeRepositories = {
   authRepository: AuthRepository;
   backendRepository: BackendRepository;
   onboardingRepository: OnboardingRepository;
+  profileRepository: ProfileRepository;
 };
 
 /** Resolve one mode for auth and data, sharing the same Supabase client when local mode is selected. */
@@ -44,14 +49,20 @@ export function createRuntimeRepositories(
         client,
         configuration.configurationNotice,
       ),
+      profileRepository: new LocalSupabaseProfileRepository(
+        client,
+        configuration.configurationNotice,
+      ),
     };
   }
 
   if (configuration.mode === 'demo') {
+    const onboardingRepository = new DemoOnboardingRepository(storage, configuration.configurationNotice);
     return {
       authRepository: new DemoAuthRepository(storage, true, configuration.configurationNotice),
       backendRepository: new DemoBackendRepository(storage, configuration.configurationNotice),
-      onboardingRepository: new DemoOnboardingRepository(storage, configuration.configurationNotice),
+      onboardingRepository,
+      profileRepository: new DemoProfileRepository(storage, onboardingRepository, configuration.configurationNotice),
     };
   }
 
@@ -59,6 +70,7 @@ export function createRuntimeRepositories(
     authRepository: new UnavailableAuthRepository(configuration.configurationNotice),
     backendRepository: new UnavailableBackendRepository(configuration.configurationNotice),
     onboardingRepository: new UnavailableOnboardingRepository(configuration.configurationNotice),
+    profileRepository: new UnavailableProfileRepository(configuration.configurationNotice),
   };
 }
 
@@ -67,3 +79,4 @@ const runtimeRepositories = createRuntimeRepositories();
 export const authRepository = runtimeRepositories.authRepository;
 export const backendRepository = runtimeRepositories.backendRepository;
 export const onboardingRepository = runtimeRepositories.onboardingRepository;
+export const profileRepository = runtimeRepositories.profileRepository;

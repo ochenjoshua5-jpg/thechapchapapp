@@ -1,17 +1,22 @@
 import type { CampusSlug, InterestSlug } from '@/src/backend/types';
 import type { OnboardingState, PronounChoice } from '@/src/onboarding/types';
 
-/** Explicit public allow-list: account IDs, consent, visibility, and verification never cross this DTO. */
+/** Explicit projection; optional campus/interests remain hidden unless their own preference is enabled. */
 export type PublicProfileDTO = {
   displayName: string;
   pronouns: PronounChoice | null;
   bio: string | null;
-  campusSlug: CampusSlug;
-  interestSlugs: InterestSlug[];
+  campusSlug?: CampusSlug;
+  interestSlugs?: InterestSlug[];
 };
 
-/** Restricted profiles have no public representation. No public profile query is enabled by this prototype. */
-export function toPublicProfileDTO(profile: OnboardingState): PublicProfileDTO | null {
+type PublicProfileSource = OnboardingState & Partial<{
+  showCampus: boolean;
+  showInterests: boolean;
+}>;
+
+/** Restricted/incomplete profiles have no public representation; the prototype exposes no query for this mapper. */
+export function toPublicProfileDTO(profile: PublicProfileSource): PublicProfileDTO | null {
   if (!profile.isComplete || profile.profileVisibility !== 'campus' || !profile.campusSlug || !profile.displayName) {
     return null;
   }
@@ -20,7 +25,7 @@ export function toPublicProfileDTO(profile: OnboardingState): PublicProfileDTO |
     displayName: profile.displayName,
     pronouns: profile.pronouns,
     bio: profile.bio,
-    campusSlug: profile.campusSlug,
-    interestSlugs: [...profile.interestSlugs],
+    ...(profile.showCampus === true ? { campusSlug: profile.campusSlug } : {}),
+    ...(profile.showInterests === true ? { interestSlugs: [...profile.interestSlugs] } : {}),
   };
 }

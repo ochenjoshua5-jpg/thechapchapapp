@@ -74,6 +74,8 @@ describe('onboarding allow-lists and public DTO', () => {
       bio: 'Synthetic only.',
       interestSlugs: ['music' as const],
       profileVisibility: 'campus' as const,
+      showCampus: true,
+      showInterests: true,
       verificationStatus: 'pending' as const,
     };
     const dto = toPublicProfileDTO(profile);
@@ -97,6 +99,36 @@ describe('onboarding allow-lists and public DTO', () => {
     expect(dto).not.toHaveProperty('verificationStatus');
     expect(dto).not.toHaveProperty('isVerified');
     expect(dto).not.toHaveProperty('userId');
+  });
+
+  it('keeps campus and interest fields hidden from the projection unless their own preferences are enabled', () => {
+    const profile = {
+      ...createInitialOnboardingState(),
+      step: 'welcome' as const,
+      isComplete: true,
+      campusSlug: 'namugongo' as const,
+      consentState: 'accepted' as const,
+      consentVersion: ONBOARDING_CONSENT_VERSION,
+      displayName: 'Ayo Demo',
+      pronouns: null,
+      bio: null,
+      interestSlugs: ['music' as const],
+      profileVisibility: 'campus' as const,
+      verificationStatus: 'pending' as const,
+    };
+
+    expect(toPublicProfileDTO(profile)).toEqual({
+      displayName: 'Ayo Demo',
+      pronouns: null,
+      bio: null,
+    });
+    expect(toPublicProfileDTO({ ...profile, showCampus: true, showInterests: true })).toEqual({
+      displayName: 'Ayo Demo',
+      pronouns: null,
+      bio: null,
+      campusSlug: 'namugongo',
+      interestSlugs: ['music'],
+    });
   });
 
   it('refuses an unexpected server verification state rather than trusting it', () => {
