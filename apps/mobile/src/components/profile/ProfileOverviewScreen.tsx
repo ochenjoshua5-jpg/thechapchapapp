@@ -1,4 +1,4 @@
-import { Heart, ShieldCheck, Sparkles, UserRound } from 'lucide-react-native';
+import { Bell, ChevronRight, Heart, ShieldCheck, Sparkles, UserRound } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { BackendMode, CampusSlug, InterestSlug } from '@/src/backend/types';
@@ -32,6 +32,9 @@ type ProfileOverviewScreenProps = {
   repository: ProfileRepository;
   onEdit: () => void;
   onSettings: () => void;
+  onNotifications: () => void;
+  isDemoSession: boolean;
+  unreadNotificationCount: number;
   onSignOut: () => void;
   signingOut?: boolean;
   signOutError?: string | null;
@@ -43,6 +46,9 @@ export function ProfileOverviewScreen({
   repository,
   onEdit,
   onSettings,
+  onNotifications,
+  isDemoSession,
+  unreadNotificationCount,
   onSignOut,
   signingOut = false,
   signOutError = null,
@@ -93,6 +99,31 @@ export function ProfileOverviewScreen({
               <Button onPress={onSettings} style={styles.actionButton} variant="secondary">Settings</Button>
             </View>
           </SurfaceCard>
+
+          <Pressable
+            accessibilityHint="Opens your private in-app notice list. Unread counts are visible only in your own space."
+            accessibilityLabel={`What's new${isDemoSession && unreadNotificationCount > 0 ? `, ${unreadNotificationCount} unread` : ''}`}
+            accessibilityRole="button"
+            onPress={onNotifications}
+            style={styles.notificationsCard}
+            testID="private-notifications-entry"
+          >
+            <View style={styles.notificationsIcon}>
+              <Bell color="#6048A7" size={20} />
+            </View>
+            <View style={styles.notificationsCopy}>
+              <Text style={styles.notificationsTitle}>What’s new</Text>
+              <Text style={styles.notificationsDescription}>
+                {isDemoSession ? 'Private, on-device demo notices.' : 'In-app notices are off for real accounts.'}
+              </Text>
+            </View>
+            {isDemoSession && unreadNotificationCount > 0 ? (
+              <View accessible accessibilityLabel={`${unreadNotificationCount} unread private notices`} style={styles.notificationsCount}>
+                <Text style={styles.notificationsCountText}>{unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}</Text>
+              </View>
+            ) : null}
+            <ChevronRight color="#8B8594" size={19} />
+          </Pressable>
 
           <SurfaceCard style={styles.introCard}>
             <SectionHeading title="A little about you" detail="Only allow-listed profile details appear here." />
@@ -184,6 +215,55 @@ const styles = StyleSheet.create({
   heroCard: {
     backgroundColor: '#F3EEFF',
     borderColor: '#E8DEFF',
+  },
+  notificationsCard: {
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#EAE6F3',
+    borderRadius: 18,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 11,
+    minHeight: 72,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+  },
+  notificationsIcon: {
+    alignItems: 'center',
+    backgroundColor: '#F0EBFB',
+    borderRadius: 18,
+    height: 36,
+    justifyContent: 'center',
+    width: 36,
+  },
+  notificationsCopy: {
+    flex: 1,
+    gap: 3,
+    minWidth: 0,
+  },
+  notificationsTitle: {
+    color: '#26222F',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  notificationsDescription: {
+    color: '#716F7B',
+    fontSize: 11,
+    lineHeight: 16,
+  },
+  notificationsCount: {
+    alignItems: 'center',
+    backgroundColor: '#6944CE',
+    borderRadius: 12,
+    justifyContent: 'center',
+    minHeight: 24,
+    minWidth: 24,
+    paddingHorizontal: 6,
+  },
+  notificationsCountText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '800',
   },
   identityRow: {
     alignItems: 'center',

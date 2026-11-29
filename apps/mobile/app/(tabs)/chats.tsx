@@ -1,8 +1,26 @@
-import { useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
 
-import { ComingSoonScreen } from '@/src/components/ComingSoonScreen';
+import { useAuth } from '@/src/auth';
+import { chatRepository } from '@/src/backend/runtime';
+import { ChatScreen } from '@/src/components/chat/ChatScreen';
 
 export default function ChatsRoute() {
   const router = useRouter();
-  return <ComingSoonScreen onSafetyCentre={() => router.push('/profile/safety')} title="Chats" />;
+  const { mode, session } = useAuth();
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useFocusEffect(useCallback(() => {
+    setRefreshKey((current) => current + 1);
+  }, []));
+
+  return (
+    <ChatScreen
+      isDemoSession={session?.isDemo === true}
+      mode={mode}
+      onOpenConnections={() => router.push('/mukwanos')}
+      refreshKey={refreshKey}
+      repository={chatRepository}
+    />
+  );
 }

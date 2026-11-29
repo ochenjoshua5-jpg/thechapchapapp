@@ -29,6 +29,12 @@ import { DemoSafetyRepository } from '@/src/safety/demoRepository';
 import { LocalSupabaseSafetyRepository } from '@/src/safety/localSupabaseRepository';
 import { UnavailableSafetyRepository } from '@/src/safety/unavailableRepository';
 import type { SafetyRepository } from '@/src/safety/types';
+import { DemoChatRepository } from '@/src/chat/demoRepository';
+import { DisabledChatRepository } from '@/src/chat/disabledRepository';
+import type { ChatRepository } from '@/src/chat/types';
+import { DemoNotificationsRepository } from '@/src/notifications/demoRepository';
+import { DisabledNotificationsRepository } from '@/src/notifications/disabledRepository';
+import type { NotificationsRepository } from '@/src/notifications/types';
 
 export type RuntimeRepositories = {
   authRepository: AuthRepository;
@@ -38,6 +44,8 @@ export type RuntimeRepositories = {
   ugcRepository: UgcRepository;
   connectionsRepository: CommunityConnectionsRepository;
   safetyRepository: SafetyRepository;
+  chatRepository: ChatRepository;
+  notificationsRepository: NotificationsRepository;
 };
 
 /** Resolve one mode for auth and data, sharing the same Supabase client when local mode is selected. */
@@ -71,19 +79,25 @@ export function createRuntimeRepositories(
       ugcRepository: new LocalSupabaseUgcRepository(client),
       connectionsRepository: new LocalSupabaseConnectionsRepository(client),
       safetyRepository: new LocalSupabaseSafetyRepository(client),
+      // Chat remains closed for every real/local-Supabase account until a reviewed server policy exists.
+      chatRepository: new DisabledChatRepository(),
+      notificationsRepository: new DisabledNotificationsRepository(),
     };
   }
 
   if (configuration.mode === 'demo') {
     const onboardingRepository = new DemoOnboardingRepository(storage, configuration.configurationNotice);
+    const connectionsRepository = new DemoConnectionsRepository(storage);
     return {
       authRepository: new DemoAuthRepository(storage, true, configuration.configurationNotice),
       backendRepository: new DemoBackendRepository(storage, configuration.configurationNotice),
       onboardingRepository,
       profileRepository: new DemoProfileRepository(storage, onboardingRepository, configuration.configurationNotice),
       ugcRepository: new DemoUgcRepository(storage),
-      connectionsRepository: new DemoConnectionsRepository(storage),
+      connectionsRepository,
       safetyRepository: new DemoSafetyRepository(storage),
+      chatRepository: new DemoChatRepository(storage, connectionsRepository),
+      notificationsRepository: new DemoNotificationsRepository(storage),
     };
   }
 
@@ -95,6 +109,8 @@ export function createRuntimeRepositories(
     ugcRepository: new UnavailableUgcRepository(),
     connectionsRepository: new UnavailableConnectionsRepository(),
     safetyRepository: new UnavailableSafetyRepository(),
+    chatRepository: new DisabledChatRepository(),
+    notificationsRepository: new DisabledNotificationsRepository(),
   };
 }
 
@@ -107,3 +123,5 @@ export const profileRepository = runtimeRepositories.profileRepository;
 export const ugcRepository = runtimeRepositories.ugcRepository;
 export const connectionsRepository = runtimeRepositories.connectionsRepository;
 export const safetyRepository = runtimeRepositories.safetyRepository;
+export const chatRepository = runtimeRepositories.chatRepository;
+export const notificationsRepository = runtimeRepositories.notificationsRepository;

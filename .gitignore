@@ -15,3 +15,6 @@ supabase/seed.sql
 supabase/seed.local.sql
 supabase/seed.private.sql
 supabase/seed.private.*
+
+# Drive reference screenshots are design inputs only, not app assets
+/google_drive/

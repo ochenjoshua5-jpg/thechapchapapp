@@ -107,7 +107,7 @@ export interface BackendRepository extends AuthRepository {
 }
 ```
 
-`MyProfile`, `AllowedProfileUpdate`, `ReportInput`, and `InAppNotification` are deliberately not fully specified until PRD v3 and privacy decisions are reviewed. Do not invent final fields. For the implemented text/poll API, use the exact Day 9 contracts below rather than adding fields to this older sketch. Day 11 adds a separate, non-romantic `CommunityConnectionsRepository` contract: Mukwanos are accepted community connections, not romantic matches. No dating, swipe, romantic-like, match, Super Nkusiimye, direct-message, or chat action method exists in this build; see the exact Day 11 contract below. Real teen chat remains disabled.
+`MyProfile`, `AllowedProfileUpdate`, `ReportInput`, and `InAppNotification` are deliberately not fully specified until PRD v3 and privacy decisions are reviewed. Do not invent final fields. For the implemented text/poll API, use the exact Day 9 contracts below rather than adding fields to this older sketch. Day 11 adds a separate, non-romantic `CommunityConnectionsRepository` contract: Mukwanos are accepted community connections, not romantic matches. No dating, swipe, romantic-like, match, Super Nkusiimye, or public/real-user direct-message method exists in this build. Day 13 adds an actor-free `ChatRepository` and notices repository only for the local synthetic demo; all real/local-Supabase chat and notification adapters fail closed. See the exact Day 11 and Day 13 contracts below. Real teen chat remains disabled.
 
 ## Behavior and error contract
 
@@ -240,3 +240,54 @@ For this slice, both parties must have an active profile, completed onboarding, 
 The teen romantic feature flags `dating_swipe`, `dating_like`, `dating_match`, and `super_nkusiimye` are stored privately and constrained to `false`. An internal server guard fails closed for every `teen*` mode; it is not client-executable. **No public romantic action RPC or mobile repository method exists** in this build. The daily two-per-day Super Nkusiimye limit is not implemented; it is only a possible future adult-only rule, pending separate legal/privacy and app-store review.
 
 The focused suite is `supabase/tests/database/day11_community_connections_authorization.test.sql`. See `docs/DAY11_CONNECTIONS.md` for the eligibility decision, reference screenshot/source review, anti-repeat behavior, and validation boundary.
+
+## Day 13 — local synthetic chat and in-app notices
+
+The Day 13 adapters are intentionally separate from the earlier Supabase API sketches. There is no Day 13 SQL table, RPC, or Realtime channel. The environment had no local Supabase/Postgres/container runtime; `createRuntimeRepositories` selects the device-local fixture adapters only for `mode = 'demo'`. Local-Supabase and unavailable modes select fail-closed chat and notification adapters. A local Supabase URL alone never enables messaging.
+
+```ts
+export type ChatMessage = {
+  id: string;
+  conversationId: string;
+  senderUserId: string;
+  body: string;
+  createdAt: string;
+};
+
+export interface ChatRepository {
+  listConversations(): Promise<ChatConversationSummary[]>;
+  getConversation(conversationId: string): Promise<ChatThread>;
+  markRead(conversationId: string): Promise<void>;
+  sendMessage(input: {
+    conversationId: string;
+    body: string;
+    idempotencyKey: string;
+  }): Promise<ChatSendResult>;
+}
+
+export type SafeNotification = {
+  id: string;
+  kind: 'community' | 'inbox' | 'safety' | 'milestone';
+  title: string;
+  body: string;
+  createdAt: string;
+  isRead: boolean;
+};
+```
+
+### Demo authorization and retry rules
+
+- Every `DemoChatRepository` call checks the exact synthetic demo session marker. The actor is derived from that fixed development fixture; no method accepts a sender ID.
+- A chat fixture is accessible only if the peer is an accepted current Mukwano, the actor and peer are fixture members, and neither peer is in the demo block set. List, thread, mark-read, and send all repeat the checks. Unknown conversation IDs are denied. The demo list starts empty until the seeded incoming Ari request is accepted.
+- Message bodies are trimmed text, 1–500 Unicode code points; the UI renders them as text, not interpreted markup. Media and control characters are rejected. Writes are serialized per storage object and use a persisted idempotency ledger. A repeated same-key/same-body call returns the one prior message; a same-key/different-body or different-thread replay is a conflict. Retry after uncertain local-storage acknowledgement does not append a duplicate.
+- The UI requires `AuthMode === 'demo'`, `session.isDemo === true`, and `repository.mode === 'demo'` before it calls the chat boundary. It contains no arbitrary recipient/search path; the search filters only already-authorized accepted conversations.
+- `ChatFailure` codes are `DISABLED`, `NOT_AUTHENTICATED`, `INVALID_INPUT`, `FORBIDDEN`, `CONFLICT`, `INVALID_DATA`, and `UNAVAILABLE`. The disabled adapter rejects list, thread, mark-read, and send.
+
+### Notification privacy and delivery
+
+- The demo notification feed consists of generic local fixtures. Its persisted view state contains only a version and IDs from the fixed fixture allow-list. No notification body/payload can contain a sender ID, message ID/text, report ID/evidence, or target ID.
+- The typed repository exposes only `listNotifications`, `markRead(fixtureId)`, and `markAllRead`. The unread count is derived from the safe DTO and appears in the signed-in owner's My Space only; milestone badges remain profile-content-derived and owner-only, with no score/rank/leaderboard.
+- Existing settings switches remain optional private in-app preferences. They do not connect push, SMS, email, background delivery, or an external service. Real/local-Supabase and unavailable modes use `DisabledNotificationsRepository`.
+- `NotificationFailure` codes are `DISABLED`, `NOT_AUTHENTICATED`, `INVALID_INPUT`, `INVALID_DATA`, and `UNAVAILABLE`; provider/storage details are not included in UI copy.
+
+A future Supabase-backed chat cannot use this local contract as authorization. Before enabling it, server-side policies must recheck the seeded-account allow-list, current `auth.uid()`, accepted relationship, current channel membership, and both block directions for every read/write. Supabase Realtime must use a private channel (`private: true`, public access disabled) with tested authorization policies; do not attempt to enable RLS on the managed `realtime.messages` table through an app migration. See `docs/DAY13_CHAT_NOTIFICATIONS.md` for UI states, operational limitations, and validation evidence.

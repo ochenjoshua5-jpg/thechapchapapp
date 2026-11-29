@@ -1,32 +1,24 @@
-import type { ComponentType } from 'react';
 import { render } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import ChatsRoute from '../../../app/(tabs)/chats';
+import { DisabledChatRepository } from '@/src/chat/disabledRepository';
+import { ChatScreen } from '@/src/components/chat/ChatScreen';
 
-type RouteCase = readonly [string, ComponentType];
+describe('Chats tab screen', () => {
+  it('uses the shared shell and keeps real-account chat disabled', async () => {
+    const { getByRole, getByTestId, getByText } = await render(
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { x: 0, y: 0, width: 360, height: 800 },
+          insets: { top: 24, right: 0, bottom: 24, left: 0 },
+        }}
+      >
+        <ChatScreen isDemoSession={false} mode="local-supabase" repository={new DisabledChatRepository()} />
+      </SafeAreaProvider>,
+    );
 
-const routeCases: readonly RouteCase[] = [['Chats', ChatsRoute]];
-
-async function renderRoute(Route: ComponentType) {
-  return render(
-    <SafeAreaProvider
-      initialMetrics={{
-        frame: { x: 0, y: 0, width: 360, height: 800 },
-        insets: { top: 24, right: 0, bottom: 24, left: 0 },
-      }}
-    >
-      <Route />
-    </SafeAreaProvider>,
-  );
-}
-
-describe('placeholder tab screens', () => {
-  it.each(routeCases)('%s uses the shared shell and neutral coming-soon state', async (title, Route) => {
-    const { getByRole, getByText } = await renderRoute(Route);
-
-    expect(getByRole('header', { name: title })).toBeTruthy();
-    expect(getByRole('header', { name: 'Coming soon' })).toBeTruthy();
-    expect(getByText('This space is being prepared.')).toBeTruthy();
+    expect(getByRole('header', { name: 'Chats' })).toBeTruthy();
+    expect(getByTestId('chat-disabled-gate')).toBeTruthy();
+    expect(getByText('Chat is off')).toBeTruthy();
   });
 });

@@ -15,6 +15,7 @@ function createIcon(): ComponentType<IconProps> {
 
 export const ArrowLeft = createIcon();
 export const ArrowRight = createIcon();
+export const ArrowUp = createIcon();
 export const AlertTriangle = createIcon();
 export const BookOpen = createIcon();
 export const CircleDot = createIcon();
@@ -39,6 +40,7 @@ export const KeyRound = createIcon();
 export const Mail = createIcon();
 export const MessageCircle = createIcon();
 export const Phone = createIcon();
+export const Search = createIcon();
 export const ShieldCheck = createIcon();
 export const Sparkles = createIcon();
 export const Trash2 = createIcon();
