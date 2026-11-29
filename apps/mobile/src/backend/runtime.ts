@@ -1,0 +1,57 @@
+import { resolveAuthConfiguration, getBuildAuthEnvironment } from '@/src/auth/config';
+import { DemoAuthRepository } from '@/src/auth/demoAuthRepository';
+import { createLocalSupabaseClient, LocalSupabaseAuthRepository } from '@/src/auth/localSupabaseRepository';
+import { UnavailableAuthRepository } from '@/src/auth/unavailableAuthRepository';
+import { authStorage, type KeyValueStorage } from '@/src/auth/storage';
+import type { AuthEnvironment } from '@/src/auth/config';
+import type { AuthRepository } from '@/src/auth/types';
+import { DemoBackendRepository } from '@/src/backend/demoRepository';
+import { LocalSupabaseBackendRepository } from '@/src/backend/localSupabaseRepository';
+import { UnavailableBackendRepository } from '@/src/backend/unavailableRepository';
+import type { BackendRepository } from '@/src/backend/types';
+
+export type RuntimeRepositories = {
+  authRepository: AuthRepository;
+  backendRepository: BackendRepository;
+};
+
+/** Resolve one mode for auth and data, sharing the same Supabase client when local mode is selected. */
+export function createRuntimeRepositories(
+  environment: AuthEnvironment = getBuildAuthEnvironment(),
+  storage: KeyValueStorage = authStorage,
+): RuntimeRepositories {
+  const configuration = resolveAuthConfiguration(environment);
+
+  if (configuration.mode === 'local-supabase') {
+    const client = createLocalSupabaseClient(configuration.url, configuration.clientKey, storage);
+    return {
+      authRepository: new LocalSupabaseAuthRepository(
+        client,
+        configuration.canSignUp,
+        configuration.configurationNotice,
+      ),
+      backendRepository: new LocalSupabaseBackendRepository(
+        client,
+        storage,
+        configuration.configurationNotice,
+      ),
+    };
+  }
+
+  if (configuration.mode === 'demo') {
+    return {
+      authRepository: new DemoAuthRepository(storage, true, configuration.configurationNotice),
+      backendRepository: new DemoBackendRepository(storage, configuration.configurationNotice),
+    };
+  }
+
+  return {
+    authRepository: new UnavailableAuthRepository(configuration.configurationNotice),
+    backendRepository: new UnavailableBackendRepository(configuration.configurationNotice),
+  };
+}
+
+const runtimeRepositories = createRuntimeRepositories();
+
+export const authRepository = runtimeRepositories.authRepository;
+export const backendRepository = runtimeRepositories.backendRepository;

@@ -1,7 +1,7 @@
 # ChapChap 14-day build board — 70 focused hours
 
 Date: 2026-11-29
-Status: provisional; do not start implementation until the actual PRD v3 is provided and the Day 1 gate is accepted.
+Status: planning baseline; core Day 2 scaffold plus Day 3 offline backend and Day 4 auth/session slices are implemented. PRD v3 remains required before product-specific profile/verification scope or real-user launch.
 
 ## Time and ownership rule
 

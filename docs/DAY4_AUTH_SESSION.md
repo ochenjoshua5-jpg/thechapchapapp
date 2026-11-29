@@ -27,11 +27,11 @@ The migration `supabase/migrations/20261129000100_profiles_owner_only.sql` creat
 3. another authenticated user cannot read the owner's row; and
 4. that second user sees only their own row.
 
-The local Supabase runtime, migration and pgTAP suite were **not executed**: this sandbox has no Supabase CLI, Docker/Podman, or PostgreSQL client. These are test artifacts, not a claim that the remote/database authorization has passed. Route guards are UI access control only; the SQL RLS is the server-side boundary.
+The local Supabase runtime, migration and pgTAP suite were **not executed**: the Supabase CLI was available via `npx`, but this sandbox had no Docker/Podman runtime or PostgreSQL client. The CLI/config/startup attempt and fallback are recorded in `docs/DAY3_BACKEND.md`. These are test artifacts, not a claim that database authorization has passed. Route guards are UI access control only; the SQL RLS is the server-side boundary.
 
 ## Local account/signup policy
 
-- Default developer fallback: `EXPO_PUBLIC_DEMO_AUTH=true` in `.env.example`; it still requires `__DEV__ === true`. Its local marker persists across restart, and sign-out removes it.
+- Default developer fallback: `EXPO_PUBLIC_BACKEND_MODE=demo` and `EXPO_PUBLIC_DEMO_AUTH=true` in `.env.example`; the fixture still requires `__DEV__ === true`. Its local marker persists across restart, and sign-out removes it.
 - Optional local Auth: point the app at a loopback/private LAN Supabase URL and supply only the public anon/publishable key. Browser builds refuse all Supabase endpoints because the preview has no backend proxy; the Arena web preview uses the local fixture and never calls a local backend directly.
 - New-account creation is off by default; `EXPO_PUBLIC_LOCAL_SIGNUP_ENABLED=true` works only in a development build. The checked-in local `supabase/config.toml` disables email confirmations and phone signup for the local stack, not for production. If the local project is configured to require email confirmation, the app directs the tester to that local test inbox and does not generate/send a code. Real signup/confirmation delivery remains gated until reviewed.
 - No `.env` file, service-role key, password, auth token, or student data was added to Git.
@@ -57,6 +57,6 @@ This is a Day 4 relevance shortlist selected from the existing 15-repository met
 
 Implemented Jest coverage includes runtime-key/URL rejection, production fixture denial, local Supabase adapter behavior, safe bad-credential/offline mapping, synthetic sign-in/out/resume, protected-route decisions, accessible auth error states, phone/SMS unavailability, signup gating, and sign-out from My Space. The test mock replaces Lucide ESM icons only under Jest; the application bundle uses the real package.
 
-At the latest run, `npm run check` passes: typecheck and lint pass, and Jest reports 12 suites / 46 tests. `npx expo export --platform web` also succeeds. `npx expo install --check` could not reach the Expo package service because the TLS connection closed; `expo-secure-store@~58.0.3` was confirmed available from npm and matches the SDK 58 package line. Supabase CLI migration/pgTAP, Android build, hardware back behavior, TalkBack/VoiceOver, and device screenshot comparison remain pending. Do not mark these unrun checks as passed.
+The latest full app check, run after the Day 3 repository/screens were added, passes: typecheck and lint pass, and Jest reports 16 suites / 61 tests. `EXPO_PUBLIC_BACKEND_MODE=demo npx expo export --platform web` also succeeds. `npx expo install --check` could not reach the Expo package service because the TLS connection closed; `expo-secure-store@~58.0.3` was confirmed available from npm and matches the SDK 58 package line. Supabase CLI migration/pgTAP, Android build, hardware back behavior, TalkBack/VoiceOver, and device screenshot comparison remain pending. Do not mark these unrun checks as passed.
 
 The unresolved ChapChap PRD v3 remains a blocker for product-specific profile fields, school domains, consent, age/verification and real-student signup. No product profile/consent/verification fields were inferred from the screenshots.

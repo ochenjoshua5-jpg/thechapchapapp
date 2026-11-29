@@ -4,12 +4,9 @@ Status: **interface draft only**. The actual ChapChap PRD v3 has not been locate
 
 ## Boundary rule
 
-UI screens depend on typed repositories, not on Supabase tables or client calls directly. The same interface must be implemented by:
+UI screens depend on typed repositories, not on Supabase tables or client calls directly. The implemented data boundary is a data-only `BackendRepository`, with `DemoBackendRepository` (deterministic fixture/local persistence) and `LocalSupabaseBackendRepository` (local read-only catalogue). `AuthRepository` remains separate; `createRuntimeRepositories` selects both from the same `EXPO_PUBLIC_BACKEND_MODE` configuration and shares one client in local Supabase mode. The broad product API sketched below remains provisional until PRD v3.
 
-1. `DemoRepository`: deterministic fictional data and local-only behavior, usable without backend/network.
-2. `LocalSupabaseRepository`: local Supabase/Auth/Postgres/Realtime only when the developer has a free local container runtime. No hosted service is required for app demonstration.
-
-Keep the app able to start in either mode. A demo-mode account or row is not a real student, not verified, not remotely shared, and not a security substitute for RLS.
+Keep the app able to start in either supported mode. A demo-mode account or row is not a real student, not verified, not remotely shared, and not a security substitute for RLS.
 
 ## Provisional shared types
 
@@ -82,7 +79,7 @@ export interface AppError {
 
 ## Repository interfaces
 
-The exact TS files depend on the eventual scaffold. The initial contract should be equivalent to:
+The following is a future product-contract sketch, not the currently implemented TypeScript interface. PRD-dependent methods and DTOs remain deferred. The concrete Day 3 catalogue interface and its exact methods are documented below in the implementation note.
 
 ```ts
 export interface AuthRepository {
@@ -142,3 +139,7 @@ After PRD review, the likely minimal domains are campuses, profiles, consent rec
 ## Day 4 auth/session implementation note
 
 The Day 1 `SessionProfile` shape above remains provisional; PRD-dependent onboarding and verification values are not populated by the Day 4 app. The implemented client session DTO is intentionally narrower (`userId` and `isDemo` only), and the only private profile database column is `user_id`. The authenticated app query accepts no caller-supplied user ID and relies on the `profiles` RLS policy. The development fixture is an explicit `signInWithDemo` action, not a fake email/password account; email/password auth is handled only by the local Supabase adapter. Do not treat the local fixture as a server-authenticated student or add profile fields before PRD/privacy review.
+
+## Day 3 runtime implementation note
+
+`apps/mobile/src/backend/types.ts` now implements a compact `BackendRepository` for campus options, interests, groups, fictional member examples, and the local campus-filter preference. `DemoBackendRepository` reads deterministic in-app fixtures and uses the existing local key-value storage abstraction; it performs no network calls. `LocalSupabaseBackendRepository` reads only the read-only synthetic catalog tables, shares the same Supabase client as local Auth, and stores the campus filter locally rather than on a user profile. `EXPO_PUBLIC_BACKEND_MODE=demo` is the explicit offline mode; `local-supabase` is optional and falls back to demo in a development build when local settings are unavailable. The backend mode banner distinguishes the fixture from local database mode. See `docs/DAY3_BACKEND.md` for the attempted local-stack startup commands, fallback decision, lifecycle instructions, and reference guide.
