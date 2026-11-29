@@ -9,10 +9,15 @@ import { DemoBackendRepository } from '@/src/backend/demoRepository';
 import { LocalSupabaseBackendRepository } from '@/src/backend/localSupabaseRepository';
 import { UnavailableBackendRepository } from '@/src/backend/unavailableRepository';
 import type { BackendRepository } from '@/src/backend/types';
+import { DemoOnboardingRepository } from '@/src/onboarding/demoRepository';
+import { LocalSupabaseOnboardingRepository } from '@/src/onboarding/localSupabaseRepository';
+import { UnavailableOnboardingRepository } from '@/src/onboarding/unavailableRepository';
+import type { OnboardingRepository } from '@/src/onboarding/types';
 
 export type RuntimeRepositories = {
   authRepository: AuthRepository;
   backendRepository: BackendRepository;
+  onboardingRepository: OnboardingRepository;
 };
 
 /** Resolve one mode for auth and data, sharing the same Supabase client when local mode is selected. */
@@ -35,6 +40,10 @@ export function createRuntimeRepositories(
         storage,
         configuration.configurationNotice,
       ),
+      onboardingRepository: new LocalSupabaseOnboardingRepository(
+        client,
+        configuration.configurationNotice,
+      ),
     };
   }
 
@@ -42,12 +51,14 @@ export function createRuntimeRepositories(
     return {
       authRepository: new DemoAuthRepository(storage, true, configuration.configurationNotice),
       backendRepository: new DemoBackendRepository(storage, configuration.configurationNotice),
+      onboardingRepository: new DemoOnboardingRepository(storage, configuration.configurationNotice),
     };
   }
 
   return {
     authRepository: new UnavailableAuthRepository(configuration.configurationNotice),
     backendRepository: new UnavailableBackendRepository(configuration.configurationNotice),
+    onboardingRepository: new UnavailableOnboardingRepository(configuration.configurationNotice),
   };
 }
 
@@ -55,3 +66,4 @@ const runtimeRepositories = createRuntimeRepositories();
 
 export const authRepository = runtimeRepositories.authRepository;
 export const backendRepository = runtimeRepositories.backendRepository;
+export const onboardingRepository = runtimeRepositories.onboardingRepository;

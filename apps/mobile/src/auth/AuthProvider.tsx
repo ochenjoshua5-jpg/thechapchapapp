@@ -175,9 +175,9 @@ export function resolveProtectedRoute(status: AuthStatus): 'loading' | 'allow' |
   return status === 'signed-in' ? 'allow' : 'redirect-to-welcome';
 }
 
-export function resolveAuthRoute(status: AuthStatus): 'loading' | 'allow' | 'redirect-to-tabs' {
+export function resolveAuthRoute(status: AuthStatus): 'loading' | 'allow' | 'redirect-to-home' {
   if (status === 'loading') {
     return 'loading';
   }
-  return status === 'signed-in' ? 'redirect-to-tabs' : 'allow';
+  return status === 'signed-in' ? 'redirect-to-home' : 'allow';
 }

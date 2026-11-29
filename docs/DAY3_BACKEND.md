@@ -69,8 +69,10 @@ Schema and static seed data are versioned here:
 
 - `supabase/migrations/20261129000100_profiles_owner_only.sql` — Day 4's minimal owner-only `profiles.user_id` row and policy.
 - `supabase/migrations/20261129000200_day3_synthetic_catalog.sql` — campuses, interests, groups, fictional sample members, read-only grants, and RLS policies.
+- `supabase/migrations/20261129000300_day5_onboarding.sql` — owner-scoped resumable onboarding, versioned notice acceptance, allow-listed field RPCs, restricted visibility default, and pending-only verification constraint. See `docs/DAY5_ONBOARDING.md`; migration and pgTAP execution remain unverified without a local container runtime.
 - `supabase/tests/database/day3_catalog_readonly.test.sql` — synthetic catalogue read access and anonymous write-denial tests.
 - `supabase/tests/database/profiles_owner_rls.test.sql` — anonymous, owner, and cross-user profile access tests.
+- `supabase/tests/database/day5_onboarding_authorization.test.sql` — synthetic negative tests for onboarding field allow-lists, consent persistence, restricted defaults, and self-verification denial; execution remains pending.
 
 `apps/mobile/.gitignore` excludes local `.env` files (except `.env.example`). The root `.gitignore` excludes Supabase `.temp`/`.branches`, local env files, and the local/private `seed.sql` variants. The checked-in migration contains only intentional synthetic sample data, never a secret seed dump.
 

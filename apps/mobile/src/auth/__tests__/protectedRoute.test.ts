@@ -14,7 +14,7 @@ describe('session-aware route access', () => {
   });
 
   it('redirects signed-in users out of the public auth routes', () => {
-    expect(resolveAuthRoute('signed-in')).toBe('redirect-to-tabs');
+    expect(resolveAuthRoute('signed-in')).toBe('redirect-to-home');
     expect(resolveAuthRoute('signed-out')).toBe('allow');
   });
 });

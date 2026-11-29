@@ -11,8 +11,8 @@ export default function AuthLayoutRoute() {
   if (routeDecision === 'loading') {
     return <AuthLoadingView />;
   }
-  if (routeDecision === 'redirect-to-tabs') {
-    return <Redirect href="/(tabs)" />;
+  if (routeDecision === 'redirect-to-home') {
+    return <Redirect href="/" />;
   }
 
   return (

@@ -21,7 +21,7 @@ export function AuthMethodPicker() {
     setLoading(true);
     try {
       await auth.signInWithDemo();
-      router.replace('/(tabs)');
+      router.replace('/');
     } catch (caught) {
       setError(getSafeErrorMessage(caught));
     } finally {
