@@ -1,0 +1,140 @@
+# ChapChap API and repository contracts — Day 1 draft
+
+Status: **interface draft only**. The actual ChapChap PRD v3 has not been located, so confirm profile fields, consent, verification, post types, relationships and campus rules before freezing schema or generating Supabase migrations.
+
+## Boundary rule
+
+UI screens depend on typed repositories, not on Supabase tables or client calls directly. The same interface must be implemented by:
+
+1. `DemoRepository`: deterministic fictional data and local-only behavior, usable without backend/network.
+2. `LocalSupabaseRepository`: local Supabase/Auth/Postgres/Realtime only when the developer has a free local container runtime. No hosted service is required for app demonstration.
+
+Keep the app able to start in either mode. A demo-mode account or row is not a real student, not verified, not remotely shared, and not a security substitute for RLS.
+
+## Provisional shared types
+
+These are boundary shapes, not a final database schema. Keep sensitive fields out. Add fields only after the actual PRD/privacy review confirms they are required.
+
+```ts
+export type BackendMode = 'demo' | 'local-supabase';
+
+export type CampusSlug = 'bweyogerere' | 'namugongo' | 'lugazi';
+export type VerificationState = 'not-submitted' | 'pending' | 'approved' | 'rejected';
+export type OnboardingState = 'incomplete' | 'complete';
+export type ModerationState = 'pending' | 'approved' | 'rejected' | 'removed';
+
+export interface Page<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+
+export interface CampusOption {
+  slug: CampusSlug;
+  displayName: string;
+}
+
+export interface SessionProfile {
+  userId: string;
+  onboardingState: OnboardingState;
+  verificationState: VerificationState;
+  isDemo: boolean;
+}
+
+export interface CommunityCard {
+  id: string;
+  kind: 'group' | 'community-moment' | 'approved-announcement';
+  campus: CampusSlug | null;
+  title: string;
+  summary: string;
+  interestTags: string[];
+  localIllustrationKey?: string;
+}
+
+export interface FeedItem {
+  id: string;
+  kind: 'text-post' | 'poll' | 'announcement';
+  author: { id: string; displayName: string; campus: CampusSlug | null };
+  body: string;
+  createdAt: string;
+  moderationState: 'approved'; // Public feed DTOs must not include pending rows.
+}
+
+export type AppErrorCode =
+  | 'NOT_AUTHENTICATED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'VALIDATION'
+  | 'CONFLICT'
+  | 'RATE_LIMITED'
+  | 'OFFLINE'
+  | 'FEATURE_DISABLED'
+  | 'UNKNOWN';
+
+export interface AppError {
+  code: AppErrorCode;
+  userMessage: string;
+  retryable: boolean;
+  requestId?: string;
+}
+```
+
+**Privacy invariant:** never add exact date of birth, student/admission ID, phone, guardian contact, schedule/timetable, precise location, verification evidence, or private safety/report details to `SessionProfile`, `CommunityCard`, or a public `FeedItem` DTO. Do not expose `user_id` chosen by a client; derive identity from the authenticated session.
+
+## Repository interfaces
+
+The exact TS files depend on the eventual scaffold. The initial contract should be equivalent to:
+
+```ts
+export interface AuthRepository {
+  getSessionProfile(): Promise<SessionProfile | null>;
+  signInWithEmail(input: { email: string; password: string }): Promise<SessionProfile>;
+  signUpWithEmail(input: { email: string; password: string }): Promise<SessionProfile>;
+  signOut(): Promise<void>;
+}
+
+export interface BackendRepository extends AuthRepository {
+  getCampuses(): Promise<CampusOption[]>;
+  getMyProfile(): Promise<MyProfile>;
+  updateMyProfile(input: AllowedProfileUpdate): Promise<MyProfile>;
+  getVerificationState(): Promise<VerificationState>;
+  getCommunity(input: {
+    campus?: CampusSlug;
+    interest?: string;
+    cursor?: string | null;
+  }): Promise<Page<CommunityCard>>;
+  getFeed(input: {
+    campus?: CampusSlug;
+    cursor?: string | null;
+  }): Promise<Page<FeedItem>>;
+  createPost(input: CreatePostInput): Promise<{ id: string; state: 'pending' | 'approved' }>;
+  reactToPost(input: { postId: string; reaction: string; idempotencyKey: string }): Promise<void>;
+  voteInPoll(input: { pollId: string; optionId: string; idempotencyKey: string }): Promise<void>;
+  createReport(input: ReportInput): Promise<{ reportId: string; state: 'received' }>;
+  blockUser(input: { targetId: string }): Promise<void>;
+  getInAppNotifications(): Promise<InAppNotification[]>;
+}
+```
+
+`MyProfile`, `AllowedProfileUpdate`, `CreatePostInput`, `ReportInput`, and `InAppNotification` are deliberately not fully specified until PRD v3 and privacy decisions are reviewed. Do not invent final fields. The PRD's daily Super Nkusiimye action and teen romantic matches have no repository method. `requestConnection`/`acceptConnection` and chat methods are optional, feature-gated contracts only; real teen chat remains disabled in the current scope.
+
+## Behavior and error contract
+
+- Lists use stable cursor pagination, explicit loading/empty/error/offline states, and bounded page size.
+- `createPost` returns a moderation state; public `getFeed` returns approved items only.
+- Retriable writes carry a client-generated idempotency key; the server is authoritative for reactions, votes, membership, verification, moderation and action limits.
+- Translate infrastructure errors to stable `AppErrorCode` values and plain user messages. Never return raw SQL, auth error strings, service keys or private report data to screens/logs.
+- Disabled product features return `FEATURE_DISABLED` from the backend as well as being hidden/disabled in UI. UI visibility is not authorization.
+- A block must be enforced in discovery/feed/connection/chat queries at the backend, not only by hiding a card.
+- Report creation is private to the reporter and authorized safety staff. The reported user must not learn the reporter's identity through the client contract.
+- The `DemoRepository` should behave like the safe DTO shape, use synthetic data, label demo mode, and persist only local test state. It must not mimic school verification or real-user moderation.
+
+## Provisional database domains — do not migrate on Day 1
+
+After PRD review, the likely minimal domains are campuses, profiles, consent records, interests/groups, moderated posts/polls/reactions, reports/blocks and in-app notifications. Connections and messages are gated. Do not create an expansive schema from the screenshots or the separate 84-hour Drive plan. Every exposed Supabase table must have deliberate grants, RLS and positive/negative tests before a screen uses it.
+
+## Local-vs-hosted behavior
+
+- `demo` mode must work with no cloud account or network after package setup.
+- `local-supabase` points only to a developer-controlled local stack. Android hardware uses the machine's private LAN IP, not `localhost`; never expose development services publicly.
+- A hosted Supabase free plan is optional and must not be assumed permanent or required. Stop if setup asks for a card, paid trial, SMS provider or upgrade.
+- No real student signup, ID-upload verification or production messaging is enabled by this Day 1 contract.
