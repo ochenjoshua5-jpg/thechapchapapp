@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
-  Pressable,
+  Animated,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
 import { BackendFailure } from '@/src/backend/errors';
 import { backendRepository } from '@/src/backend/runtime';
@@ -20,13 +21,19 @@ import type {
 } from '@/src/backend/types';
 import { AppShell } from '@/src/components/AppShell';
 import { Button } from '@/src/components/Button';
-import { CampusPill } from '@/src/components/CampusPill';
+import { CampusMoments, CampusFilterChip, CommunityGroupCard, DiscoverGroupSkeleton, DiscoverHero, FilterLabel, ReportInfoModal, SectionCount } from '@/src/components/DiscoverVisuals';
 import { EmptyState } from '@/src/components/EmptyState';
 import { InterestChip } from '@/src/components/InterestChip';
+import { useReducedMotion } from '@/src/hooks/useReducedMotion';
 import { designTokens } from '@/src/theme/tokens';
 
 type DiscoverScreenProps = {
   repository?: BackendRepository;
+};
+
+type FailureDetails = {
+  message: string;
+  retryable: boolean;
 };
 
 type DiscoveryViewState = {
@@ -34,14 +41,49 @@ type DiscoveryViewState = {
   queryKey: string;
   items: CommunityDiscoveryItem[];
   nextCursor: string | null;
-  error: string | null;
+  error: FailureDetails | null;
   isLoadingMore: boolean;
 };
 
 type CatalogViewState = {
   repository: BackendRepository;
-  error: string | null;
+  error: FailureDetails | null;
 };
+
+function describeFailure(error: unknown, fallbackMessage: string): FailureDetails {
+  if (error instanceof BackendFailure) {
+    return {
+      message: error.code === 'BACKEND_UNAVAILABLE' ? fallbackMessage : error.message,
+      retryable: error.retryable,
+    };
+  }
+  return { message: fallbackMessage, retryable: true };
+}
+
+function appendUniqueItems(
+  existingItems: CommunityDiscoveryItem[],
+  nextItems: CommunityDiscoveryItem[],
+): CommunityDiscoveryItem[] {
+  const seenIds = new Set(existingItems.map((item) => item.id));
+  const appended: CommunityDiscoveryItem[] = [];
+
+  for (const item of nextItems) {
+    if (!seenIds.has(item.id)) {
+      seenIds.add(item.id);
+      appended.push(item);
+    }
+  }
+
+  return [...existingItems, ...appended];
+}
+
+function splitIntoRows<T>(items: T[], columns: 1 | 2): T[][] {
+  const rows: T[][] = [];
+  for (let index = 0; index < items.length; index += columns) {
+    rows.push(items.slice(index, index + columns));
+  }
+  return rows;
+}
 
 export function DiscoverScreen({ repository = backendRepository }: DiscoverScreenProps) {
   const [campuses, setCampuses] = useState<CampusOption[]>([]);
@@ -52,9 +94,22 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
   const [catalogState, setCatalogState] = useState<CatalogViewState | null>(null);
   const [discoveryState, setDiscoveryState] = useState<DiscoveryViewState | null>(null);
   const [preferenceError, setPreferenceError] = useState<string | null>(null);
+  const [reportTarget, setReportTarget] = useState<CommunityDiscoveryItem | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [discoveryAttempt, setDiscoveryAttempt] = useState(0);
   const requestSequence = useRef(0);
+  const paginationRequestKey = useRef<string | null>(null);
+  const campusPreferenceSequence = useRef(0);
+  const confirmedCampusRef = useRef<CampusSlug | null>(null);
+  const campusPreferenceQueue = useRef<Promise<void>>(Promise.resolve());
+  const isMountedRef = useRef(true);
+  const lastAnimatedQueryKey = useRef<string | null>(null);
+  const resultOpacity = useRef(new Animated.Value(1)).current;
+  const resultAnimation = useRef<ReturnType<typeof Animated.timing> | null>(null);
+  const reduceMotion = useReducedMotion();
+  const safeAreaFrame = useSafeAreaFrame();
+  const compactLayout = safeAreaFrame.width < 380;
+  const columns: 1 | 2 = safeAreaFrame.width < 360 ? 1 : 2;
 
   const catalogReady = loadedRepository === repository;
   const catalogError = catalogState?.repository === repository ? catalogState.error : null;
@@ -71,6 +126,16 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
   const isDiscoveryLoading = catalogReady && currentDiscoveryState === null;
 
   useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      requestSequence.current += 1;
+      campusPreferenceSequence.current += 1;
+      resultAnimation.current?.stop();
+    };
+  }, []);
+
+  useEffect(() => {
     let isActive = true;
 
     void Promise.all([
@@ -83,6 +148,7 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
         setCampuses(nextCampuses);
         setInterests(nextInterests);
         setSelectedCampus(savedCampus);
+        confirmedCampusRef.current = savedCampus;
         setCatalogState({ repository, error: null });
         setLoadedRepository(repository);
       })
@@ -90,9 +156,10 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
         if (!isActive) return;
         setCatalogState({
           repository,
-          error: loadError instanceof BackendFailure
-            ? loadError.message
-            : 'The local catalogue could not be loaded. Retry or switch to offline demo mode.',
+          error: describeFailure(
+            loadError,
+            'We could not reach the campus catalogue. Check your connection and try again.',
+          ),
         });
       });
 
@@ -125,9 +192,10 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
           queryKey,
           items: [],
           nextCursor: null,
-          error: loadError instanceof BackendFailure
-            ? loadError.message
-            : 'Community groups could not be loaded. Check your connection and retry.',
+          error: describeFailure(
+            loadError,
+            'We could not load campus groups. Check your connection and try again.',
+          ),
           isLoadingMore: false,
         });
       });
@@ -137,6 +205,36 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
       if (requestSequence.current === requestId) requestSequence.current += 1;
     };
   }, [repository, catalogReady, selectedCampus, selectedInterest, discoveryAttempt, queryKey]);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      resultAnimation.current?.stop();
+      resultOpacity.setValue(1);
+    }
+    if (groups.length === 0) return undefined;
+    if (lastAnimatedQueryKey.current === null) {
+      lastAnimatedQueryKey.current = queryKey;
+      resultOpacity.setValue(1);
+      return undefined;
+    }
+    if (lastAnimatedQueryKey.current === queryKey) return undefined;
+
+    lastAnimatedQueryKey.current = queryKey;
+    resultAnimation.current?.stop();
+    if (reduceMotion) {
+      resultOpacity.setValue(1);
+      return undefined;
+    }
+
+    resultOpacity.setValue(0.96);
+    resultAnimation.current = Animated.timing(resultOpacity, {
+      toValue: 1,
+      duration: 160,
+      useNativeDriver: Platform.OS !== 'web',
+    });
+    resultAnimation.current.start();
+    return () => resultAnimation.current?.stop();
+  }, [groups.length, queryKey, reduceMotion, resultOpacity]);
 
   const handleRetry = () => {
     if (!catalogReady) {
@@ -148,77 +246,135 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
   };
 
   const handleCampusSelect = async (campus: CampusSlug | null) => {
-    const previousCampus = selectedCampus;
+    if (!catalogReady) return;
+
+    const requestId = ++campusPreferenceSequence.current;
     setPreferenceError(null);
     setSelectedCampus(campus);
+
+    // Keep device writes in selection order, so a slow earlier save cannot overwrite a newer tap.
+    const save = campusPreferenceQueue.current
+      .catch(() => undefined)
+      .then(() => repository.setSelectedCampus(campus));
+    campusPreferenceQueue.current = save;
+
     try {
-      await repository.setSelectedCampus(campus);
+      await save;
+      confirmedCampusRef.current = campus;
     } catch {
-      setSelectedCampus(previousCampus);
-      setPreferenceError('Your campus filter could not be saved on this device. Please try again.');
+      if (!isMountedRef.current || requestId !== campusPreferenceSequence.current) return;
+      setSelectedCampus(confirmedCampusRef.current);
+      setPreferenceError('We could not save that campus filter. Your previous selection has been restored.');
+    }
+  };
+
+  const handleClearFilters = () => {
+    setSelectedInterest(null);
+    if (selectedCampus !== null) {
+      void handleCampusSelect(null);
     }
   };
 
   const handleLoadMore = async () => {
     const currentPage = currentDiscoveryState;
-    if (!currentPage?.nextCursor || currentPage.isLoadingMore) return;
+    if (
+      !currentPage?.nextCursor
+      || currentPage.isLoadingMore
+      || paginationRequestKey.current === queryKey
+    ) return;
+
     const cursor = currentPage.nextCursor;
     const requestId = requestSequence.current;
+    paginationRequestKey.current = queryKey;
     setDiscoveryState((current) => current?.repository === repository && current.queryKey === queryKey
       ? { ...current, error: null, isLoadingMore: true }
       : current);
 
     try {
       const page = await repository.discoverCommunity(selectedCampus, selectedInterest, cursor);
-      if (requestSequence.current !== requestId) return;
-      setDiscoveryState((current) => {
-        if (current?.repository !== repository || current.queryKey !== queryKey) return current;
-        const existingIds = new Set(current.items.map((group) => group.id));
-        return {
-          ...current,
-          items: [...current.items, ...page.items.filter((group) => !existingIds.has(group.id))],
-          nextCursor: page.nextCursor,
-          error: null,
-          isLoadingMore: false,
-        };
-      });
-    } catch (loadError: unknown) {
-      if (requestSequence.current !== requestId) return;
+      if (!isMountedRef.current || requestSequence.current !== requestId) return;
+
+      if (page.nextCursor === cursor) {
+        setDiscoveryState((current) => current?.repository === repository && current.queryKey === queryKey
+          ? {
+            ...current,
+            nextCursor: null,
+            error: {
+              message: 'The next page did not advance. Refresh groups to start from the beginning.',
+              retryable: true,
+            },
+            isLoadingMore: false,
+          }
+          : current);
+        return;
+      }
+
       setDiscoveryState((current) => current?.repository === repository && current.queryKey === queryKey
         ? {
           ...current,
-          error: loadError instanceof BackendFailure
-            ? loadError.message
-            : 'More groups could not be loaded. Retry when your connection is ready.',
+          items: appendUniqueItems(current.items, page.items),
+          nextCursor: page.nextCursor,
+          error: null,
           isLoadingMore: false,
         }
         : current);
+    } catch (loadError: unknown) {
+      if (!isMountedRef.current || requestSequence.current !== requestId) return;
+      setDiscoveryState((current) => current?.repository === repository && current.queryKey === queryKey
+        ? {
+          ...current,
+          error: describeFailure(
+            loadError,
+            'More groups could not be loaded. Check your connection and retry.',
+          ),
+          isLoadingMore: false,
+        }
+        : current);
+    } finally {
+      if (paginationRequestKey.current === queryKey) {
+        paginationRequestKey.current = null;
+      }
     }
   };
 
   const campusLabels = new Map(campuses.map((campus) => [campus.slug, campus.label]));
   const interestLabels = new Map(interests.map((interest) => [interest.slug, interest.label]));
+  const groupRows = splitIntoRows(groups, columns);
+  const hasActiveFilters = selectedCampus !== null || selectedInterest !== null;
 
   return (
-    <AppShell title="Discover" subtitle="Campus communities and shared interests">
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <AppShell
+      backendMode={repository.mode}
+      title="Discover"
+      subtitle="Campus communities and shared interests"
+    >
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         {repository.configurationNotice ? (
           <View accessibilityLiveRegion="polite" style={styles.notice}>
             <Text style={styles.noticeText}>{repository.configurationNotice}</Text>
           </View>
         ) : null}
 
-        <View style={styles.intro}>
-          <Text accessibilityRole="header" style={styles.introTitle}>Find a group for what you love.</Text>
-          <Text style={styles.introDescription}>Explore school communities by campus and interest.</Text>
-        </View>
+        <DiscoverHero compact={compactLayout} />
 
         <View style={styles.filterSection}>
-          <Text accessibilityRole="header" style={styles.sectionTitle}>Choose a campus</Text>
-          <View style={styles.chipRow}>
+          <View style={styles.filterHeadingRow}>
+            <FilterLabel>Choose a campus</FilterLabel>
+            <Text style={styles.filterHint}>One campus at a time</Text>
+          </View>
+          <ScrollView
+            horizontal
+            contentContainerStyle={styles.chipRow}
+            showsHorizontalScrollIndicator={false}
+          >
             <CampusFilterChip
               label="All campuses"
               selected={selectedCampus === null}
+              disabled={!catalogReady}
               onPress={() => void handleCampusSelect(null)}
             />
             {campuses.map((campus) => (
@@ -226,18 +382,27 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
                 key={campus.slug}
                 label={campus.label}
                 selected={selectedCampus === campus.slug}
+                disabled={!catalogReady}
                 onPress={() => void handleCampusSelect(campus.slug)}
               />
             ))}
-          </View>
+          </ScrollView>
         </View>
 
         <View style={styles.filterSection}>
-          <Text accessibilityRole="header" style={styles.sectionTitle}>Filter by interest</Text>
-          <View style={styles.chipRow}>
+          <View style={styles.filterHeadingRow}>
+            <FilterLabel>Explore by interest</FilterLabel>
+            <Text style={styles.filterHint}>Pick one</Text>
+          </View>
+          <ScrollView
+            horizontal
+            contentContainerStyle={styles.chipRow}
+            showsHorizontalScrollIndicator={false}
+          >
             <InterestChip
               label="All interests"
               selected={selectedInterest === null}
+              disabled={!catalogReady}
               onPress={() => setSelectedInterest(null)}
             />
             {interests.map((interest) => (
@@ -245,52 +410,94 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
                 key={interest.slug}
                 label={interest.label}
                 selected={selectedInterest === interest.slug}
+                disabled={!catalogReady}
                 onPress={() => setSelectedInterest((current) => current === interest.slug ? null : interest.slug)}
               />
             ))}
-          </View>
+          </ScrollView>
         </View>
 
-        {preferenceError ? <Text accessibilityRole="alert" style={styles.errorText}>{preferenceError}</Text> : null}
+        {preferenceError ? (
+          <View accessibilityLiveRegion="assertive" style={styles.preferenceError}>
+            <Text accessibilityRole="alert" style={styles.preferenceErrorText}>{preferenceError}</Text>
+          </View>
+        ) : null}
 
         {catalogError ? (
-          <View style={styles.errorCard}>
-            <Text accessibilityRole="alert" style={styles.errorText}>{catalogError}</Text>
-            <Button onPress={handleRetry} variant="secondary">Retry catalogue</Button>
-          </View>
+          <RetryPanel
+            error={catalogError}
+            onRetry={handleRetry}
+            retryLabel="Retry catalogue"
+          />
         ) : discoveryError && groups.length === 0 ? (
-          <View style={styles.errorCard}>
-            <Text accessibilityRole="alert" style={styles.errorText}>{discoveryError}</Text>
-            <Button onPress={handleRetry} variant="secondary">Retry groups</Button>
-          </View>
+          <RetryPanel
+            error={discoveryError}
+            onRetry={handleRetry}
+            retryLabel="Retry groups"
+          />
         ) : isCatalogLoading || isDiscoveryLoading ? (
-          <View accessibilityLiveRegion="polite" style={styles.loading}>
-            <ActivityIndicator accessibilityLabel="Loading community groups" color={designTokens.verified.colors.primary} />
-            <Text style={styles.mutedText}>Loading campus groups…</Text>
-          </View>
+          <DiscoverGroupSkeleton columns={columns} />
         ) : (
           <>
             {discoveryError ? (
               <View accessibilityLiveRegion="polite" style={styles.inlineError}>
-                <Text accessibilityRole="alert" style={styles.errorText}>{discoveryError}</Text>
+                <View style={styles.inlineErrorCopy}>
+                  <Text accessibilityRole="alert" style={styles.inlineErrorText}>{discoveryError.message}</Text>
+                </View>
+                <Button
+                  accessibilityLabel={nextCursor ? 'Retry loading more groups' : 'Refresh groups'}
+                  onPress={nextCursor ? () => void handleLoadMore() : handleRetry}
+                  variant="ghost"
+                  style={styles.inlineRetryButton}
+                >
+                  {nextCursor ? 'Retry' : 'Refresh'}
+                </Button>
               </View>
             ) : null}
-            <View style={styles.sectionHeader}>
-              <Text accessibilityRole="header" style={styles.sectionTitle}>Interest groups</Text>
-              <Text accessibilityLabel={`${groups.length} groups loaded`} style={styles.count}>{groups.length}</Text>
+
+            <View style={styles.groupSectionHeader}>
+              <View style={styles.groupTitleBlock}>
+                <Text accessibilityRole="header" style={styles.groupSectionTitle}>Interest groups</Text>
+                <Text style={styles.groupSectionSubtitle}>Find a community built around what you enjoy.</Text>
+              </View>
+              <SectionCount count={groups.length} />
             </View>
-            {groups.length > 0 ? groups.map((group) => (
-              <GroupCard
-                key={group.id}
-                group={group}
-                campusLabel={campusLabels.get(group.campusSlug) ?? group.campusSlug}
-                interestLabels={interestLabels}
+
+            {groups.length > 0 ? (
+              <Animated.View
+                style={[styles.groupGrid, { opacity: resultOpacity }]}
+                testID={columns === 1 ? 'discover-group-grid-1-column' : 'discover-group-grid-2-column'}
+              >
+                {groupRows.map((row, index) => (
+                  <View key={`group-row-${index}`} style={styles.groupRow}>
+                    {row.map((group) => (
+                      <CommunityGroupCard
+                        key={group.id}
+                        campusLabel={campusLabels.get(group.campusSlug) ?? group.campusSlug}
+                        group={group}
+                        interestLabels={interestLabels}
+                        onReport={setReportTarget}
+                      />
+                    ))}
+                    {columns === 2 && row.length === 1 ? <View style={styles.gridPlaceholder} /> : null}
+                  </View>
+                ))}
+              </Animated.View>
+            ) : (
+              <EmptyState
+                action={hasActiveFilters ? { label: 'Clear filters', onPress: handleClearFilters } : undefined}
+                message={hasActiveFilters
+                  ? 'Try another campus or interest, or clear your filters to see every community.'
+                  : 'There are no campus groups to show right now. Check back again soon.'}
+                title={hasActiveFilters ? 'No groups match these filters' : 'No groups yet'}
               />
-            )) : (
-              <EmptyState title="No groups found" message="Try a different campus or interest filter." />
             )}
-            <Text style={styles.sortNote}>Groups are sorted A–Z. Discovery does not use profile, popularity, or compatibility scores.</Text>
-            {nextCursor ? (
+
+            <Text style={styles.sortNote}>
+              Groups are listed A–Z by title. No popularity or profile scores are used.
+            </Text>
+
+            {nextCursor && discoveryError === null ? (
               <Button
                 accessibilityLabel="Load more groups"
                 disabled={isLoadingMore}
@@ -301,65 +508,60 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
                 Load more groups
               </Button>
             ) : null}
+
+            {nextCursor === null && discoveryError === null && groups.length > 0 ? (
+              <View accessibilityLiveRegion="polite" style={styles.endOfList}>
+                <Text style={styles.endOfListText}>You’re all caught up.</Text>
+              </View>
+            ) : null}
+
+            <CampusMoments />
           </>
         )}
       </ScrollView>
+
+      <ReportInfoModal
+        group={reportTarget}
+        onClose={() => setReportTarget(null)}
+        reduceMotion={reduceMotion}
+      />
     </AppShell>
   );
 }
 
-type CampusFilterChipProps = {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
+type RetryPanelProps = {
+  error: FailureDetails;
+  retryLabel: string;
+  onRetry: () => void;
 };
 
-function CampusFilterChip({ label, selected, onPress }: CampusFilterChipProps) {
+function RetryPanel({ error, retryLabel, onRetry }: RetryPanelProps) {
   return (
-    <Pressable
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={({ pressed }) => [styles.campusChip, selected && styles.campusChipSelected, pressed && styles.pressed]}
-    >
-      <Text style={[styles.campusChipLabel, selected && styles.campusChipLabelSelected]}>{label}</Text>
-    </Pressable>
-  );
-}
-
-type GroupCardProps = {
-  group: CommunityDiscoveryItem;
-  campusLabel: string;
-  interestLabels: Map<InterestSlug, string>;
-};
-
-function GroupCard({ group, campusLabel, interestLabels }: GroupCardProps) {
-  return (
-    <View accessible accessibilityRole="summary" style={styles.card}>
-      <View style={styles.cardHeader}>
-        <Text accessibilityRole="header" style={styles.cardTitle}>{group.title}</Text>
-        <CampusPill label={campusLabel} />
+    <View style={styles.retryPanel}>
+      <View style={styles.retryIcon}>
+        <Text accessibilityElementsHidden style={styles.retryIconText}>↻</Text>
       </View>
-      <Text style={styles.cardDescription}>{group.summary}</Text>
-      <View style={styles.tagRow}>
-        {group.interestSlugs.map((slug) => (
-          <Text key={slug} style={styles.tag}>{interestLabels.get(slug) ?? slug}</Text>
-        ))}
-      </View>
+      <Text accessibilityRole="header" style={styles.retryTitle}>
+        {error.retryable ? 'Connection hiccup' : 'We could not load this page'}
+      </Text>
+      <Text accessibilityRole="alert" style={styles.retryMessage}>{error.message}</Text>
+      {error.retryable ? (
+        <Text style={styles.retryHint}>Check your connection, then try again.</Text>
+      ) : null}
+      <Button onPress={onRetry} variant="secondary">{retryLabel}</Button>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   content: {
-    gap: 14,
-    paddingBottom: 28,
+    gap: 18,
+    paddingBottom: 36,
   },
   notice: {
     backgroundColor: '#FFF8E8',
     borderColor: '#E6C66A',
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
     padding: 12,
   },
@@ -367,138 +569,142 @@ const styles = StyleSheet.create({
     color: designTokens.provisional.colors.foreground,
     lineHeight: 19,
   },
-  intro: {
-    backgroundColor: '#F4F0FF',
-    borderRadius: 18,
-    gap: 6,
-    padding: 16,
-  },
-  introTitle: {
-    color: designTokens.provisional.colors.foreground,
-    fontSize: 20,
-    fontWeight: '800',
-  },
-  introDescription: {
-    color: designTokens.provisional.colors.mutedForeground,
-    lineHeight: 20,
-  },
   filterSection: {
     gap: 9,
   },
-  sectionTitle: {
-    color: designTokens.provisional.colors.foreground,
-    fontSize: 17,
-    fontWeight: '700',
+  filterHeadingRow: {
+    alignItems: 'baseline',
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'space-between',
+  },
+  filterHint: {
+    color: designTokens.provisional.colors.mutedForeground,
+    fontSize: 11,
   },
   chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 8,
+    paddingRight: 4,
   },
-  campusChip: {
-    alignItems: 'center',
-    backgroundColor: designTokens.verified.colors.white,
-    borderColor: designTokens.provisional.colors.border,
-    borderRadius: designTokens.verified.dimensions.pillRadius,
-    borderWidth: 1,
-    justifyContent: 'center',
-    minHeight: designTokens.verified.dimensions.minimumTouchTarget,
-    paddingHorizontal: 14,
-  },
-  campusChipSelected: {
-    backgroundColor: designTokens.verified.colors.primary,
-    borderColor: designTokens.verified.colors.primary,
-  },
-  campusChipLabel: {
-    color: designTokens.provisional.colors.foreground,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  campusChipLabelSelected: {
-    color: designTokens.verified.colors.white,
-  },
-  pressed: {
-    opacity: 0.82,
-  },
-  loading: {
-    alignItems: 'center',
-    gap: 10,
-    paddingVertical: 28,
-  },
-  mutedText: {
-    color: designTokens.provisional.colors.mutedForeground,
-    textAlign: 'center',
-  },
-  errorCard: {
+  preferenceError: {
     backgroundColor: '#FFF4F4',
     borderColor: '#F0C2C6',
-    borderRadius: 14,
+    borderRadius: 13,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  preferenceErrorText: {
+    color: '#7B2430',
+    lineHeight: 19,
+  },
+  retryPanel: {
+    alignItems: 'center',
+    backgroundColor: designTokens.verified.colors.white,
+    borderColor: '#ECE9F1',
+    borderRadius: 22,
     borderWidth: 1,
     gap: 12,
-    padding: 14,
+    padding: 18,
+  },
+  retryIcon: {
+    alignItems: 'center',
+    backgroundColor: '#F1EDFF',
+    borderRadius: 18,
+    height: 52,
+    justifyContent: 'center',
+    width: 52,
+  },
+  retryIconText: {
+    color: designTokens.verified.colors.primary,
+    fontSize: 26,
+    fontWeight: '600',
+  },
+  retryTitle: {
+    color: designTokens.provisional.colors.foreground,
+    fontSize: 19,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  retryMessage: {
+    color: designTokens.provisional.colors.mutedForeground,
+    lineHeight: 20,
+    textAlign: 'center',
+  },
+  retryHint: {
+    color: '#5F47B9',
+    fontSize: 12,
+    lineHeight: 18,
+    textAlign: 'center',
   },
   inlineError: {
-    backgroundColor: '#FFF4F4',
-    borderRadius: 12,
-    padding: 12,
+    alignItems: 'center',
+    backgroundColor: '#FFF5F3',
+    borderColor: '#F1D3CD',
+    borderRadius: 15,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 6,
+    paddingLeft: 12,
+    paddingVertical: 5,
   },
-  errorText: {
-    color: '#7B2430',
-    lineHeight: 20,
+  inlineErrorCopy: {
+    flex: 1,
+    paddingVertical: 6,
   },
-  sectionHeader: {
+  inlineErrorText: {
+    color: '#7B3D31',
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  inlineRetryButton: {
+    minHeight: designTokens.verified.dimensions.minimumTouchTarget,
+    paddingHorizontal: 12,
+    width: 'auto',
+  },
+  groupSectionHeader: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 10,
+    gap: 12,
     justifyContent: 'space-between',
-    marginTop: 8,
+    marginTop: 2,
   },
-  count: {
-    color: designTokens.provisional.colors.mutedForeground,
-    fontSize: 13,
-    fontWeight: '700',
+  groupTitleBlock: {
+    flex: 1,
+    gap: 3,
   },
-  card: {
-    backgroundColor: designTokens.verified.colors.white,
-    borderColor: designTokens.verified.colors.divider,
-    borderRadius: 16,
-    borderWidth: 1,
-    gap: 10,
-    padding: 14,
-  },
-  cardHeader: {
-    alignItems: 'flex-start',
-    flexDirection: 'row',
-    gap: 10,
-    justifyContent: 'space-between',
-  },
-  cardTitle: {
+  groupSectionTitle: {
     color: designTokens.provisional.colors.foreground,
-    flexShrink: 1,
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 19,
+    fontWeight: '800',
   },
-  cardDescription: {
+  groupSectionSubtitle: {
     color: designTokens.provisional.colors.mutedForeground,
-    lineHeight: 20,
-  },
-  tagRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  tag: {
-    backgroundColor: designTokens.verified.colors.inputDefault,
-    borderRadius: 999,
-    color: designTokens.provisional.colors.foreground,
     fontSize: 12,
-    overflow: 'hidden',
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    lineHeight: 17,
+  },
+  groupGrid: {
+    gap: 12,
+  },
+  groupRow: {
+    alignItems: 'stretch',
+    flexDirection: 'row',
+    gap: 12,
+  },
+  gridPlaceholder: {
+    flex: 1,
   },
   sortNote: {
     color: designTokens.provisional.colors.mutedForeground,
+    fontSize: 11,
+    lineHeight: 17,
+  },
+  endOfList: {
+    alignItems: 'center',
+    paddingVertical: 2,
+  },
+  endOfListText: {
+    color: designTokens.provisional.colors.mutedForeground,
     fontSize: 12,
-    lineHeight: 18,
   },
 });
