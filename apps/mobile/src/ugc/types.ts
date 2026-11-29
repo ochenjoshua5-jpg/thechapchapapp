@@ -27,6 +27,15 @@ export type UgcWriteResult = {
   idempotent: boolean;
 };
 
+/** Owner-only status projection; never included in the public campus feed. */
+export type UgcAuthorSubmission = {
+  id: string;
+  kind: UgcPostKind;
+  body: string;
+  createdAt: string;
+  moderationState: UgcModerationState;
+};
+
 export type UgcActionResult = {
   id: string;
   idempotent: boolean;
@@ -34,6 +43,8 @@ export type UgcActionResult = {
 
 export type UgcRepository = {
   getCampusFeed(cursor?: string | null, pageSize?: number): Promise<Page<CampusFeedItem>>;
+  /** Returns only the signed-in author's own submissions under owner-scoped access control. */
+  getMySubmissions(): Promise<UgcAuthorSubmission[]>;
   createPost(input: { body: string; idempotencyKey: string }): Promise<UgcWriteResult>;
   createPoll(input: { prompt: string; options: string[]; idempotencyKey: string }): Promise<UgcWriteResult>;
   reactToPost(input: {

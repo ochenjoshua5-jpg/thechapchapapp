@@ -191,11 +191,12 @@ The original PRD v3 itself is still not present in the accessible workspace; imp
 
 ## Day 9 — minimum safe UGC data and API
 
-Migration `supabase/migrations/20261129000600_day9_safe_ugc.sql` implements a text/poll-only UGC slice. The typed client adapter is class `LocalSupabaseUgcRepository` in `apps/mobile/src/ugc/localSupabaseRepository.ts`; it is ready for the Day 10 feed UI but is not yet wired into `AppShell` or an on-screen composer/feed. It sends all reads and writes through the following RPCs:
+Migration `supabase/migrations/20261129000600_day9_safe_ugc.sql` implements a text/poll-only UGC slice. The typed client adapter is class `LocalSupabaseUgcRepository` in `apps/mobile/src/ugc/localSupabaseRepository.ts`; it is wired to the Home feed through `apps/mobile/src/backend/runtime.ts`. Public feed reads and all writes use the following narrow RPCs. The author's private status list uses a bounded direct `SELECT` under the existing owner-only RLS policy:
 
 | Repository method | RPC | Contract |
 |---|---|---|
 | `getCampusFeed(cursor?, pageSize?)` | `get_campus_feed(p_cursor, p_page_size)` | Authenticated, fully onboarded active account only. Campus comes only from `auth.uid()`'s profile. Returns approved posts by currently active, consented, fully onboarded authors from that campus, ordered newest-first by `(created_at, id)` keyset; default 20, max 50. |
+| `getMySubmissions()` | Owner-scoped `SELECT` on `community_posts` | Returns the latest 20 rows allowed by the author's RLS policy with only ID, kind, body, timestamp, and moderation state. It cannot read other authors' states and is never used for the public feed. |
 | `createPost({ body, idempotencyKey })` | `create_community_post(p_body, p_idempotency_key)` | Creates one text post in the caller's own profile campus, returns `{ postId, moderationState, createdAt, idempotent }`. New rows default to `pending`. |
 | `createPoll({ prompt, options, idempotencyKey })` | `create_community_poll(p_prompt, p_options, p_idempotency_key)` | Creates a pending poll and 2–6 ordered options atomically; returns the same post result. |
 | `reactToPost({ postId, reactionType, idempotencyKey })` | `react_to_community_post(p_post_id, p_reaction_type, p_idempotency_key)` | Sets one `support`, `helpful`, or `celebrate` reaction per actor/post, only on an approved same-campus post. It is a set operation, not a toggle. |

@@ -33,7 +33,7 @@ No write accepts `author_user_id`, campus, or moderation state from the client. 
 
 ### RPC contract and visibility
 
-The exact call signatures and DTOs are in [`API_CONTRACTS.md`](./API_CONTRACTS.md#day-9--minimum-safe-ugc-data-and-api) and `apps/mobile/src/ugc/types.ts`. Class `LocalSupabaseUgcRepository` in `apps/mobile/src/ugc/localSupabaseRepository.ts` projects untrusted provider JSON into a narrow allow-list and sends all writes through RPCs. It is not yet injected into the screen runtime; Day 10 owns feed/composer integration.
+The exact call signatures and DTOs are in [`API_CONTRACTS.md`](./API_CONTRACTS.md#day-9--minimum-safe-ugc-data-and-api) and `apps/mobile/src/ugc/types.ts`. Class `LocalSupabaseUgcRepository` in `apps/mobile/src/ugc/localSupabaseRepository.ts` projects untrusted provider data into narrow allow-lists. Public feed reads and writes use RPCs; `getMySubmissions()` uses the existing owner-only RLS `SELECT` policy to show the signed-in author's moderation states. Day 10 wires this boundary into the Home feed; see [`DAY10_FEED.md`](./DAY10_FEED.md).
 
 The public-to-campus feed RPC has **no campus argument**: it derives the viewer's campus, excludes inactive, unconsented, incomplete, or wrong-campus authors, and applies `moderation_state = 'approved'` before a stable newest-first `(created_at, id)` keyset page. Its cursor is opaque, size-limited, and tied to the current campus; page size is 1–50 (default 20). Feed items include post ID/kind/body/time, constant approved state, and ordered poll options. They contain no author/profile IDs, campus identity, moderation internals, vote counts, or reaction counts.
 

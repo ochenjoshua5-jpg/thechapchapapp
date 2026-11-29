@@ -17,12 +17,17 @@ import { DemoProfileRepository } from '@/src/profile/demoRepository';
 import { LocalSupabaseProfileRepository } from '@/src/profile/localSupabaseRepository';
 import { UnavailableProfileRepository } from '@/src/profile/unavailableRepository';
 import type { ProfileRepository } from '@/src/profile/types';
+import { DemoUgcRepository } from '@/src/ugc/demoRepository';
+import { LocalSupabaseUgcRepository } from '@/src/ugc/localSupabaseRepository';
+import { UnavailableUgcRepository } from '@/src/ugc/unavailableRepository';
+import type { UgcRepository } from '@/src/ugc/types';
 
 export type RuntimeRepositories = {
   authRepository: AuthRepository;
   backendRepository: BackendRepository;
   onboardingRepository: OnboardingRepository;
   profileRepository: ProfileRepository;
+  ugcRepository: UgcRepository;
 };
 
 /** Resolve one mode for auth and data, sharing the same Supabase client when local mode is selected. */
@@ -53,6 +58,7 @@ export function createRuntimeRepositories(
         client,
         configuration.configurationNotice,
       ),
+      ugcRepository: new LocalSupabaseUgcRepository(client),
     };
   }
 
@@ -63,6 +69,7 @@ export function createRuntimeRepositories(
       backendRepository: new DemoBackendRepository(storage, configuration.configurationNotice),
       onboardingRepository,
       profileRepository: new DemoProfileRepository(storage, onboardingRepository, configuration.configurationNotice),
+      ugcRepository: new DemoUgcRepository(storage),
     };
   }
 
@@ -71,6 +78,7 @@ export function createRuntimeRepositories(
     backendRepository: new UnavailableBackendRepository(configuration.configurationNotice),
     onboardingRepository: new UnavailableOnboardingRepository(configuration.configurationNotice),
     profileRepository: new UnavailableProfileRepository(configuration.configurationNotice),
+    ugcRepository: new UnavailableUgcRepository(),
   };
 }
 
@@ -80,3 +88,4 @@ export const authRepository = runtimeRepositories.authRepository;
 export const backendRepository = runtimeRepositories.backendRepository;
 export const onboardingRepository = runtimeRepositories.onboardingRepository;
 export const profileRepository = runtimeRepositories.profileRepository;
+export const ugcRepository = runtimeRepositories.ugcRepository;
