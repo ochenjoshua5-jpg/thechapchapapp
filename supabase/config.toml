@@ -1,0 +1,40 @@
+# Local-only Supabase configuration. Do not use this file as production auth policy.
+project_id = "chapchap-local"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+smtp_port = 54325
+pop3_port = 54326
+
+[auth]
+enabled = true
+site_url = "http://localhost:8081"
+additional_redirect_urls = ["chapchap://**", "http://localhost:8081"]
+enable_signup = true
+jwt_expiry = 3600
+
+# Password-only local testing: no phone OTP and no paid email delivery.
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = false
+
+[auth.sms]
+enable_signup = false
+enable_confirmations = false

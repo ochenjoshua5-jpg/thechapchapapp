@@ -11,7 +11,7 @@ import {
 
 import { designTokens } from '@/src/theme/tokens';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dark';
 
 export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   children: ReactNode;
@@ -83,6 +83,7 @@ const buttonTextColors: Record<ButtonVariant, string> = {
   ghost: designTokens.verified.colors.primary,
   // Dark text preserves contrast on the reference coral error surface.
   danger: designTokens.provisional.colors.foreground,
+  dark: designTokens.provisional.colors.authForeground,
 };
 
 const styles = StyleSheet.create({
@@ -113,6 +114,10 @@ const styles = StyleSheet.create({
   danger: {
     backgroundColor: designTokens.verified.colors.error,
     borderColor: designTokens.verified.colors.error,
+  },
+  dark: {
+    backgroundColor: designTokens.provisional.colors.authSurfaceRaised,
+    borderColor: designTokens.provisional.colors.authSurfaceRaised,
   },
   disabled: {
     backgroundColor: designTokens.verified.colors.disabled,

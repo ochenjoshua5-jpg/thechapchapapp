@@ -6,7 +6,6 @@ import ChatsRoute from '../../../app/(tabs)/chats';
 import DiscoverRoute from '../../../app/(tabs)/discover';
 import HomeRoute from '../../../app/(tabs)/index';
 import MukwanosRoute from '../../../app/(tabs)/mukwanos';
-import MySpaceRoute from '../../../app/(tabs)/my-space';
 
 type RouteCase = readonly [string, ComponentType];
 
@@ -15,7 +14,6 @@ const routeCases: readonly RouteCase[] = [
   ['Discover', DiscoverRoute],
   ['Mukwanos', MukwanosRoute],
   ['Chats', ChatsRoute],
-  ['My Space', MySpaceRoute],
 ];
 
 async function renderRoute(Route: ComponentType) {
@@ -31,7 +29,7 @@ async function renderRoute(Route: ComponentType) {
   );
 }
 
-describe('five tab screens', () => {
+describe('placeholder tab screens', () => {
   it.each(routeCases)('%s uses the shared shell and neutral coming-soon state', async (title, Route) => {
     const { getByRole, getByText } = await renderRoute(Route);
 
