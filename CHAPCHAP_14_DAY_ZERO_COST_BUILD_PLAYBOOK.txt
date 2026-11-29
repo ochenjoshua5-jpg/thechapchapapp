@@ -1,0 +1,566 @@
+CHAPCHAP — 14-DAY ZERO-COST BUILD PLAYBOOK
+70 focused hours • component-by-component • paste-ready agent prompts
+
+Version: 29 November 2026
+Repository: /home/user/thechapchapapp
+Current branch: arena/d267c8d1-thechapchapapp
+Source material: ChapChap PRD v3 and 44 screen PNGs in Google Drive folder “ChapChapreq”
+Drive folder: https://drive.google.com/drive/folders/1b8UzRPZeeiBfIB9gjtbP5nZb76xfzhpz
+
+This is a build plan, not a claim that the app has already been implemented. It extends the earlier seven-day plan into fourteen days. Keep the existing seven-day files; this is the new zero-cost, longer plan.
+
+======================================================================
+1. THE DELIVERABLE AND THE HONEST ZERO-COST BOUNDARY
+======================================================================
+
+Timebox: 14 days × 5 focused hours per day = 70 total work hours.
+
+Target at the end of Day 14: a polished Android-first, locally runnable staging MVP with the screens built as real UI (not flattened screenshots), synthetic seed data, an optional local Supabase backend, working community discovery and feed slices, safety/report/block flows, tests, and a local Android debug APK if the computer has Android SDK tooling. If the backend cannot run on the available computer, the app must still run as a fully navigable, interactive offline demo using a local fixture/data adapter. The fallback must be clearly labeled “demo/local only,” never mistaken for a live multi-user service.
+
+This plan is designed to require NO purchases, NO paid subscriptions, NO credit card, NO paid API keys, and NO paid hosting. It uses locally installed, free/open-source developer tools and local assets. An optional hosted backend may be used only if a no-cost plan is available without a card or paid trial; it is not required to complete the app. Stop and use the local path if any setup asks for payment information, a paid plan, or a paid add-on.
+
+Important limit: a public, always-online service, real SMS delivery, app-store distribution, and a staffed child-safety operation cannot responsibly be promised at zero cost. This playbook finishes a local/staging MVP and gives a no-spend path to demonstrate it. Public launch requires separate decisions about hosting, privacy/legal review, school approval, and safeguarding. Do not disguise that boundary as a technical success.
+
+======================================================================
+2. ZERO-COST TOOLKIT — WHAT TO USE AND WHAT TO AVOID
+======================================================================
+
+FREE LOCAL DEVELOPMENT BASELINE
+
+• Git and the current repository/branch already provided.
+• Node.js LTS and npm; Expo, React Native, TypeScript, Expo Router, and free/open-source React Native libraries.
+• Visual Studio Code or another editor already available at no cost.
+• Android Studio, Android SDK, platform tools/ADB, and the free JDK for a local emulator or local Android build. A physical Android phone already owned by the user can instead run the free Expo Go app for an early preview.
+• Supabase CLI plus a local Supabase development stack and a free container runtime already available on the computer, if that setup works. Use this for local Postgres/Auth/Storage/Realtime/RLS tests. Do not buy Docker Desktop or another tool for this plan. On systems where a free local container runtime is unavailable or incompatible, use the fallbacks below rather than spending money.
+• Free/open-source test tools already compatible with the chosen Expo/Supabase versions: TypeScript, ESLint, Jest or the template’s test runner, React Native Testing Library, and SQL/RLS tests. Choose one compatible test runner; do not add a pile of libraries.
+• Expo Go for quick device previews where the project’s dependencies support it. If not, use a local Android debug build. Do not require a paid cloud build service.
+• Local SVG/vector shapes, CSS/React Native gradients, and synthetic placeholder avatars for visual content. Use the existing ChapChap PNGs as references. Do not download stock photos or use real students’ images.
+
+FREE FONT / ICON RULE
+
+Use system fonts first. If matching the PNGs, bundle Manrope and/or Inter only from an official source with a free/open font license (SIL Open Font License). Use simple text/vector icons or a free/open-source icon package whose license has been checked. If license or install is unclear, use system fonts and simple vector shapes; do not buy fonts, icon packs, templates, or design assets.
+
+NO-PAID-SERVICE RULE
+
+Do not integrate paid SMS, email, maps, analytics, push-notification, media, moderation, AI, or recommendation APIs. Do not add Google Play paid enrollment, Apple paid developer enrollment, paid domains, or paid hosting to this 14-day delivery. Do not use a trial that auto-converts to paid. Do not enter a card to unlock a “free” trial. No external stock-photo site, paid Figma plugin, premium component kit, or premium template.
+
+OPTIONAL HOSTED BACKEND, ONLY IF IT IS TRULY FREE
+
+If the user already has or can create a Supabase project that explicitly stays on its free plan without payment details, the agent may point the app to it for private staging. Before use, read the current plan terms and limits. Do not assume quotas or availability will remain the same. Never upgrade, add paid SMS, or enable a billable feature. If a card is requested, a limit is reached, or the free project pauses, switch back to local Supabase or demo mode. For the default path, use local Supabase and keep project data synthetic.
+
+ZERO-COST BACKEND FALLBACK LADDER — FOLLOW IN ORDER, DO NOT GET STUCK
+
+1. First choice: local Supabase stack using the free CLI and a free local container runtime. Phone and laptop must be on the same private Wi-Fi for a phone to reach a LAN backend. The phone must use the laptop’s LAN IP, not “localhost.” Do not expose the local dev backend to the public internet.
+2. If local Supabase cannot start after 45 minutes of focused troubleshooting, preserve the documented SQL migrations and run the app with its fixture/offline repository adapter. Continue UI, flows, validation, tests, and local persistence. Keep the API contract ready so a backend can be attached later. Record which Supabase commands failed and why; do not delete or replace the project to hide the issue.
+3. If the user already has a no-card Supabase free project, it is an optional alternative to local Supabase—not a required service. Use only synthetic test users and data. If anything requests money, revert to step 1 or 2 immediately.
+4. If no Android device is available, run the free Android emulator. If Android Studio is unavailable, run Expo’s local web preview if the chosen template supports it; document that this is not Android-device QA. Never block the entire plan on a build machine.
+5. If Expo Go rejects a native dependency, first remove/replace the dependency with a free Expo-Go-compatible option. If that would damage a core feature, generate the native Android project locally and build a debug APK with the free Android SDK/Gradle tools. Do not move to a paid cloud build.
+6. If email verification or SMS demands a paid provider, do not invent fake OTP verification and do not wire paid delivery. Use local test accounts and the local email catcher for staging; keep real signup/verification disabled until the school approves a no-cost, safe verification process.
+
+A ZERO-COST APP THAT STILL WORKS
+
+The app must be complete enough to navigate and demonstrate without any cloud account or internet once the code and packages are installed. Put data behind a small repository interface with two implementations: local Supabase and deterministic local demo/fixture mode. Select by a documented environment setting. In fixture mode, show realistic synthetic feed/discovery data, let the tester exercise UI state and safe actions, and save permitted demo changes locally where practical. Never claim fixture mode is a secure multi-user backend.
+
+Recommended configuration names:
+• EXPO_PUBLIC_BACKEND_MODE=local-supabase or demo
+• EXPO_PUBLIC_SUPABASE_URL=local URL only when using local Supabase
+• EXPO_PUBLIC_SUPABASE_ANON_KEY=local publishable/anon key only when using Supabase
+• Put server/service-role keys only in local server-side scripts or local environment files that are git-ignored. Never put them in the mobile app, screenshots, logs, or repository.
+• Add .env.example with placeholders only. Do not create or commit a real .env.
+
+No public hosting is needed for the 14-day result. To show the app on Android, first use Expo Go on the same Wi-Fi; then, if time and SDK allow, create a local debug APK. Do not promise Google Play/App Store distribution from this no-spend plan. An iOS-compatible route/layout can be maintained in React Native; an iOS simulator requires a Mac with Xcode, and public App Store distribution is outside this plan.
+
+======================================================================
+3. NON-NEGOTIABLE PRODUCT, AGE, AND PRIVACY GATES
+======================================================================
+
+The supplied PRD describes a school community spanning ages 13–19 and includes dating/matchmaking-style discovery. This is a material store-policy and child-safety issue. Google Play policy says apps whose core function is dating or matchmaking must block minors. Apple’s UGC rules require real filtering/reporting/blocking and warn against objectifying “hot-or-not” experiences. Uganda’s Data Protection and Privacy Act contains child-data requirements. Obtain current Ugandan legal/privacy guidance and school approval before collecting real student data or inviting students.
+
+The safe build mode for these fourteen days is a NON-ROMANTIC SCHOOL COMMUNITY MVP:
+
+• Discover is about campus groups, shared interests, school/community information, and approved content. It is not romantic swipe matching.
+• Treat “Mukwanos” as a non-romantic, mutually accepted community connection label in the pilot; do not surface a dating/match score or imply romantic compatibility.
+• Keep the swipe-left/swipe-right person-card mechanic as a synthetic-data-only visual prototype, disabled by a server-side feature gate. No romantic likes, matching, or live action endpoint for minors.
+• Super Nkusiimye is disabled for the teen/community pilot. Do not build a romantic action endpoint. If a separately reviewed adult-only product is ever approved, enforce the PRD’s maximum of two per day on the server, not only in the UI; that is a later, separate product decision.
+• Chat is disabled for real teen accounts by default. The UI can be designed and locally demonstrated with synthetic accounts. Any later real-user messaging needs school/legal/safeguarding review, explicit eligibility and connection rules, report/block everywhere, and staffed operations. No stranger DMs.
+• No public profile-visitor tracking, “Hot Profile,” online status, popularity leaderboard, precise location, calls, voice/video notes, disappearing media, or personal phone-number exposure.
+• Never seed actual pupils’ photos, phone numbers, exact DOB, student/admission IDs, guardian details, schedules, or location. Use fictional names and generated shapes/placeholders.
+• Do not claim “verified” unless a real authorized school process confirms it. In the offline demo, label accounts synthetic/demo. Never let users self-assign a verified badge or campus role.
+• For live user-generated content, moderation needs a real trained owner and escalation process. Until there is one, use synthetic/seed content, or hold user posts pending review; do not open unmoderated public stories/comments.
+• Use the PRD’s Ugandan English/Luganda slang list exactly where supplied. Do not invent meanings or force slang into consent, privacy, safety, or legal copy.
+
+If the product owner insists on teen dating/matchmaking as a core product, stop that release path and ask for a re-scope. A separate 18+ product would need reliable age assurance, legal/store review, and its own safety model; a self-entered DOB or renamed button is not a solution.
+
+======================================================================
+4. REFERENCE SCREENS AND COMPONENT-BY-COMPONENT BUILD ORDER
+======================================================================
+
+The screenshots are specifications to implement, not backgrounds to display as a finished UI. Keep exact reference names beside the implementation tickets. If the coding agent cannot access the private Drive folder or the actual PRD, export/attach the relevant references and PRD before visual decisions; do not invent missing design details.
+
+A. DESIGN SYSTEM AND APP SHELL
+
+References: icon.png, screen sample.png, components.png, nav settings.png, cards library.png, empty slot fix.png, feedback system.png, screen mpa.png.
+
+Components:
+• ChapChap design tokens: purple #7957FF where specified, typography, spacing, corner radii, light/dark surface rules, semantic success/warning/error colors.
+• ChapHeader, safe-area wrapper, reusable Button, TextField, CampusPill, InterestChip, VerificationBadge, Toast, Skeleton, EmptyState, OfflineBanner, ErrorPanel.
+• AppShell, tab navigator, back navigation, route guards, five tabs: Home, Discover, Mukwanos, Chats, My Space.
+• 48dp minimum interactive targets; reference navigation is approximately 64dp high; check small Android screens and text scaling rather than hard-coding screenshot dimensions.
+Acceptance: correct active tab, labels for screen readers, loading/empty/error/offline/disabled states, consistent type/spacing, no state reset on tab switch, no dead button, reduced-motion support.
+
+B. WELCOME, AUTH, AGE, CONSENT, CAMPUS VERIFICATION
+
+References: splash .png, sign in 1.png, sign in 2.png, sign in 3.png, compus selection.png, age verification.png.
+
+Components: WelcomeFlow, AuthMethodPicker, email/password login for no-cost testing, accessible input/error states, local test-account switch available only in development, age gate, consent/legal checkpoint, campus selector, school verification status.
+Campuses for the seed/config: Bweyogerere, Namugongo, Lugazi.
+Acceptance: signup can resume; validation is clear; invalid input cannot bypass the gate; verified status is server-owned; no production OTP bypass; no SMS is sent; exact DOB/phone/student ID never enters a public DTO. Real signup remains disabled until an approved free verification path and consent/privacy policy exist.
+
+C. PROFILE SETUP AND MY SPACE
+
+References: set up face.png, remaining join in screens.png, congrats.png, my space .png, your space.png, settings for you.png.
+
+Components: ProfileSetup, InterestPicker, PrivacySetup, WelcomeComplete, ProfileOverview, EditProfile, AccountSettings, DeleteAccount confirmation.
+Acceptance: validate fields, save/resume; show demo avatar until explicit photo permission and safe storage exist; privacy defaults restricted; user can review/edit their own allowed fields; no visitor tracking or sensitive fields on public profile; delete flow explains what is deleted and what safety evidence may legally need separate retention.
+
+D. DISCOVER — TOP PRODUCT EXPERIENCE
+
+References: discover.png, dicover app.png, discover them.png, brina .png, homee.png, screen.png, swipe left.png, swipe right.png, compass hub.png.
+
+Components: CommunityDiscover, DiscoverHeader, CampusFilter, InterestFilter, GroupCard, CommunityMomentCard, approved event/info card, loading/empty/no-results/error/offline states, image fallback, optional synthetic DemoProfileCard hidden behind a server-side feature flag.
+Acceptance: fast, visually faithful hierarchy and cropping; stable paging; filter chips; no duplicate results; report/block where relevant; offline retry; clear empty state; animation never determines success. Use group/content discovery for teen mode, not romantic person swipes.
+
+E. HOME FEED AND LOW-RISK COMMUNITY CONTENT
+
+References: home.png, new post.png, drop smth.png, posting story.png, plan.png, special cards.png, highligts.png, compass hub.png.
+
+Components: FeedList, FeedPostCard, PollCard, DailyQuestionCard, PostComposerSheet, moderation status, reaction row, report menu, Highlights/announcements where approved.
+Acceptance: paginated approved items only; composer validates; a submission is visibly pending until approved; idempotent reactions/votes; preserve a draft through a failed request if practical; text/polls first. Keep media uploads, story replies, public free-text comments, music, disappearing content, and video disabled until moderation/storage work is staffed and tested.
+
+F. MUKWANOS, CONNECTIONS, AND CHAT
+
+References: chats.png, empty chat.png, active chat.png.
+
+Components: MukwanosList, non-romantic accepted-connection request/accept/reject UI if approved; ChatListRow, ConversationScreen, MessageBubble, ChatComposer, sending/failed/retry/empty states. In teen live mode, the Chat route can remain a clear disabled/coming-soon state. In synthetic local demo only, demonstrate chat with fictional accounts.
+Acceptance: no stranger-DM route; server checks accepted connection, membership, block status, and feature flag; retry does not duplicate; channel private; no phone/call/location/media controls; report/block available. Never claim end-to-end encryption unless implemented and reviewed.
+
+G. SAFETY, MODERATION, NOTIFICATIONS, BADGES
+
+References: safety system.png, settings for you.png, notify me.png, what s new.png, badge screen.png, profile views.png.
+
+Components: SafetyCentre, ReportSheet, BlockConfirmation, ModeratorQueue (local staging role only), moderation action/audit display, in-app notifications, private non-competitive badges. Do not add push delivery, which needs external setup. Disable profile views, online status, popularity, “Hot Profile,” and visitor counts.
+Acceptance: reporter cannot see another person’s report; reported account cannot read reporter identity; only server-authorized moderator can review; block affects feed/discover/chat; no false “reviewed within 24 hours” promise. A real safety point of contact and response process are launch requirements, not invented test data.
+
+H. BACKEND CONTRACTS AND DATA BOUNDARIES
+
+Keep schema small and migration-based. Suggested local Supabase tables/functions:
+• campuses; profiles; consent_receipts; verification_challenges (only if needed, minimal retention).
+• interests; profile_interests; interest_groups; group_memberships.
+• posts; polls; poll_votes; post_reactions; moderation state.
+• connection_requests and blocks only if connection pilot is approved.
+• conversations/messages only for synthetic local demo until real teen messaging is approved.
+• reports; moderator_roles; moderation_actions; notification_events.
+
+Required API/repository contracts:
+• getSessionProfile() — only safe current-user view and onboarding state.
+• updateMyProfile(allow-listed fields) — server derives identity; no client-set campus/verified/role.
+• getCampuses() and getVerificationState() — never return school rosters or evidence.
+• discoverCommunity(cursor, campus, interest) — safe allow-listed DTO, filtered before ranking.
+• getFeed(cursor, campus); createPost(); reactToPost(); votePoll() — approved public reads, pending writes, idempotency.
+• createReport(); blockUser(); unblockUser() if policy approves; moderatorReview() only for authorized staff.
+• optional gated requestConnection(), acceptConnection(), getConnections(), listMessages(), sendMessage().
+• deleteMyAccount() — documented cleanup and retention behavior.
+
+Use RLS/default-deny for all Supabase-exposed tables. Keep identity from the auth session; do not trust client-supplied user ID, role, age, campus, verification, moderation status, or membership. Never use SELECT * for public profiles. Keep service-role secrets out of the client. Test both allowed and denied access.
+
+======================================================================
+5. FOURTEEN-DAY SCHEDULE — FIVE HOURS EACH DAY
+======================================================================
+
+Each day has five hours total, not five hours per role. A backend-focused agent owns schema, RLS, API, and tests; a UI implementer owns the mobile screens. If there is only one agent, work vertically: finish a small backend contract and its corresponding screen before opening another feature. Do not count parallel work twice. The time blocks below are sequential and total exactly five hours per day.
+
+DAY 1 — Product gate, no-cost environment, architecture and first pass
+
+0:00–0:30  Shared: choose teen-safe, non-romantic pilot; write explicit feature gate list and release blockers.
+0:30–1:15  Shared: inspect repo/branch, PRD, all 44 design file names; record missing access instead of guessing.
+1:15–2:15  Backend: check available free local tools; choose local Supabase or fixture fallback; no payment/card/trial.
+2:15–3:30  Backend: write ADR, data classification, trust boundaries, API/repository interface, env names.
+3:30–4:30  UI: map screens/components to references, define route inventory and design tokens to verify.
+4:30–5:00  Shared: run the smallest available app/tool smoke test; choose a fallback for every unavailable tool.
+
+Done: written safe-mode decision, free-only checklist, repo audit, 14-day task board, one documented backend fallback. No credentials, paid services, or real student data.
+
+DAY 2 — Expo foundation, design tokens, shared components and navigation
+
+0:00–1:00  UI: create an Expo + React Native + TypeScript app in a new safe directory; preserve existing repo files.
+1:00–2:00  UI: add token file, typography, spacing, colors, safe-area helpers; use free/system fonts.
+2:00–3:00  UI: implement AppShell, five-tab navigation, route placeholders and stable state across tab changes.
+3:00–4:00  UI: create ChapHeader, Button, TextField, CampusPill, InterestChip, Toast/Skeleton/EmptyState.
+4:00–5:00  Shared: start on emulator/Expo Go/web; compare nav/components to nav settings.png, components.png, screen sample.png.
+
+Done: app boots without paid services; every tab navigates; base components work with loading/disabled/error states; no existing files overwritten.
+
+DAY 3 — Local backend, data adapter, migrations and synthetic seeds
+
+0:00–1:00  Backend: attempt local Supabase CLI + free local container runtime. Troubleshoot at most 45 minutes.
+1:00–2:00  Backend: if local stack starts, save reproducible start/stop/reset steps; if it does not, activate demo adapter now.
+2:00–3:00  Backend: implement BackendRepository interface and local-supabase/fixture implementations or equivalent.
+3:00–4:00  Backend: create first migrations, minimal campus/profile/interest structures, synthetic seeds for Bweyogerere, Namugongo, Lugazi.
+4:00–5:00  Backend: add migration reset and access tests; UI: display data through repository, not hard-coded screen components.
+
+Done: app can boot with local backend OR demo mode; free fallback works; seed data is fictional; no app screen depends on live internet.
+
+DAY 4 — Identity, login, onboarding shell and secure session behavior
+
+0:00–1:00  Backend: implement auth/profile boundary, session lookup, safe current-profile DTO, RLS for own profile.
+1:00–2:00  Backend: configure local test users; use email/password or local test flow only; no SMS provider.
+2:00–3:00  UI: implement WelcomeFlow, AuthMethodPicker, SignIn/SignUp, form validation, keyboard-safe layout.
+3:00–4:00  UI: implement loading, invalid credentials, offline, retry, sign-out, resumed session states.
+4:00–5:00  Shared: test anonymous/own-user/other-user access; verify no service key in client bundle.
+
+Done: local synthetic tester can enter the app; invalid session is handled; no paid mail/SMS integration or production OTP bypass; RLS deny cases pass or are recorded as blocked by fixture-only mode.
+
+DAY 5 — Campus selection, age/consent, school gate, profile setup
+
+0:00–1:00  Shared: define exact fields and consent copy owner; no real roster, ID or birthdate collection without approval.
+1:00–2:00  Backend: implement server-owned campus and verification state; allow-list profile writes; consent receipt/version.
+2:00–3:00  UI: campus selector for Bweyogerere, Namugongo, Lugazi; age/consent checkpoint and pending/rejected states.
+3:00–4:00  UI: ProfileSetup, InterestPicker, privacy default, photo-permission explanation, completion screen.
+4:00–5:00  Shared: test save/resume/interrupted flow, validation and privacy DTO; use reference onboarding images.
+
+Done: no self-assignable verified badge; user can resume; exact private details stay private; real verification remains pending until a school-approved process exists.
+
+DAY 6 — My Space, profile edits, privacy and account settings
+
+0:00–1:00  Backend: get/update-own profile, privacy preferences and account deletion contract; test ownership policies.
+1:00–2:00  UI: ProfileOverview/My Space and EditProfile using my space .png, your space.png.
+2:00–3:00  UI: privacy/settings route using settings for you.png; hide visitor/profile-view functions.
+3:00–4:00  Backend/UI: private non-competitive badge data and in-app notification preferences only.
+4:00–5:00  Shared: accessibility, text scaling, empty states, confirmation copy and account deletion test.
+
+Done: user edits only allowed fields; profile defaults private/restricted; no views, popularity ranking or location leaks; delete behavior documented honestly.
+
+DAY 7 — Discover backend: campus groups, filters and pagination
+
+0:00–0:45  Shared: lock the safe Discover content and DTO fields before implementation.
+0:45–2:15  Backend: build campus/interests/groups and discoverCommunity cursor query/RPC.
+2:15–3:15  Backend: exclude hidden/blocked/removed/unapproved content before ranking; deterministic order.
+3:15–4:15  Backend: write allow/deny, paging, campus isolation and no-private-field tests.
+4:15–5:00  UI: connect Discover service interface and show loading/empty/error/offline states.
+
+Done: results are stable, paginated, relevant to selected campus/interests and contain only allowed fields. No romantic score, person-swipe action or exact location exists.
+
+DAY 8 — Discover UI, fidelity and signature motion
+
+0:00–1:00  UI: implement DiscoverHeader and visual hierarchy from discover.png and compass hub.png.
+1:00–2:00  UI: implement CampusFilter, InterestFilter, GroupCard, CommunityMomentCard and image fallbacks.
+2:00–3:00  UI: implement paging, refresh, no-results/empty/offline/error/retry and report menu affordance.
+3:00–4:00  UI: add reduced-motion-safe transitions, press feedback and purposeful card/sheet motion.
+4:00–5:00  Shared: compare against discover.png, dicover app.png, discover them.png, screen.png; test on small Android screen.
+
+Done: Discover is the visual hero; no broken image or blank state; animations are subtle and reversible on error; swipe demo remains synthetic-only and disabled for real users.
+
+DAY 9 — Feed backend, polls, reactions and moderation states
+
+0:00–1:00  Shared: define allowed text/poll content; choose pending review when no moderator workflow exists.
+1:00–2:30  Backend: implement posts, poll options/votes, reactions, timestamps, ownership and cursor paging.
+2:30–3:30  Backend: moderation state transitions; public read returns approved only; idempotency keys for writes.
+3:30–4:30  Backend: RLS/allow-deny tests for author, other user, anonymous, pending, removed and campus filter.
+4:30–5:00  UI: bind feed service and ensure pending content is not inserted into approved public feed.
+
+Done: approved-only feed; retry cannot duplicate; invalid poll/reaction rejected; no photo/video/story upload required.
+
+DAY 10 — Feed UI, composer, special cards and copy
+
+0:00–1:00  UI: FeedList and FeedPostCard from home.png; loading skeleton, no-post empty and retry states.
+1:00–2:00  UI: PostComposerSheet from new post.png/drop smth.png; validation, draft and disabled/pending states.
+2:00–3:00  UI: PollCard/DailyQuestionCard from plan.png/special cards.png; accessible selection and result.
+3:00–4:00  UI: add approved announcements/highlights only; gate stories, music, video, open replies and uploads.
+4:00–5:00  Shared: PRD slang/copy review, moderation/report entry point, offline and duplicate-submit tests.
+
+Done: meaningful, polished text/poll feed; user sees submission state; copy follows approved Ugandan English/Luganda vocabulary without inventing slang; gated features cannot be invoked.
+
+DAY 11 — Mukwanos, safe connections and interaction gate
+
+0:00–1:00  Shared: decide if non-romantic, mutual connection requests are allowed in the demo; real teen chat stays off.
+1:00–2:30  Backend: implement optional request/accept/reject/list connections; idempotency, self-request denial, block check.
+2:30–3:30  Backend: implement feature flags on server; verify teen mode cannot call romantic like/match/Super Nkusiimye endpoints.
+3:30–4:30  UI: Mukwanos list and empty state as accepted non-romantic community connections; no romantic copy.
+4:30–5:00  Shared: test duplicate requests, hidden/blocked accounts, feature flag false and safe fallback.
+
+Done: Mukwanos has a clear safe meaning; connection requests are mutual and reversible; Super Nkusiimye remains disabled for the teen mode. Document the PRD’s two-per-day cap as a future server-side rule only if an adult-only path is legally/store approved.
+
+DAY 12 — Safety Centre, report, block and moderation workflow
+
+0:00–0:30  Shared: set community rules, report reasons, responsible human contact/operations owner as a release blocker.
+0:30–2:00  Backend: reports, blocks, moderator roles, moderation actions and audit trail with RLS.
+2:00–3:00  Backend: implement block enforcement across Discover, Feed, Connections and Chat service.
+3:00–4:15  UI: SafetyCentre, ReportSheet, BlockConfirmation and outcome states from safety system.png.
+4:15–5:00  Shared: test reporter privacy, unauthorized moderator denial, report/block from post/profile and audit trail.
+
+Done: report and block work without exposing reporter identity; only authorized staff/test moderator can review; no false response-time promise; user content can be hidden/removed; evidence retention documented.
+
+DAY 13 — Gated chat, in-app notifications, badges and end-to-end integration
+
+0:00–0:45  Shared: confirm chat gate defaults false for real teen accounts and true only in isolated synthetic demo.
+0:45–2:00  Backend: if local Supabase works, implement conversation membership/private channel/message contract for seed accounts only; otherwise keep fixture chat.
+2:00–3:00  UI: ChatListRow, ConversationScreen, MessageBubble, ChatComposer, empty/failed/retry states from chats.png/active chat.png.
+3:00–4:00  UI/backend: add in-app notification list and private achievement badges; no paid push provider or online-presence feature.
+4:00–5:00  Shared: block while chat open, unauthorized channel, disabled chat gate, notification privacy and route integration tests.
+
+Done: synthetic demo chat works only if local mode enables it; real teen Chat is disabled unless an approved safety policy exists; no call/location/media controls or unsupported encryption claims.
+
+DAY 14 — Full regression, zero-cost Android build, handoff and launch gates
+
+0:00–1:00  Backend: reset/rebuild migrations and run RLS/data tests; capture exact pass/fail results.
+1:00–2:00  Shared: end-to-end path signup/demo → campus/profile → Discover → Feed → report/block; chat only in synthetic demo.
+2:00–3:00  UI: Android small/standard viewport, slow/offline, safe areas, keyboard, screen reader, Reduce Motion, image failure.
+3:00–4:00  UI/Backend: fix highest-risk defects, run typecheck/lint/unit tests; no optional features added.
+4:00–5:00  Shared: run Expo Go preview or local debug APK build; write setup, known issues, gates and next steps.
+
+Done: clean local setup documented; the app is demonstrable without a paid account; tests and failures are honest; APK exists if local SDK permits; otherwise Expo Go/web preview path works; no public launch claim.
+
+======================================================================
+6. PASTE-READY CODING-AGENT PROMPTS
+======================================================================
+
+HOW TO USE
+
+Paste the Master Prompt once into your coding agent. Then paste the matching Day 1–Day 14 prompt at the start of each workday. The prompts assume the current repository and branch. If the agent cannot access the private PRD/Drive folder, attach the relevant files before asking it to copy the visual design. Do not let it invent screenshot details. If a backend-only agent cannot implement UI, it must implement the backend contract and label the UI handoff; a UI owner must complete the screen column. If one agent handles both, it must work in small vertical slices and not claim parallel work it did not do.
+
+---------------------- MASTER PROMPT — PASTE ONCE ----------------------
+
+You are the backend-first, safety-conscious full-stack coding agent for ChapChap. Work only in the existing repository and current branch. Start by checking git status, branch, README and all files. The repo has previously been a minimal README-only checkout; verify the current state. Do not switch, rename, create or push branches; do not commit unless I explicitly ask; never delete files you have not inspected.
+
+My hard budget is zero. Do not recommend, install, integrate or require any paid plan, paid API, paid trial, credit card, paid SMS/email, paid storage/hosting, paid analytics, paid push, paid AI, premium template, stock-media license, Play Store enrollment or App Store enrollment. If a setup asks for money or a card, cancel and follow the local/offline fallback. Prefer free/open-source packages and record licenses. No new AI subscription is required by this plan.
+
+Source of truth: ChapChap PRD v3 and the 44 PNG references in Google Drive folder ChapChapreq: https://drive.google.com/drive/folders/1b8UzRPZeeiBfIB9gjtbP5nZb76xfzhpz. The designs are screen references, not final app screens. If you lack access to the PRD or PNGs, ask me to attach/export them; do not invent colors, copy, or interactions.
+
+Default product mode is a teen-safe, non-romantic Naalya Schools community pilot for Bweyogerere, Namugongo and Lugazi. Do not enable teen dating, romantic swipe/likes/matches, Super Nkusiimye, stranger DMs, public profile views, online status, popularity scores, calls, precise location, or public leaderboards. Chat may be demonstrated only with synthetic local accounts; real teen accounts default to chat disabled. Keep the visual swipe demo synthetic-only behind a server-side flag. Never use real student data/photos. Do not claim school verification unless an authorized school process confirms it. This is engineering guidance, not legal advice; real student use needs current Ugandan legal/privacy, school and safeguarding review.
+
+Use free/open-source Android-first tooling: Expo + React Native + TypeScript; Expo Router and free compatible libraries; Android Studio/JDK/SDK for local builds; local Supabase with CLI + a free local container runtime if available. Architecture must include a repository interface with local Supabase and deterministic offline/demo adapters. If local Supabase cannot start after 45 minutes, keep building with demo mode and document the backend limitation. An optional hosted Supabase project is allowed only if it is explicitly free with no card; never upgrade. No SMS or public email sender; use local test accounts and local email catcher in staging. No push notifications; use in-app notifications only.
+
+Security: use RLS/default-deny on every exposed table; derive identity from auth session; never trust client-supplied user ID, campus, age, verified flag, role, membership or moderation status; use allow-listed DTOs; keep secrets server-side; private media only if approved; use idempotent writes, validation, paging, rate limits and allow/deny tests. Default to no media upload and synthetic content.
+
+Work in 5 focused hours/day. Before each slice state the plan/files. After each slice run tests and report changed files, exact commands/results, feature gates, blockers and next task. Troubleshoot a blocked tool for at most 45 focused minutes, then use the fallback ladder and continue. Do not silently drop a failure, fabricate success, or claim production/store/legal readiness. If time slips, defer optional polish/features, never safety, authorization or tests.
+
+---------------------- END MASTER PROMPT ----------------------
+
+---------------------- DAY 1 PROMPT — PRODUCT / FREE PATH ----------------------
+
+Day 1 (5 hours). Audit the current repository, branch, PRD and ChapChapreq references. Do not overwrite existing files. Confirm the 14-day scope, no-cost rules and default teen-safe non-romantic pilot. Write docs/DECISIONS.md with: audience assumptions, features explicitly disabled, data not collected, local-vs-fixture backend choice, free tools, known limits, and the legal/school/safeguarding launch gates. Create a component-to-screenshot inventory using the actual filenames; note the five tabs, camps (Bweyogerere, Namugongo, Lugazi), Discover priority and PRD language glossary. Define the 70-hour task board and API/repository interfaces. Inspect installed Node/Android/container tooling without purchasing anything. Do not ask for a credit card or paid trial.
+
+Acceptance: git status captured; no unrelated deletion; architecture and feature-gate documents saved; free-only checklist complete; every unavailable dependency has a fallback; missing PRD/Drive access is recorded and requested rather than guessed. Report commands and exact results.
+
+---------------------- DAY 2 PROMPT — MOBILE FOUNDATION / DESIGN SYSTEM ----------------------
+
+Day 2 (5 hours). In a new safe app directory, scaffold Expo + React Native + TypeScript using a currently compatible free official template; preserve README and existing repo contents. Use only free/open packages and check licenses. Implement design tokens, safe area, typography/system-font fallback, ChapHeader, Button, TextField, CampusPill, InterestChip, Toast, Skeleton, EmptyState, OfflineBanner and AppShell. Add the five routes/tabs Home, Discover, Mukwanos, Chats and My Space with stable navigation/back behavior and accessible labels. Match nav settings.png, components.png, screen sample.png and feedback system.png. Do not use the PNGs as full-screen backgrounds. Add scripts for typecheck/lint/test and .env.example placeholders only.
+
+Acceptance: app boots locally with no cloud credentials; all tabs render; navigation survives tab switching; interactive targets are at least 48dp; loading/empty/error/offline/disabled states exist; no paid package, real secret or asset license is introduced. If Expo Go rejects a native library, replace it with a free compatible one or document the local-build fallback.
+
+---------------------- DAY 3 PROMPT — ZERO-COST BACKEND ADAPTER ----------------------
+
+Day 3 (5 hours). Attempt local Supabase CLI with a free local container runtime for no more than 45 minutes. Do not install/buy a paid container product. If local Supabase starts, document start/stop/reset and create versioned migrations. If it does not, activate deterministic fixture/demo mode immediately; do not block the rest of the app. Implement a BackendRepository interface and two modes: local Supabase and demo fixture/local persistence. Add synthetic campuses Bweyogerere, Namugongo and Lugazi, sample interests/groups and fictional users. Add .env.example and gitignore local env/seed secrets. Never put service-role key in the mobile app.
+
+Acceptance: app runs with EXPO_PUBLIC_BACKEND_MODE=demo without internet; local Supabase is optional and documented; schema setup is reproducible where available; fixture mode is visibly demo-only; no actual student data is used. Record every failed startup command and the selected fallback.
+
+---------------------- DAY 4 PROMPT — AUTH AND ONBOARDING SHELL ----------------------
+
+Day 4 (5 hours). Implement a safe session/profile boundary. For local testing use local Supabase email/password and synthetic test users, or a dev-only fixture login strictly disabled in production builds. Do not build custom fake OTP, paid SMS, paid SMTP or a production bypass. Add own-profile RLS and tests for anonymous, own-user and other-user access. Build WelcomeFlow, SignIn/SignUp, AuthMethodPicker and accessible error/loading/offline states from splash .png and sign in 1.png, sign in 2.png, sign in 3.png. Keep secrets out of client bundle and logs.
+
+Acceptance: local tester can enter/leave/resume; bad credentials show a helpful error; signed-out access is denied; no paid identity provider required; no test bypass can ship in a release configuration. If email confirmation needs paid delivery, use local test accounts and mark real signup gated.
+
+---------------------- DAY 5 PROMPT — CAMPUS, AGE / CONSENT, PROFILE SETUP ----------------------
+
+Day 5 (5 hours). Implement campuses, allow-listed profile fields, consent version/state and a server-owned verification status. Never trust a client-set verified flag, campus role or age. Do not collect full DOB, phone, student/admission number, guardian details or roster evidence unless legal/school review explicitly approves a minimal process. Add CampusSelect for Bweyogerere, Namugongo and Lugazi; Age/ConsentGate; ProfileSetup; InterestPicker; PrivacySetup; WelcomeComplete. Use compus selection.png, age verification.png, set up face.png, remaining join in screens.png and congrats.png. The verification UI must show pending until a real authorized school workflow exists; do not fake a badge.
+
+Acceptance: signup can resume; field validation and consent version are saved; no private field leaks in public DTO; profile defaults restricted; no paid SMS/email needed; tests deny self-verification. Use synthetic image placeholders only.
+
+---------------------- DAY 6 PROMPT — MY SPACE, PRIVACY, SETTINGS ----------------------
+
+Day 6 (5 hours). Implement safe get/update-own-profile, privacy preferences, in-app notification preferences, private non-competitive badges and account-deletion contract. Build ProfileOverview, EditProfile, Settings and DeleteAccount states from my space .png, your space.png and settings for you.png. Do not implement public profile-view tracking, “ghost peeking,” online presence, Hot Profile, popularity ranks or precise location. Do not make unsupported retention promises; document what deletion removes and any safety-evidence exception that requires legal approval.
+
+Acceptance: user can edit only allow-listed fields; cross-user update denied; visibility defaults private/restricted; delete flow has clear confirmation and tested local behavior; no push service, paid analytics or visitor tracking is installed.
+
+---------------------- DAY 7 PROMPT — DISCOVER BACKEND ----------------------
+
+Day 7 (5 hours). Implement teen-safe campus/group/interest discovery, not dating. Add interest_groups/group_memberships as needed and a cursor-paginated discoverCommunity(campus, interest, cursor) API/repository method. Filter blocked, hidden, suspended and unapproved content before ranking. Return an explicit allow-listed DTO with no exact DOB, private contact, school ID, precise location, attractiveness score or romantic compatibility. Use deterministic, explainable ordering. Add RLS/allow-deny tests for campus privacy, blocked users, hidden content, stable paging, and anonymous access. Review discover.png, compass hub.png, dicover app.png and the relevant PRD requirements.
+
+Acceptance: no romantic action endpoint exists; pages have no duplicates; filtered profiles/content do not leak; local fixture fallback returns the same safe DTO shape; update docs/API_CONTRACTS.md with fields and errors.
+
+---------------------- DAY 8 PROMPT — DISCOVER UI / ANIMATION ----------------------
+
+Day 8 (5 hours). Build Discover as the polished visual hero using discover.png, dicover app.png, discover them.png, brina .png, homee.png, screen.png and compass hub.png. Implement header, campus/interest filters, group/community cards, stable paging, image fallback, skeleton, empty/no-results, error/offline/retry and report affordance. Reuse the card composition/stacking language for groups and campus moments, not teen romantic swipes. Use free built-in/approved animation tools; keep transitions purposeful, short, interruptible, and honor Reduce Motion. Any person-card swipe prototype must use fictional fixture data and a server flag false for real users.
+
+Acceptance: side-by-side compare with references; no blank/broken-image state; filter/paging tests pass; animation is not the only success signal; network failure rolls back optimistic UI; screen reader and small viewport checked.
+
+---------------------- DAY 9 PROMPT — FEED BACKEND / POLLS ----------------------
+
+Day 9 (5 hours). Implement minimum safe UGC data and API: posts, polls/options/votes, reactions, ownership, timestamps, moderation state, cursor paging and idempotency. New content is pending until approved if no staffed review exists. Public feed endpoint returns approved content only. Write RLS and allow/deny tests for anonymous, author, other user, pending, rejected, removed and cross-campus access. Do not enable uploads, public comments, story replies or media in this slice. No paid moderation or storage service.
+
+Acceptance: pending content cannot be fetched in public feed; reaction/vote retry creates no duplicate; input limits and ownership enforced; migration reset succeeds or fixture-mode limitation is explicit; update docs/API_CONTRACTS.md.
+
+---------------------- DAY 10 PROMPT — FEED UI / COMPOSER / UGANDAN COPY ----------------------
+
+Day 10 (5 hours). Build FeedList, FeedPostCard, PollCard, DailyQuestionCard and PostComposerSheet from home.png, new post.png, drop smth.png, plan.png and special cards.png. Show approved feed content only; show clear pending/rejected/failed states to the author. Keep drafts/retry safe. Implement accessible poll selection, reaction feedback, campus filter, loading/empty/error/offline states and report entry. Review the PRD’s actual Ugandan English/Luganda slang dictionary; use only the provided terms naturally. Keep legal/consent/safety copy plain and respectful. Leave stories, music, video, images and public replies gated until the moderation pipeline is operational.
+
+Acceptance: create/poll/reaction work in local/demo mode; pending content never appears publicly; retry is idempotent; copy is not fabricated; small Android screen and keyboard tested; no paid media or API package.
+
+---------------------- DAY 11 PROMPT — MUKWANOS / CONNECTIONS / FEATURE FLAGS ----------------------
+
+Day 11 (5 hours). Implement only non-romantic, explicit community connection requests if the safe pilot includes them. Add request/accept/reject/list behavior with server-side eligibility, idempotency, self-request denial and block checks. Define Mukwanos as accepted community connections, not romantic matches. Put dating/romantic swipe/like/match and Super Nkusiimye behind hard server-side feature gates that default false for all teen modes; ensure there are no reachable romantic action endpoints in this build. Do not spend time implementing the two-per-day counter for a disabled teen feature; document it as a future adult-only product rule subject to legal/store review. Build Mukwanos list/empty state from relevant design references.
+
+Acceptance: repeated requests do not duplicate; blocked users cannot connect; feature flag false denies server action even if client is modified; UI has no misleading romantic wording; tests prove the gate.
+
+---------------------- DAY 12 PROMPT — SAFETY, REPORTS, BLOCKS, MODERATION ----------------------
+
+Day 12 (5 hours). Implement report, block, moderation role/action, audit record and safety-center API; default deny. Reporter can see only own report status; the subject cannot see reporter identity/evidence; only authorized moderator can review or remove content. Block must affect Discover, Feed, Connections and Chat, not just hide a card. Add rate limits/validation as supported by the local stack. Build SafetyCentre, ReportSheet, BlockConfirmation and outcome states from safety system.png and settings for you.png. Keep the “reviewed within 24 hours” claim out unless a real staffed process exists. Do not invent a child-safety contact; document it as a release gate.
+
+Acceptance: tests cover report privacy, unauthorized moderation, content removal and block propagation; every active surface offers report/block; audit actions cannot be altered by users; no public launch claim without named safety operations owner.
+
+---------------------- DAY 13 PROMPT — GATED CHAT / NOTIFICATIONS / BADGES ----------------------
+
+Day 13 (5 hours). Chat is disabled for real teen users by default. In local synthetic demo only, implement the chat list, conversation, message bubble, composer, empty, sending, failed/retry states from chats.png, empty chat.png and active chat.png. If local Supabase is available, restrict reads/writes to seeded users, accepted connection, current membership, no block and private channel authorization; otherwise use fixtures. Build in-app notifications and private non-competitive badge display from what s new.png, notify me.png and badge screen.png. Do not add paid push services, online status, calls, location, voice notes, disappearing media or unsupported E2E-encryption text.
+
+Acceptance: disabled gate blocks chat API; synthetic local chat retries do not duplicate; non-members and blocked users denied; notification payloads expose no sensitive details; no paid service or public stranger-DM path.
+
+---------------------- DAY 14 PROMPT — REGRESSION / LOCAL ANDROID BUILD / HANDOFF ----------------------
+
+Day 14 (5 hours). Stop feature work. Rebuild from a clean checkout/setup using documented commands; reset local migrations if available; run typecheck/lint/unit/UI/RLS/allow-deny tests. Exercise signup/demo → campus/profile → Discover → Feed → report/block; chat only with synthetic local accounts. Audit git diff and bundle for real secrets, service-role key, private fields, paid dependencies, public media bucket and unsafe feature flags. Test Android small and standard viewports, keyboard, offline, image errors, accessibility and Reduce Motion. Use Expo Go on same Wi-Fi or create a local debug APK via Android SDK/Gradle if available; do not use paid cloud build or app-store enrollment. Write README/setup, test results, launch blockers, current feature gates, and backend fallback status.
+
+Acceptance: app demonstrable without paying or cloud login; exact build/test results reported; no unresolved critical safety/access-control failure is described as passing; local APK exists if machine permits, otherwise Expo Go/web fallback and its limits are documented. Do not claim production-ready or store-approved.
+
+======================================================================
+7. TEST AND ACCEPTANCE CHECKLIST
+======================================================================
+
+ZERO-COST CHECK
+☐ No paid plan, paid API, paid trial, card requirement, paid SMS, paid push, paid media, paid hosting, paid analytics or premium asset.
+☐ App has a demo/local mode that works without an online account after setup.
+☐ Optional hosted service is used only while explicitly no-cost; app still works if it is unavailable.
+☐ No secrets in the repo, screenshots, logs or mobile bundle.
+
+FUNCTIONAL CHECK
+☐ Five tabs: Home, Discover, Mukwanos, Chats, My Space; correct back behavior and active tab.
+☐ Signup/onboarding states have validation, resume, loading, failure and disabled states.
+☐ Campus selection contains Bweyogerere, Namugongo and Lugazi.
+☐ Profile privacy and edit fields are allow-listed; no private fields in public DTO.
+☐ Discover has filters, safe paging, empty/error/offline/image states and community-first results.
+☐ Feed shows approved items only; pending write state, polls, retry and idempotency work.
+☐ Mukwanos are non-romantic/explicitly accepted or feature-gated.
+☐ Chat is disabled for real teen accounts unless separately reviewed; synthetic demo restrictions tested.
+☐ Report, block, moderation and deletion flows exist and pass tests.
+☐ In-app notifications/badges work without external push.
+
+VISUAL / ACCESSIBILITY CHECK
+☐ Screens are actual components, visually compared with provided PNGs, not PNG backgrounds.
+☐ Text scales, taps are accessible, focus/keyboard/safe areas work, contrast readable.
+☐ Loading, empty, offline, error, disabled and permission states implemented.
+☐ Motion is purposeful and reduced-motion compatible; no motion-only confirmations.
+☐ Ugandan English/Luganda wording follows the actual PRD glossary; no invented slang.
+
+PRIVACY / SAFETY CHECK
+☐ No real student data, photos, phone, exact DOB, student ID, guardian contact or location in seed data.
+☐ No teen romantic swipes/matches, Super Nkusiimye, Hot Profile, visitor counts or stranger DM.
+☐ RLS/authorization tests include negative cross-user cases.
+☐ A human safety point of contact, escalation process and moderation capacity remain prerequisites before real student pilot.
+☐ Current store-policy, school and Uganda privacy/legal review are recorded before public release.
+
+======================================================================
+8. TROUBLESHOOTING — KEEP PROGRESSING WITHOUT SPENDING
+======================================================================
+
+Problem: the agent cannot open the PRD or Google Drive PNGs.
+Action: ask the owner to export/attach the PRD and the named PNGs; use the 44-file inventory and existing tokens only as a temporary map. Do not invent missing screen details. Continue API/security work that does not depend on the missing design.
+
+Problem: repository scaffold command refuses because README already exists.
+Action: create the mobile app inside a new directory such as apps/mobile; do not delete README or use a force/overwrite flag. Inspect each generated file before merging.
+
+Problem: npm install fails or a dependency is not free/compatible.
+Action: check Node version and package name; use the official Expo-compatible package/version; remove the nonessential package; use a system primitive. Do not switch to a premium alternative or add an unknown install script. After 45 minutes, pin the last known compatible set and continue.
+
+Problem: Expo Go fails due to a native module.
+Action: prefer an Expo-Go-compatible free module or implement the interaction without it. If the module is essential, use the local Android SDK/Gradle build; no cloud build. If SDK is unavailable, keep the screen functional in web preview and document the Android build blocker.
+
+Problem: local Supabase cannot start / container runtime is absent.
+Action: cap troubleshooting at 45 minutes; record OS, command and error; activate fixture/local adapter; test the mobile app offline. Keep migrations/API contract ready. If user already has a truly free no-card Supabase project, optionally use it for synthetic staging; never enable a paid service.
+
+Problem: phone OTP/SMS asks for a provider or money.
+Action: do not configure it. Use local email/password test accounts or fixture sign-in only in development. Keep real signup/verification disabled until an approved no-cost school process exists. Never present a fake OTP as real verification.
+
+Problem: phone cannot reach backend using localhost.
+Action: use the computer’s LAN IP and same private Wi-Fi; bind local service to the LAN interface only for trusted test devices; configure a local dev URL. Never expose it to the public internet. If network cannot be fixed quickly, use on-device fixture mode.
+
+Problem: RLS tests fail or a user can see another user’s row.
+Action: do not disable RLS to make the demo work. Reproduce with synthetic accounts, identify the specific policy/query, add a negative regression test, fix the policy and rerun. If unresolved, turn off the affected live backend feature and use fixture demo only; mark as a launch blocker.
+
+Problem: Supabase free quotas, project pause or account setup becomes an obstacle.
+Action: do not upgrade or add a card. Switch to local Supabase or fixture mode. No critical code may depend on hosted project IDs, analytics, or storage URLs.
+
+Problem: no real images or image storage.
+Action: use local generated shapes, initials or licensed bundled demo illustrations. Keep user uploads off. Never scrape student photos or use paid stock. Add image-failure fallback.
+
+Problem: feed moderation has no staffed owner.
+Action: seed sample content only or keep submitted UGC pending and private. Disable open comments, story replies, videos and image uploads. Do not show fake moderation SLAs.
+
+Problem: animations stutter or motion is confusing.
+Action: remove decorative loops, animate only transform/opacity where supported, shorten transitions, support reduced motion, and retest on lower-spec Android. Never block an interaction on a flourish.
+
+Problem: Android APK build fails near the end.
+Action: use Expo Go preview first. If native build is required, check Android SDK/JDK path, run a clean local Gradle build and capture error. Do not purchase cloud build. If unresolved, hand off source + reproducible error and a working local Expo/web preview.
+
+Problem: legal/store policy disallows the intended teen dating loop.
+Action: do not rename dating features or bypass age rules. Ship only the non-romantic school community prototype to internal synthetic testers; keep romantic feature flags false; request a separate, reviewed 18+ product decision if desired.
+
+Problem: a developer agent reports “done” without evidence.
+Action: ask it to show changed files, run commands, exit codes, test output and feature gate values. Re-run the failing or missing acceptance check. Keep “unknown” as unknown; never write a pass that was not observed.
+
+======================================================================
+9. WHAT IS DELIBERATELY OUT OF SCOPE AT ZERO COST
+======================================================================
+
+Public always-on hosting; production SMS/OTP delivery; mass email; paid-domain setup; push notifications; paid analytics; automatic large-scale image/video moderation; private student roster integration; real student-media uploads; dating/matching for minors; Super Nkusiimye for minors; open stranger messaging; calls/voice/video; exact location; story/disappearing media; music streaming/licensing; app-store submission; paid developer enrollment; production-grade adult age assurance; and guarantees of moderation response times.
+
+These are not omitted accidentally. Several require policy/legal review, a free and safe provider, staff capacity or paid infrastructure. Do not add them merely because a screenshot contains an icon.
+
+======================================================================
+10. OFFICIAL REFERENCE LINKS
+======================================================================
+
+Google Play Developer Program Policy, including dating/matchmaking and minor requirements:
+https://support.google.com/googleplay/android-developer/answer/17190352
+
+Google Play Child Safety Standards:
+https://support.google.com/googleplay/android-developer/answer/14747720?hl=en
+
+Apple App Review Guidelines, especially user-generated content:
+https://developer.apple.com/app-store/review/guidelines/
+
+Uganda Data Protection and Privacy Act, 2019:
+https://ulii.org/akn/ug/act/2019/9/eng@2019-05-03/source
+
+Expo documentation:
+https://docs.expo.dev/
+
+Android Studio download/documentation:
+https://developer.android.com/studio
+
+Supabase local development / CLI:
+https://supabase.com/docs/guides/local-development/cli/getting-started
+
+Supabase Row Level Security:
+https://supabase.com/docs/guides/database/postgres/row-level-security
+
+Supabase API key guidance:
+https://supabase.com/docs/guides/getting-started/api-keys
+
+Supabase Realtime authorization:
+https://supabase.com/docs/guides/realtime/authorization
+
+Supabase plans (verify current terms; do not upgrade):
+https://supabase.com/pricing
+
+Podman (free/open-source container engine option; compatibility still depends on OS/tooling):
+https://podman.io/
+
+Recheck current policies and free-plan terms before use. This playbook is engineering guidance, not Ugandan legal advice or a public-launch approval.
