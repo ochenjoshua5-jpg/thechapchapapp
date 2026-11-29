@@ -35,8 +35,8 @@ The separate Drive build package states an 84-agent-hour schedule and describes 
 
 1. **Audience mode:** build the 14-day prototype as a teen-safe, non-romantic school community. No teen dating or romantic match mechanics.
 2. **Discover:** prioritize school/campus groups, interests and approved community content. A person-card swipe may only exist in synthetic demo data behind a server-side flag that remains false for real users.
-3. **Mukwanos:** treat as a non-romantic, mutually accepted community connection only if the confirmed PRD supports that meaning. Do not imply a romantic compatibility match.
-4. **Super Nkusiimye:** disabled in the teen pilot. The PRD's two-per-day limit is recorded only as a future server-enforced rule for a separately reviewed adult-only product; no teen action endpoint is to be created.
+3. **Mukwanos:** the user's Day 11 scope explicitly defines Mukwanos as accepted, non-romantic community connections. Use explicit request/accept/decline; do not imply a romantic compatibility match or enable chat.
+4. **Super Nkusiimye:** disabled in the teen pilot. The two-per-day limit is only a possible future adult-only rule, subject to separate legal/privacy and app-store review; no teen action endpoint or counter is to be created.
 5. **Chat:** disabled for real teen accounts by default. A local demo may use fictional accounts only. No stranger-DM route.
 6. **Safety and privacy:** no real students' photos, IDs, exact birthdates, phone numbers, guardian details, schedules or precise location in development data. Do not assert school verification without an authorized school process. Do not claim compliance, launch readiness, end-to-end encryption or a moderation SLA without evidence and review.
 7. **Real student launch:** blocked until school authorization, current Ugandan legal/privacy review, an operating safeguarding contact/process, moderation capacity, and current app-store-policy review are documented. This is engineering guidance, not legal advice.
@@ -78,3 +78,7 @@ The accepted planning boundary is 14 days × 5 focused hours = **70 hours total*
 ## 7. Repository/reference due diligence
 
 A 15-repository reference set was checked through GitHub's public API on 2026-11-29, with README summaries, star counts, push dates, and license metadata recorded in `docs/REFERENCES.md`. This is a relevant reference set, not an objective claim of the globally top 15 repositories. Use patterns and documentation only; do not vendor/copy code or install a dependency just because a repo is popular. One repository (React Navigation) returned no SPDX license metadata through the API, so its license must be checked directly before any code reuse or dependency decision.
+
+## Day 11 implementation decision
+
+The current request supersedes the earlier PRD-dependent uncertainty about the Mukwanos label: implement it only as an accepted, non-romantic community connection. The server requires active, onboarded, consented, campus-visible profiles at the same campus; it rejects self-requests, duplicate pairs, and requests/accepts across a block in either direction. No romantic action endpoint is created. Dating swipe/like/match and Super Nkusiimye remain false for all teen modes. Do not implement a two-per-day counter; that is only a possible adult-only future rule after separate legal/privacy and app-store review. Chat, DMs, and icebreakers remain out of scope.

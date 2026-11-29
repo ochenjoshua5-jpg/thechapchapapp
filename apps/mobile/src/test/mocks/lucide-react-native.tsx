@@ -43,4 +43,5 @@ export const ShieldCheck = createIcon();
 export const Sparkles = createIcon();
 export const Trash2 = createIcon();
 export const UserRound = createIcon();
+export const UsersRound = createIcon();
 export const X = createIcon();

@@ -1,5 +1,5 @@
-import { ComingSoonScreen } from '@/src/components/ComingSoonScreen';
+import { MukwanosScreen } from '@/src/components/MukwanosScreen';
 
 export default function MukwanosRoute() {
-  return <ComingSoonScreen title="Mukwanos" />;
+  return <MukwanosScreen />;
 }

@@ -46,3 +46,17 @@ The Supabase RLS guide and user-data guide were reviewed for the Day 6 work. The
 - GitHub license metadata is not a license review; React Navigation and pgTAP returned no SPDX identifier. Verify repository `LICENSE` files, package transitive licenses, supported Expo/RN versions, issue/release activity, and local build behavior before adopting any code/package.
 - README entrypoints/metadata are not a substitute for reading the exact implementation file; this list is a research guide, not a security audit or a claim that every architecture fits ChapChap.
 - Supabase database execution still depends on a working local Postgres/container runtime; static SQL inspection cannot prove runtime RLS behavior.
+
+## Day 11 focused connection/request source review
+
+Checked 2026-11-29 through GitHub metadata and exact upstream source paths. This is a focused implementation-pattern review, not a complete security, license, or product audit. No code was copied and no dependency was added.
+
+| Repository | Exact source reviewed | Reference only; not adopted as product behavior |
+|---|---|---|
+| [mastodon/mastodon](https://github.com/mastodon/mastodon) — AGPL-3.0 | `app/controllers/api/v1/follow_requests_controller.rb`, `app/services/authorize_follow_service.rb`, `app/services/reject_follow_service.rb`, `app/services/block_service.rb`, and request specs | Owner-scoped pending request transitions, explicit accept/reject authorization, and block-aware relationship handling. No Mastodon code or follow mechanic was transplanted. |
+| [humhub/humhub](https://github.com/humhub/humhub) — license API metadata `NOASSERTION` | Friendship model, request/manage controllers, and unit tests | Explicit directed states, uniqueness/duplicate handling, and test organization. HumHub license metadata was not treated as permission to copy. |
+| [matrix-org/synapse](https://github.com/matrix-org/synapse) — Apache-2.0 | Room membership handler and membership tests | Serialized membership mutation and deny-case testing; rooms/invites are not equivalent to ChapChap connections. |
+| [bluesky-social/social-app](https://github.com/bluesky-social/social-app) — MIT | `src/components/hooks/useFollowMethods.test.ts` | Mutation success/failure testing; no social-follow product mechanic was adopted. |
+| [diaspora/diaspora](https://github.com/diaspora/diaspora) | Repository tree search | No obvious friendship/request implementation was surfaced in the focused tree search; no source was adopted. |
+
+Applied principles: keep one directed relationship row per pair, require recipient authorization for transitions, recheck current block/eligibility server-side, persist idempotency outcomes, and test denies as well as happy paths. ChapChap-specific decisions come from the current user request and existing local schema, not from upstream product behavior.

@@ -1,0 +1,469 @@
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { UsersRound } from 'lucide-react-native';
+
+import { ConnectionFailure } from '@/src/connections/errors';
+import { connectionsRepository } from '@/src/backend/runtime';
+import type {
+  CommunityConnectionEntry,
+  CommunityConnectionSnapshot,
+  CommunityConnectionsRepository,
+} from '@/src/connections/types';
+import { createIdempotencyKey } from '@/src/ugc/idempotency';
+import { AppShell } from '@/src/components/AppShell';
+import { Button } from '@/src/components/Button';
+import { EmptyState } from '@/src/components/EmptyState';
+import { Skeleton } from '@/src/components/Skeleton';
+import { designTokens } from '@/src/theme/tokens';
+
+type MukwanosScreenProps = {
+  repository?: CommunityConnectionsRepository;
+};
+
+type Failure = { message: string; retryable: boolean; scope: 'load' | 'action' };
+type PendingAction = { key: string; kind: 'request' | 'accept' | 'reject' };
+
+function failureDetails(error: unknown, scope: Failure['scope']): Failure {
+  if (error instanceof ConnectionFailure) {
+    return { message: error.message, retryable: error.retryable || error.code === 'BACKEND_UNAVAILABLE', scope };
+  }
+  return {
+    message: scope === 'load'
+      ? 'We could not load community connections. Check your connection and try again.'
+      : 'That action could not be completed. Check your connection and refresh the list before trying again.',
+    retryable: true,
+    scope,
+  };
+}
+
+function initials(name: string): string {
+  const words = name.trim().split(/\s+/).slice(0, 2);
+  return words.map((word) => Array.from(word)[0]?.toLocaleUpperCase() ?? '').join('');
+}
+
+function PersonAvatar({ name }: { name: string }) {
+  return (
+    <View accessible={false} style={styles.avatar}>
+      <Text style={styles.avatarText}>{initials(name)}</Text>
+    </View>
+  );
+}
+
+function SectionHeading({ title }: { title: string }) {
+  return (
+    <Text accessibilityRole="header" style={styles.sectionHeading}>
+      {title}
+    </Text>
+  );
+}
+
+function ConnectionRow({
+  entry,
+  subtitle,
+  children,
+}: {
+  entry: CommunityConnectionEntry;
+  subtitle: string;
+  children?: ReactNode;
+}) {
+  return (
+    <View style={styles.personCard}>
+      <View style={styles.personMain}>
+        <PersonAvatar name={entry.displayName} />
+        <View style={styles.personCopy}>
+          <Text style={styles.personName}>{entry.displayName}</Text>
+          <Text style={styles.personSubtitle}>{subtitle}</Text>
+        </View>
+      </View>
+      {children ? <View style={styles.actions}>{children}</View> : null}
+    </View>
+  );
+}
+
+function CandidateRow({
+  candidate,
+  busy,
+  onRequest,
+}: {
+  candidate: CommunityConnectionSnapshot['candidates'][number];
+  busy: boolean;
+  onRequest: () => void;
+}) {
+  return (
+    <View style={styles.personCard}>
+      <View style={styles.personMain}>
+        <PersonAvatar name={candidate.displayName} />
+        <View style={styles.personCopy}>
+          <Text style={styles.personName}>{candidate.displayName}</Text>
+          <Text style={styles.personSubtitle}>Community member</Text>
+        </View>
+      </View>
+      <View style={styles.actions}>
+        <Button
+          accessibilityLabel={`Send community request to ${candidate.displayName}`}
+          loading={busy}
+          onPress={onRequest}
+          variant="secondary"
+          style={styles.actionButton}
+        >
+          Send request
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+export function MukwanosScreen({ repository = connectionsRepository }: MukwanosScreenProps) {
+  const [snapshot, setSnapshot] = useState<CommunityConnectionSnapshot | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [failure, setFailure] = useState<Failure | null>(null);
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const requestSequence = useRef(0);
+  const isMounted = useRef(true);
+
+  const loadConnections = useCallback(async (showLoading = true) => {
+    const request = ++requestSequence.current;
+    if (showLoading) setIsLoading(true);
+    setFailure(null);
+    try {
+      const loaded = await repository.getConnections();
+      if (isMounted.current && requestSequence.current === request) {
+        setSnapshot(loaded);
+      }
+    } catch (error) {
+      if (isMounted.current && requestSequence.current === request) {
+        setFailure(failureDetails(error, 'load'));
+      }
+    } finally {
+      if (isMounted.current && requestSequence.current === request) {
+        setIsLoading(false);
+      }
+    }
+  }, [repository]);
+
+  useEffect(() => {
+    isMounted.current = true;
+    const timer = setTimeout(() => void loadConnections(), 0);
+    return () => {
+      clearTimeout(timer);
+      isMounted.current = false;
+      requestSequence.current += 1;
+    };
+  }, [loadConnections]);
+
+  const performAction = useCallback(async (action: PendingAction) => {
+    if (pendingAction) return;
+    setPendingAction(action);
+    setFailure(null);
+    setFeedback(null);
+    try {
+      let result;
+      if (action.kind === 'request') {
+        result = await repository.requestConnection({
+          targetUserId: action.key,
+          idempotencyKey: createIdempotencyKey(),
+        });
+      } else if (action.kind === 'accept') {
+        result = await repository.acceptRequest({
+          requestId: action.key,
+          idempotencyKey: createIdempotencyKey(),
+        });
+      } else {
+        result = await repository.rejectRequest({
+          requestId: action.key,
+          idempotencyKey: createIdempotencyKey(),
+        });
+      }
+
+      if (isMounted.current) {
+        setFeedback(action.kind === 'request'
+          ? result.idempotent ? 'A request is already pending with this person.' : 'Community request sent.'
+          : action.kind === 'accept'
+            ? result.idempotent ? 'This community request was already accepted.' : 'Community request accepted.'
+            : result.idempotent ? 'This community request was already declined.' : 'Community request declined.');
+      }
+      await loadConnections(false);
+    } catch (error) {
+      if (isMounted.current) setFailure(failureDetails(error, 'action'));
+    } finally {
+      if (isMounted.current) setPendingAction(null);
+    }
+  }, [loadConnections, pendingAction, repository]);
+
+  const accepted = snapshot?.accepted ?? [];
+  const incoming = snapshot?.incoming ?? [];
+  const outgoing = snapshot?.outgoing ?? [];
+  const candidates = snapshot?.candidates ?? [];
+
+  return (
+    <AppShell title="Mukwanos" subtitle="Community connections">
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.introCard}>
+          <View accessible={false} style={styles.introIcon}>
+            <UsersRound color={designTokens.verified.colors.primary} size={24} strokeWidth={2} />
+          </View>
+          <View style={styles.introCopy}>
+            <Text style={styles.introTitle}>Build your campus community</Text>
+            <Text style={styles.introMessage}>
+              Mukwanos are people who have accepted a community connection request with you.
+            </Text>
+          </View>
+        </View>
+
+        {failure ? (
+          <View accessibilityLiveRegion="polite" style={styles.errorCard}>
+            <Text accessibilityRole="alert" style={styles.errorTitle}>
+              {failure.scope === 'action' ? 'Request not completed' : 'Connections could not be loaded'}
+            </Text>
+            <Text style={styles.errorMessage}>{failure.message}</Text>
+            {failure.scope === 'load' && failure.retryable ? (
+              <Button onPress={() => void loadConnections()} variant="secondary" style={styles.retryButton}>
+                Retry connections
+              </Button>
+            ) : null}
+          </View>
+        ) : null}
+
+        {feedback ? <Text accessibilityLiveRegion="polite" style={styles.feedback}>{feedback}</Text> : null}
+
+        {isLoading && snapshot === null ? (
+          <View style={styles.loadingState}>
+            <Skeleton accessibilityLabel="Loading Mukwanos" height={72} />
+            <Skeleton accessibilityLabel="Loading community requests" height={72} />
+          </View>
+        ) : null}
+
+        {((!isLoading && !failure) || snapshot !== null) ? (
+          <>
+            <View style={styles.section}>
+              <SectionHeading title="Your Mukwanos" />
+              {accepted.length === 0 ? (
+                <View style={styles.emptyCard}>
+                  <EmptyState
+                    title="No Mukwanos yet"
+                    message="When a community connection request is accepted, that person will appear here."
+                  />
+                </View>
+              ) : accepted.map((entry) => (
+                <ConnectionRow key={entry.requestId} entry={entry} subtitle="Accepted community connection" />
+              ))}
+            </View>
+
+            {incoming.length > 0 ? (
+              <View style={styles.section}>
+                <SectionHeading title="Requests to you" />
+                {incoming.map((entry) => (
+                  <ConnectionRow key={entry.requestId} entry={entry} subtitle="Wants to connect as a community member">
+                    <View style={styles.inlineActions}>
+                      <Button
+                        accessibilityLabel={`Accept community request from ${entry.displayName}`}
+                        loading={pendingAction?.key === entry.requestId && pendingAction.kind === 'accept'}
+                        onPress={() => void performAction({ key: entry.requestId, kind: 'accept' })}
+                        style={styles.inlineButton}
+                      >
+                        Accept
+                      </Button>
+                      <Button
+                        accessibilityLabel={`Decline community request from ${entry.displayName}`}
+                        loading={pendingAction?.key === entry.requestId && pendingAction.kind === 'reject'}
+                        onPress={() => void performAction({ key: entry.requestId, kind: 'reject' })}
+                        variant="ghost"
+                        style={styles.inlineButton}
+                      >
+                        Decline
+                      </Button>
+                    </View>
+                  </ConnectionRow>
+                ))}
+              </View>
+            ) : null}
+
+            {outgoing.length > 0 ? (
+              <View style={styles.section}>
+                <SectionHeading title="Sent requests" />
+                {outgoing.map((entry) => (
+                  <ConnectionRow key={entry.requestId} entry={entry} subtitle="Request sent · Waiting for a response" />
+                ))}
+              </View>
+            ) : null}
+
+            <View style={styles.section}>
+              <SectionHeading title="People you can connect with" />
+              {candidates.length === 0 ? (
+                <View style={styles.emptyCard}>
+                  <EmptyState
+                    title="No people to connect with yet"
+                    message="Eligible campus community members will appear here when they are available."
+                  />
+                </View>
+              ) : candidates.map((candidate) => (
+                <CandidateRow
+                  key={candidate.userId}
+                  candidate={candidate}
+                  busy={pendingAction?.key === candidate.userId && pendingAction.kind === 'request'}
+                  onRequest={() => void performAction({ key: candidate.userId, kind: 'request' })}
+                />
+              ))}
+            </View>
+
+            <Text style={styles.safetyNote}>
+              Requests are limited to eligible, visible people at your campus. Blocks apply in both directions. Chats are not part of this screen.
+            </Text>
+          </>
+        ) : null}
+      </ScrollView>
+    </AppShell>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: {
+    gap: 18,
+    paddingBottom: 28,
+  },
+  introCard: {
+    alignItems: 'flex-start',
+    backgroundColor: '#F4F1FF',
+    borderColor: '#E3DBFF',
+    borderRadius: 18,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 12,
+    padding: 16,
+  },
+  introIcon: {
+    alignItems: 'center',
+    backgroundColor: designTokens.verified.colors.white,
+    borderRadius: 14,
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
+  },
+  introCopy: {
+    flex: 1,
+    gap: 5,
+  },
+  introTitle: {
+    color: designTokens.provisional.colors.foreground,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  introMessage: {
+    color: designTokens.provisional.colors.mutedForeground,
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  section: {
+    gap: 10,
+  },
+  sectionHeading: {
+    color: designTokens.provisional.colors.foreground,
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 2,
+  },
+  personCard: {
+    backgroundColor: designTokens.verified.colors.white,
+    borderColor: designTokens.provisional.colors.border,
+    borderRadius: 16,
+    borderWidth: 1,
+    gap: 12,
+    padding: 14,
+  },
+  personMain: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+    minHeight: 48,
+  },
+  avatar: {
+    alignItems: 'center',
+    backgroundColor: '#ECE7FF',
+    borderRadius: 26,
+    height: 48,
+    justifyContent: 'center',
+    width: 48,
+  },
+  avatarText: {
+    color: designTokens.verified.colors.primary,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  personCopy: {
+    flex: 1,
+    gap: 3,
+  },
+  personName: {
+    color: designTokens.provisional.colors.foreground,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  personSubtitle: {
+    color: designTokens.provisional.colors.mutedForeground,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  actions: {
+    alignItems: 'flex-end',
+  },
+  actionButton: {
+    minHeight: 44,
+    width: 'auto',
+  },
+  inlineActions: {
+    flexDirection: 'row',
+    gap: 8,
+    width: '100%',
+  },
+  inlineButton: {
+    flex: 1,
+    minHeight: 44,
+    width: undefined,
+  },
+  emptyCard: {
+    backgroundColor: '#FAF9FC',
+    borderColor: designTokens.provisional.colors.border,
+    borderRadius: 16,
+    borderWidth: 1,
+    minHeight: 150,
+    overflow: 'hidden',
+    paddingVertical: 6,
+  },
+  loadingState: {
+    gap: 12,
+  },
+  errorCard: {
+    backgroundColor: '#FFF2F3',
+    borderColor: '#FFD4DA',
+    borderRadius: 14,
+    borderWidth: 1,
+    gap: 8,
+    padding: 14,
+  },
+  errorTitle: {
+    color: designTokens.provisional.colors.foreground,
+    fontWeight: '700',
+  },
+  errorMessage: {
+    color: designTokens.provisional.colors.mutedForeground,
+    lineHeight: 19,
+  },
+  retryButton: {
+    marginTop: 4,
+  },
+  feedback: {
+    color: designTokens.provisional.colors.foreground,
+    fontWeight: '600',
+    paddingHorizontal: 4,
+  },
+  safetyNote: {
+    color: designTokens.provisional.colors.mutedForeground,
+    fontSize: 12,
+    lineHeight: 18,
+  },
+});
