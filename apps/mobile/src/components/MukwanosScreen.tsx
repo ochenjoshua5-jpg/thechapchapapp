@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { UsersRound } from 'lucide-react-native';
 
 import { ConnectionFailure } from '@/src/connections/errors';
-import { connectionsRepository } from '@/src/backend/runtime';
+import { connectionsRepository, safetyRepository } from '@/src/backend/runtime';
 import type {
   CommunityConnectionEntry,
   CommunityConnectionSnapshot,
@@ -15,9 +15,13 @@ import { Button } from '@/src/components/Button';
 import { EmptyState } from '@/src/components/EmptyState';
 import { Skeleton } from '@/src/components/Skeleton';
 import { designTokens } from '@/src/theme/tokens';
+import { ReportSheet } from '@/src/components/safety/ReportSheet';
+import { BlockConfirmation } from '@/src/components/safety/BlockConfirmation';
+import type { SafetyRepository, SafetyTarget } from '@/src/safety/types';
 
 type MukwanosScreenProps = {
   repository?: CommunityConnectionsRepository;
+  safety?: SafetyRepository;
 };
 
 type Failure = { message: string; retryable: boolean; scope: 'load' | 'action' };
@@ -60,10 +64,14 @@ function SectionHeading({ title }: { title: string }) {
 function ConnectionRow({
   entry,
   subtitle,
+  onReport,
+  onBlock,
   children,
 }: {
   entry: CommunityConnectionEntry;
   subtitle: string;
+  onReport: () => void;
+  onBlock: () => void;
   children?: ReactNode;
 }) {
   return (
@@ -75,6 +83,10 @@ function ConnectionRow({
           <Text style={styles.personSubtitle}>{subtitle}</Text>
         </View>
       </View>
+      <View style={styles.safetyActions}>
+        <Button accessibilityLabel={`Report ${entry.displayName}`} onPress={onReport} variant="ghost" style={styles.safetyActionButton}>Report</Button>
+        <Button accessibilityLabel={`Block ${entry.displayName}`} onPress={onBlock} variant="ghost" style={styles.safetyActionButton}>Block</Button>
+      </View>
       {children ? <View style={styles.actions}>{children}</View> : null}
     </View>
   );
@@ -84,10 +96,14 @@ function CandidateRow({
   candidate,
   busy,
   onRequest,
+  onReport,
+  onBlock,
 }: {
   candidate: CommunityConnectionSnapshot['candidates'][number];
   busy: boolean;
   onRequest: () => void;
+  onReport: () => void;
+  onBlock: () => void;
 }) {
   return (
     <View style={styles.personCard}>
@@ -97,6 +113,10 @@ function CandidateRow({
           <Text style={styles.personName}>{candidate.displayName}</Text>
           <Text style={styles.personSubtitle}>Community member</Text>
         </View>
+      </View>
+      <View style={styles.safetyActions}>
+        <Button accessibilityLabel={`Report ${candidate.displayName}`} onPress={onReport} variant="ghost" style={styles.safetyActionButton}>Report</Button>
+        <Button accessibilityLabel={`Block ${candidate.displayName}`} onPress={onBlock} variant="ghost" style={styles.safetyActionButton}>Block</Button>
       </View>
       <View style={styles.actions}>
         <Button
@@ -113,12 +133,14 @@ function CandidateRow({
   );
 }
 
-export function MukwanosScreen({ repository = connectionsRepository }: MukwanosScreenProps) {
+export function MukwanosScreen({ repository = connectionsRepository, safety = safetyRepository }: MukwanosScreenProps) {
   const [snapshot, setSnapshot] = useState<CommunityConnectionSnapshot | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [reportTarget, setReportTarget] = useState<SafetyTarget | null>(null);
+  const [blockTarget, setBlockTarget] = useState<{ target: SafetyTarget; displayName: string } | null>(null);
   const requestSequence = useRef(0);
   const isMounted = useRef(true);
 
@@ -250,7 +272,13 @@ export function MukwanosScreen({ repository = connectionsRepository }: MukwanosS
                   />
                 </View>
               ) : accepted.map((entry) => (
-                <ConnectionRow key={entry.requestId} entry={entry} subtitle="Accepted community connection" />
+                <ConnectionRow
+                  key={entry.requestId}
+                  entry={entry}
+                  onBlock={() => setBlockTarget({ target: { type: 'profile', id: entry.userId, label: entry.displayName }, displayName: entry.displayName })}
+                  onReport={() => setReportTarget({ type: 'profile', id: entry.userId, label: entry.displayName })}
+                  subtitle="Accepted community connection"
+                />
               ))}
             </View>
 
@@ -258,7 +286,13 @@ export function MukwanosScreen({ repository = connectionsRepository }: MukwanosS
               <View style={styles.section}>
                 <SectionHeading title="Requests to you" />
                 {incoming.map((entry) => (
-                  <ConnectionRow key={entry.requestId} entry={entry} subtitle="Wants to connect as a community member">
+                  <ConnectionRow
+                    key={entry.requestId}
+                    entry={entry}
+                    onBlock={() => setBlockTarget({ target: { type: 'profile', id: entry.userId, label: entry.displayName }, displayName: entry.displayName })}
+                    onReport={() => setReportTarget({ type: 'profile', id: entry.userId, label: entry.displayName })}
+                    subtitle="Wants to connect as a community member"
+                  >
                     <View style={styles.inlineActions}>
                       <Button
                         accessibilityLabel={`Accept community request from ${entry.displayName}`}
@@ -287,7 +321,13 @@ export function MukwanosScreen({ repository = connectionsRepository }: MukwanosS
               <View style={styles.section}>
                 <SectionHeading title="Sent requests" />
                 {outgoing.map((entry) => (
-                  <ConnectionRow key={entry.requestId} entry={entry} subtitle="Request sent · Waiting for a response" />
+                  <ConnectionRow
+                    key={entry.requestId}
+                    entry={entry}
+                    onBlock={() => setBlockTarget({ target: { type: 'profile', id: entry.userId, label: entry.displayName }, displayName: entry.displayName })}
+                    onReport={() => setReportTarget({ type: 'profile', id: entry.userId, label: entry.displayName })}
+                    subtitle="Request sent · Waiting for a response"
+                  />
                 ))}
               </View>
             ) : null}
@@ -306,6 +346,8 @@ export function MukwanosScreen({ repository = connectionsRepository }: MukwanosS
                   key={candidate.userId}
                   candidate={candidate}
                   busy={pendingAction?.key === candidate.userId && pendingAction.kind === 'request'}
+                  onBlock={() => setBlockTarget({ target: { type: 'profile', id: candidate.userId, label: candidate.displayName }, displayName: candidate.displayName })}
+                  onReport={() => setReportTarget({ type: 'profile', id: candidate.userId, label: candidate.displayName })}
                   onRequest={() => void performAction({ key: candidate.userId, kind: 'request' })}
                 />
               ))}
@@ -317,6 +359,23 @@ export function MukwanosScreen({ repository = connectionsRepository }: MukwanosS
           </>
         ) : null}
       </ScrollView>
+      <ReportSheet
+        onClose={() => setReportTarget(null)}
+        onSubmitted={(blocked) => {
+          if (blocked) void loadConnections(false);
+        }}
+        repository={safety}
+        target={reportTarget}
+        visible={reportTarget !== null}
+      />
+      <BlockConfirmation
+        displayName={blockTarget?.displayName}
+        onBlocked={() => void loadConnections(false)}
+        onCancel={() => setBlockTarget(null)}
+        repository={safety}
+        target={blockTarget?.target ?? null}
+        visible={blockTarget !== null}
+      />
     </AppShell>
   );
 }
@@ -407,6 +466,16 @@ const styles = StyleSheet.create({
     color: designTokens.provisional.colors.mutedForeground,
     fontSize: 13,
     lineHeight: 18,
+  },
+  safetyActions: {
+    flexDirection: 'row',
+    gap: 8,
+    width: '100%',
+  },
+  safetyActionButton: {
+    flex: 1,
+    minHeight: 42,
+    width: undefined,
   },
   actions: {
     alignItems: 'flex-end',

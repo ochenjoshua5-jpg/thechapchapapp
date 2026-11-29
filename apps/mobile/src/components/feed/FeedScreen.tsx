@@ -24,8 +24,10 @@ import type { BackendMode } from '@/src/backend/types';
 import type { UgcAuthorSubmission, UgcRepository, CampusFeedItem } from '@/src/ugc/types';
 import { UgcFailure } from '@/src/ugc/errors';
 import { createIdempotencyKey } from '@/src/ugc/idempotency';
-import { backendRepository, ugcRepository } from '@/src/backend/runtime';
+import { backendRepository, safetyRepository, ugcRepository } from '@/src/backend/runtime';
 import { designTokens } from '@/src/theme/tokens';
+import { ReportSheet } from '@/src/components/safety/ReportSheet';
+import type { SafetyRepository, SafetyTarget } from '@/src/safety/types';
 
 export const UGC_COMPOSER_DRAFT_KEY_PREFIX = 'chapchap.ugc.composer.draft.v1.';
 const FEED_PAGE_SIZE = 20;
@@ -54,6 +56,7 @@ type FeedScreenProps = {
   backendMode?: BackendMode;
   onboarding?: OnboardingRepository;
   storage?: KeyValueStorage;
+  safety?: SafetyRepository;
 };
 
 function initialFeedState(repository: UgcRepository): FeedState {
@@ -245,6 +248,7 @@ export function FeedScreen({
   backendMode = backendRepository.mode,
   onboarding = onboardingRepository,
   storage = authStorage,
+  safety = safetyRepository,
 }: FeedScreenProps) {
   const [feedState, setFeedState] = useState<FeedState>(() => initialFeedState(repository));
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -261,7 +265,7 @@ export function FeedScreen({
   const [submissionStatusAttempt, setSubmissionStatusAttempt] = useState(0);
   const [reactions, setReactions] = useState<Record<string, ReactionViewState>>({});
   const [votes, setVotes] = useState<Record<string, VoteViewState>>({});
-  const [reportTarget, setReportTarget] = useState<CampusFeedItem | null>(null);
+  const [reportTarget, setReportTarget] = useState<SafetyTarget | null>(null);
   const [campusInfoVisible, setCampusInfoVisible] = useState(false);
   const feedRequestSequence = useRef(0);
   const paginationRequestCursor = useRef<string | null>(null);
@@ -682,11 +686,10 @@ export function FeedScreen({
     setComposerVisible(true);
   };
 
-  const handleReport = (post: CampusFeedItem) => setReportTarget(post);
+  const handleReport = (post: CampusFeedItem) => setReportTarget({ type: 'post', id: post.id, label: 'this campus post' });
   const campusInfoMessage = campusLabel
     ? `Your feed is limited to approved content from ${campusLabel}. The campus is set by your account and cannot be switched to another campus here.`
     : 'Your feed is limited to approved content from the campus on your account. Cross-campus posts are not shown.';
-  const reportMessage = 'This is a report entry point only. Reports are not sent from this prototype, and no moderator is notified.';
 
   const header = (
     <View style={styles.feedHeader}>
@@ -803,11 +806,14 @@ export function FeedScreen({
         submissionRetryable={submitFailure?.retryable ?? false}
         visible={composerVisible}
       />
-      <FeedInfoModal
-        message={reportMessage}
+      <ReportSheet
         onClose={() => setReportTarget(null)}
-        testID="report-info-modal"
-        title="Reporting is not connected"
+        repository={safety}
+        onSubmitted={(blocked) => {
+          if (blocked) void refreshFeed();
+        }}
+        mode={backendMode}
+        target={reportTarget}
         visible={reportTarget !== null}
       />
       <FeedInfoModal

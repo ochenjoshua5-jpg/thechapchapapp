@@ -1,7 +1,7 @@
 # ChapChap 14-day build board — 70 focused hours
 
 Date: 2026-11-29
-Status: planning baseline; core Day 2 scaffold plus Day 3 offline backend and Day 4 auth/session slices are implemented. PRD v3 remains required before product-specific profile/verification scope or real-user launch.
+Status: Day 12 implementation is complete on the active branch. Public launch remains gated on the original PRD v3, named safety operations, staffed review coverage, and a child-safety contact; no response-time promise is configured.
 
 ## Time and ownership rule
 
@@ -23,8 +23,8 @@ Default priorities if time is cut: (1) safety and privacy gates, (2) auth/author
 | 8 | 5 | Discover UI: header, filters, group/community cards, fallback art, paging, empty/error/offline states; reduced-motion-safe animation. | Screen compared to actual `discover.png` references; animation is not success-only feedback; no teen romantic swipe endpoint. |
 | 9 | 5 | Feed backend: approved posts, polls/votes, reactions, moderation state, idempotency and cursor paging. | Public reads contain approved content only; denied/pending cases tested; no media uploads without reviewed moderation/storage. |
 | 10 | 5 | Feed UI: feed list/cards, composer, polls/daily question, empty/error/offline/retry states; PRD vocabulary check. | Create/retry does not duplicate; pending state visible; copy comes from PRD glossary; stories/video/open replies remain gated. |
-| 11 | 5 | **Implemented** — Mukwanos are accepted non-romantic campus connections with explicit request/accept/decline/list flows; false-by-default teen romantic gates; no romantic action endpoints. | Repeated, self, ineligible, cross-campus, and bidirectionally blocked actions are covered by server SQL tests; 60 pgTAP-compatible PGlite assertions pass. Super Nkusiimye's two-per-day rule remains a possible future adult-only note subject to legal/store review. |
-| 12 | 5 | Safety Centre; report/block; moderator roles/actions; audit trail; content hiding/removal; block propagation. | Reporter privacy and moderator authorization tested; report/block available in active surfaces; no unsupported response SLA. |
+| 11 | 5 | **Implemented** — Mukwanos are accepted non-romantic campus connections with explicit request/accept/decline/list flows; false-by-default teen romantic gates; no romantic action endpoints. | Repeated, self, ineligible, cross-campus, and bidirectionally blocked actions are covered by server SQL tests; the current regression file passes 61 pgTAP-compatible PGlite assertions. Super Nkusiimye's two-per-day rule remains a possible future adult-only note subject to legal/store review. |
+| 12 | 5 | **Implemented — release-gated** — Safety Centre; private report/block; moderator roles/actions; audit; content removal/suspension; cross-surface block propagation. | Reporter privacy and moderator authorization tested; report/block appear in active user surfaces; no unsupported response SLA. No moderator, staffed review schedule, safety owner, or child-safety contact is provisioned; public launch is blocked until those are configured. |
 | 13 | 5 | Chat list/thread/composer using synthetic accounts only; in-app notifications; private non-competitive badges; final route integration. | Real teen Chat remains disabled by default; demo chat enforces membership/block; no paid push, calls, location or media controls. |
 | 14 | 5 | Clean setup/regression; migration/RLS tests; end-to-end core path; Android/web preview; local debug APK only if free local SDK exists; docs/handoff. | Exact test results recorded; no unresolved critical security failure called “passed”; no public-launch claim; offline demo remains usable. |
 

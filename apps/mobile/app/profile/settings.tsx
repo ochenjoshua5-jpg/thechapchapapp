@@ -15,6 +15,7 @@ export default function ProfileSettingsRoute() {
       onBack={() => router.back()}
       onDeleteAccount={() => router.push('/profile/delete-account')}
       onEditProfile={() => router.push('/profile/edit')}
+      onSafetyCentre={() => router.push('/profile/safety')}
       repository={profileRepository}
     />
   );

@@ -320,7 +320,7 @@ describe('Discover safe community groups', () => {
     }
   });
 
-  it('opens an accessible report affordance without claiming that a report was sent', async () => {
+  it('opens the private report sheet with bounded reasons and no unsupported review-time promise', async () => {
     const repository = new DemoBackendRepository(new MemoryStorage());
     const { findByRole, findByText, getByRole } = await renderScreen(repository);
 
@@ -328,8 +328,10 @@ describe('Discover safe community groups', () => {
     await fireEvent.press(getByRole('button', { name: 'Report Weekend Football' }));
 
     expect(await findByRole('header', { name: 'Report this group' })).toBeTruthy();
-    expect(await findByText('These are sample community listings. Reports cannot be submitted from this preview, and nothing has been sent.')).toBeTruthy();
-    expect(await findByRole('button', { name: 'Close' })).toBeTruthy();
+    expect(await findByRole('radio', { name: /Harassment/i })).toBeTruthy();
+    expect(await findByText(/only you can see your report status/i)).toBeTruthy();
+    expect(await findByText(/no staffed review schedule is configured/i)).toBeTruthy();
+    expect(await findByRole('button', { name: 'Close report sheet' })).toBeTruthy();
   });
 
   it('shows a safe retry state when the optional catalogue is unavailable', async () => {

@@ -154,8 +154,10 @@ describe('FeedScreen', () => {
     expect(await findByRole('button', { name: 'Support saved' })).toBeTruthy();
 
     await fireEvent.press(getByRole('button', { name: 'Report post' }));
-    expect(await findByText('Reporting is not connected')).toBeTruthy();
-    expect(getByText('This is a report entry point only. Reports are not sent from this prototype, and no moderator is notified.')).toBeTruthy();
+    expect(await findByText('Report this campus post')).toBeTruthy();
+    expect(getByRole('radio', { name: /Spam/i })).toBeTruthy();
+    expect(getByText(/only you can see your report status/i)).toBeTruthy();
+    expect(getByText(/no staffed review schedule is configured/i)).toBeTruthy();
   });
 
   it('creates a text post with a retry key and shows its private pending author state', async () => {

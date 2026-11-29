@@ -15,6 +15,8 @@ import type {
   UgcWriteResult,
 } from '@/src/ugc/types';
 import { isIdempotencyKey } from '@/src/ugc/idempotency';
+import { getDemoBlockedUserIds } from '@/src/safety/demoRepository';
+import { DEMO_POST_AUTHOR_BY_ID } from '@/src/safety/demoData';
 
 export const DEMO_UGC_STORAGE_KEY = 'chapchap.ugc.demo.v1';
 const MAX_FEED_PAGE_SIZE = 50;
@@ -307,7 +309,13 @@ export class DemoUgcRepository implements UgcRepository {
     return this.runExclusive(async () => {
       await this.ensureLoaded();
       // User-created demo posts can never be auto-approved or promoted into the public fixture.
+      // Synthetic author links exist only to exercise the same block filtering as local Supabase.
+      const blockedUserIds = new Set(await getDemoBlockedUserIds(this.storage));
       const candidates: CampusFeedItem[] = SAMPLE_FEED
+        .filter((item) => {
+          const authorId = DEMO_POST_AUTHOR_BY_ID[item.id];
+          return !authorId || !blockedUserIds.has(authorId);
+        })
         .map((item) => ({ ...item, options: item.options.map((option) => ({ ...option })) }))
         .sort(compareFeedItems);
 

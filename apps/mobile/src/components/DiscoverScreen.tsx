@@ -10,7 +10,7 @@ import {
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
 import { BackendFailure } from '@/src/backend/errors';
-import { backendRepository } from '@/src/backend/runtime';
+import { backendRepository, safetyRepository } from '@/src/backend/runtime';
 import type {
   BackendRepository,
   CampusOption,
@@ -21,7 +21,9 @@ import type {
 } from '@/src/backend/types';
 import { AppShell } from '@/src/components/AppShell';
 import { Button } from '@/src/components/Button';
-import { CampusMoments, CampusFilterChip, CommunityGroupCard, DiscoverGroupSkeleton, DiscoverHero, FilterLabel, ReportInfoModal, SectionCount } from '@/src/components/DiscoverVisuals';
+import { CampusMoments, CampusFilterChip, CommunityGroupCard, DiscoverGroupSkeleton, DiscoverHero, FilterLabel, SectionCount } from '@/src/components/DiscoverVisuals';
+import { ReportSheet } from '@/src/components/safety/ReportSheet';
+import type { SafetyRepository, SafetyTarget } from '@/src/safety/types';
 import { EmptyState } from '@/src/components/EmptyState';
 import { InterestChip } from '@/src/components/InterestChip';
 import { useReducedMotion } from '@/src/hooks/useReducedMotion';
@@ -29,6 +31,7 @@ import { designTokens } from '@/src/theme/tokens';
 
 type DiscoverScreenProps = {
   repository?: BackendRepository;
+  safety?: SafetyRepository;
 };
 
 type FailureDetails = {
@@ -85,7 +88,7 @@ function splitIntoRows<T>(items: T[], columns: 1 | 2): T[][] {
   return rows;
 }
 
-export function DiscoverScreen({ repository = backendRepository }: DiscoverScreenProps) {
+export function DiscoverScreen({ repository = backendRepository, safety = safetyRepository }: DiscoverScreenProps) {
   const [campuses, setCampuses] = useState<CampusOption[]>([]);
   const [interests, setInterests] = useState<InterestOption[]>([]);
   const [selectedCampus, setSelectedCampus] = useState<CampusSlug | null>(null);
@@ -94,7 +97,7 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
   const [catalogState, setCatalogState] = useState<CatalogViewState | null>(null);
   const [discoveryState, setDiscoveryState] = useState<DiscoveryViewState | null>(null);
   const [preferenceError, setPreferenceError] = useState<string | null>(null);
-  const [reportTarget, setReportTarget] = useState<CommunityDiscoveryItem | null>(null);
+  const [reportTarget, setReportTarget] = useState<SafetyTarget | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [discoveryAttempt, setDiscoveryAttempt] = useState(0);
   const requestSequence = useRef(0);
@@ -476,7 +479,7 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
                         campusLabel={campusLabels.get(group.campusSlug) ?? group.campusSlug}
                         group={group}
                         interestLabels={interestLabels}
-                        onReport={setReportTarget}
+                        onReport={(group) => setReportTarget({ type: 'group', id: group.id, label: 'this group' })}
                       />
                     ))}
                     {columns === 2 && row.length === 1 ? <View style={styles.gridPlaceholder} /> : null}
@@ -520,10 +523,15 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
         )}
       </ScrollView>
 
-      <ReportInfoModal
-        group={reportTarget}
+      <ReportSheet
         onClose={() => setReportTarget(null)}
-        reduceMotion={reduceMotion}
+        mode={repository.mode}
+        repository={safety}
+        onSubmitted={(blocked) => {
+          if (blocked) setDiscoveryAttempt((attempt) => attempt + 1);
+        }}
+        target={reportTarget}
+        visible={reportTarget !== null}
       />
     </AppShell>
   );

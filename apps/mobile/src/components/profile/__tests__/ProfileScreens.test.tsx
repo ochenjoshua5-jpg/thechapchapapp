@@ -105,13 +105,15 @@ describe('profile and settings screens', () => {
 
   it('keeps in-app preferences separate and does not add presence or visitor-tracking switches', async () => {
     const { repository, updateMyProfile } = makeRepository();
-    const { findByRole, queryByRole, findByText } = await renderSafe(
+    const onSafetyCentre = jest.fn();
+    const { findByRole, queryByRole, findByText, getByRole } = await renderSafe(
       <SettingsScreen
         hasSession
         mode="demo"
         onBack={jest.fn()}
         onDeleteAccount={jest.fn()}
         onEditProfile={jest.fn()}
+        onSafetyCentre={onSafetyCentre}
         repository={repository}
       />,
     );
@@ -122,6 +124,8 @@ describe('profile and settings screens', () => {
     expect(await findByText(/no push, SMS, or email notification service is installed/i)).toBeTruthy();
     expect(await findByText(/online presence and profile-view tracking are not part of this app/i)).toBeTruthy();
     expect(queryByRole('switch', { name: /online|visitor|profile view/i })).toBeNull();
+    await fireEvent.press(getByRole('button', { name: /Safety Centre/ }));
+    expect(onSafetyCentre).toHaveBeenCalledTimes(1);
   });
 
   it('requires both exact typed confirmation and acknowledgement before local deletion', async () => {

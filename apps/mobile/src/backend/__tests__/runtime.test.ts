@@ -2,6 +2,7 @@ import { createRuntimeRepositories } from '@/src/backend/runtime';
 import type { KeyValueStorage } from '@/src/auth/storage';
 import { DemoUgcRepository } from '@/src/ugc/demoRepository';
 import { DemoConnectionsRepository } from '@/src/connections/demoRepository';
+import { DemoSafetyRepository } from '@/src/safety/demoRepository';
 
 class MemoryStorage implements KeyValueStorage {
   async getItem() {
@@ -31,6 +32,7 @@ describe('shared backend runtime selection', () => {
     expect(repositories.profileRepository.mode).toBe('demo');
     expect(repositories.ugcRepository).toBeInstanceOf(DemoUgcRepository);
     expect(repositories.connectionsRepository).toBeInstanceOf(DemoConnectionsRepository);
+    expect(repositories.safetyRepository).toBeInstanceOf(DemoSafetyRepository);
   });
 
   it('keeps local Supabase optional and selects the offline demo if local settings are missing', () => {
