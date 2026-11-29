@@ -1,8 +1,10 @@
 export { AppShell } from '@/src/components/AppShell';
+export { BackendModeBanner } from '@/src/components/BackendModeBanner';
 export { Button } from '@/src/components/Button';
 export { CampusPill } from '@/src/components/CampusPill';
 export { ChapHeader } from '@/src/components/ChapHeader';
 export { ComingSoonScreen } from '@/src/components/ComingSoonScreen';
+export { DiscoverScreen } from '@/src/components/DiscoverScreen';
 export { EmptyState } from '@/src/components/EmptyState';
 export { InterestChip } from '@/src/components/InterestChip';
 export { OfflineBanner } from '@/src/components/OfflineBanner';

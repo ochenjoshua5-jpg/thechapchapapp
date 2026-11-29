@@ -5,6 +5,7 @@ export type RuntimePlatform = 'android' | 'ios' | 'web' | 'other';
 export type AuthEnvironment = {
   isDevelopmentBuild: boolean;
   platform: RuntimePlatform;
+  backendMode?: string;
   demoAuth?: string;
   supabaseUrl?: string;
   supabasePublishableKey?: string;
@@ -121,13 +122,55 @@ function hasAnonymousClientRole(key: string): boolean {
 
 export function resolveAuthConfiguration(environment: AuthEnvironment): AuthConfiguration {
   const fixtureEnabled = isDevelopmentFixtureEnabled(environment.isDevelopmentBuild, environment.demoAuth);
+  const requestedMode = environment.backendMode?.trim().toLowerCase();
   const url = environment.supabaseUrl?.trim() ?? '';
   const clientKey = environment.supabasePublishableKey?.trim()
     || environment.supabaseAnonKey?.trim()
     || '';
   const hasAnySupabaseSetting = Boolean(url || clientKey);
+  const localSupabaseIsConfigured = Boolean(
+    url && clientKey && isLocalSupabaseUrl(url, environment.platform) && hasAnonymousClientRole(clientKey),
+  );
+  const rejectedSupabaseNotice = hasAnySupabaseSetting
+    ? 'Supabase settings were rejected. Only a local URL and a public anon/publishable key are accepted; no remote host or service-role key is used.'
+    : null;
 
-  if (url && clientKey && isLocalSupabaseUrl(url, environment.platform) && hasAnonymousClientRole(clientKey)) {
+  if (requestedMode === 'demo') {
+    if (fixtureEnabled) {
+      return {
+        mode: 'demo',
+        demoLoginAvailable: true,
+        canSignUp: false,
+        configurationNotice: null,
+      };
+    }
+    return {
+      mode: 'unavailable',
+      demoLoginAvailable: false,
+      canSignUp: false,
+      configurationNotice: 'Demo mode was requested, but the development-only fixture is disabled in this build.',
+    };
+  }
+
+  if (requestedMode && requestedMode !== 'local-supabase') {
+    const notice = `Unknown backend mode "${requestedMode}". Choose demo or local-supabase.`;
+    if (fixtureEnabled) {
+      return {
+        mode: 'demo',
+        demoLoginAvailable: true,
+        canSignUp: false,
+        configurationNotice: notice,
+      };
+    }
+    return {
+      mode: 'unavailable',
+      demoLoginAvailable: false,
+      canSignUp: false,
+      configurationNotice: notice,
+    };
+  }
+
+  if (localSupabaseIsConfigured) {
     return {
       mode: 'local-supabase',
       url,
@@ -140,16 +183,16 @@ export function resolveAuthConfiguration(environment: AuthEnvironment): AuthConf
     };
   }
 
-  const configurationNotice = hasAnySupabaseSetting
-    ? 'Supabase settings were rejected. Only a local URL and a public anon/publishable key are accepted; no remote host or service-role key is used.'
-    : null;
+  const localModeNotice = requestedMode === 'local-supabase'
+    ? 'Local Supabase was requested but is not configured with a reachable local URL and public key. Falling back to offline synthetic demo data.'
+    : rejectedSupabaseNotice;
 
   if (fixtureEnabled) {
     return {
       mode: 'demo',
       demoLoginAvailable: true,
       canSignUp: false,
-      configurationNotice,
+      configurationNotice: localModeNotice,
     };
   }
 
@@ -157,7 +200,7 @@ export function resolveAuthConfiguration(environment: AuthEnvironment): AuthConf
     mode: 'unavailable',
     demoLoginAvailable: false,
     canSignUp: false,
-    configurationNotice: configurationNotice
+    configurationNotice: localModeNotice
       ?? 'Local sign-in is not configured. Start local Supabase or enable the development-only demo fixture.',
   };
 }
@@ -169,6 +212,7 @@ export function getBuildAuthEnvironment(): AuthEnvironment {
     isDevelopmentBuild,
     platform: resolvePlatform(),
     // Expo statically inlines only direct EXPO_PUBLIC property references.
+    backendMode: process.env.EXPO_PUBLIC_BACKEND_MODE,
     demoAuth: process.env.EXPO_PUBLIC_DEMO_AUTH,
     supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL,
     supabasePublishableKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,

@@ -1,5 +1,5 @@
-import { ComingSoonScreen } from '@/src/components/ComingSoonScreen';
+import { DiscoverScreen } from '@/src/components/DiscoverScreen';
 
 export default function DiscoverRoute() {
-  return <ComingSoonScreen title="Discover" />;
+  return <DiscoverScreen />;
 }

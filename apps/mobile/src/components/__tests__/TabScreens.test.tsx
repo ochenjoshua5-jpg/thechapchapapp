@@ -3,7 +3,6 @@ import { render } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ChatsRoute from '../../../app/(tabs)/chats';
-import DiscoverRoute from '../../../app/(tabs)/discover';
 import HomeRoute from '../../../app/(tabs)/index';
 import MukwanosRoute from '../../../app/(tabs)/mukwanos';
 
@@ -11,7 +10,6 @@ type RouteCase = readonly [string, ComponentType];
 
 const routeCases: readonly RouteCase[] = [
   ['Home', HomeRoute],
-  ['Discover', DiscoverRoute],
   ['Mukwanos', MukwanosRoute],
   ['Chats', ChatsRoute],
 ];
