@@ -26,6 +26,7 @@ describe('shared backend runtime selection', () => {
     expect(repositories.authRepository.mode).toBe('demo');
     expect(repositories.backendRepository.mode).toBe('demo');
     expect(repositories.onboardingRepository.mode).toBe('demo');
+    expect(repositories.profileRepository.mode).toBe('demo');
   });
 
   it('keeps local Supabase optional and selects the offline demo if local settings are missing', () => {
@@ -38,6 +39,7 @@ describe('shared backend runtime selection', () => {
     expect(repositories.authRepository.mode).toBe('demo');
     expect(repositories.backendRepository.mode).toBe('demo');
     expect(repositories.onboardingRepository.mode).toBe('demo');
+    expect(repositories.profileRepository.mode).toBe('demo');
     expect(repositories.backendRepository.configurationNotice).toContain('Falling back to offline synthetic demo data');
   });
 });

@@ -32,6 +32,7 @@ No repository was cloned, vendored, installed, or copied into this app. No depen
 - Day 8 and Day 10: meaningful transitions and sheets. Read [Reanimated](https://github.com/software-mansion/react-native-reanimated) and [Gesture Handler](https://github.com/software-mansion/react-native-gesture-handler); use reduced-motion alternatives.
 - Day 12–13: safety and gated synthetic chat. Read the moderation/feed patterns in [Bluesky Social](https://github.com/bluesky-social/social-app) and the chat UX in [Mattermost Mobile](https://github.com/mattermost/mattermost-mobile) / [Rocket.Chat React Native](https://github.com/RocketChat/Rocket.Chat.ReactNative). Do not adopt a hosted messaging product or make chat live for teens.
 - Every UI day: use [React Native Testing Library](https://github.com/callstack/react-native-testing-library) for behavior-based component tests where compatible; keep RLS/authorization tests server-side.
+- Day 6: use Supabase's [RLS guide](https://github.com/supabase/supabase/blob/master/apps/docs/content/guides/database/postgres/row-level-security.mdx) and [Managing user data guide](https://github.com/supabase/supabase/blob/master/apps/docs/content/guides/auth/managing-user-data.mdx) for grants, owner-scoped server boundaries, and trusted Auth deletion. Keep app tests aligned with the current [React Native Testing Library v14 guide](https://github.com/callstack/react-native-testing-library/blob/main/skills/react-native-testing/SKILL.md).
 
 ## Excluded from the zero-cost implementation path
 
@@ -44,3 +45,7 @@ The separate Drive “Reference Library (30 Repos)” includes references associ
 - License metadata is not a security audit. Check the repository's current LICENSE, package transitive licenses, supported React Native/Expo versions, issue/release activity and local build behavior before adopting any package.
 - Day 1 reviewed public metadata and README entry points, not the full codebase. Later day prompts should request only the specific file/example needed and record it in this file if it informs a decision.
 - No dependency versions are locked until the real PRD is available and an Expo template is selected.
+
+## Day 6 source inspection note — 2026-11-29 UTC
+
+Opened the exact upstream files linked above (not just repository metadata). The Supabase RLS guide emphasizes that table grants and RLS policies are separate checks, recommends explicit grants and owner policies, and shows `auth.uid()`-scoped authorization. Supabase's Auth user-management guide recommends deleting Auth users through the Admin API and notes that user-owned Storage objects can prevent deletion; this informed a trusted Edge Function rather than a service-role key or caller-selected user ID in the mobile app. The React Native Testing Library v14 skill recommends accessible roles/names and testing user-visible behavior, while explicitly leaving authorization to server-side tests. These are reference patterns only; no upstream code was copied and no package was added. See `docs/DAY6_PROFILE_SETTINGS.md` for implementation scope and validation limits.
