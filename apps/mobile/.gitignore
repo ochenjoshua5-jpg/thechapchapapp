@@ -1,0 +1,17 @@
+# Dependencies and local tool output
+node_modules/
+.expo/
+coverage/
+dist/
+web-build/
+expo-env.d.ts
+*.tsbuildinfo
+
+# Local environment files; never commit secrets
+.env
+.env.*
+!.env.example
+
+# Native build output
+/ios
+/android

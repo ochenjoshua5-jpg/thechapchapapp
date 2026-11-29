@@ -1,0 +1,73 @@
+import {
+  Flame,
+  Heart,
+  House,
+  MessageCircle,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react-native';
+import { Tabs } from 'expo-router';
+import { StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { TAB_BACK_BEHAVIOR, TAB_ROUTES, type TabRouteName } from '@/src/navigation/tabRoutes';
+import { designTokens } from '@/src/theme/tokens';
+
+const tabIcons: Record<TabRouteName, LucideIcon> = {
+  index: House,
+  discover: Flame,
+  mukwanos: Heart,
+  chats: MessageCircle,
+  'my-space': UserRound,
+};
+
+export default function TabLayout() {
+  const insets = useSafeAreaInsets();
+  const bottomPadding = Math.max(insets.bottom, designTokens.verified.dimensions.safeAreaBottomPadding);
+
+  // React Navigation retains visited tab route state; no unmount-on-blur behavior is enabled.
+  return (
+    <Tabs
+      backBehavior={TAB_BACK_BEHAVIOR}
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: designTokens.verified.colors.primary,
+        tabBarInactiveTintColor: designTokens.verified.colors.navigationInactive,
+        tabBarShowLabel: true,
+        tabBarLabelPosition: 'below-icon',
+        tabBarItemStyle: { minHeight: designTokens.verified.dimensions.minimumTouchTarget },
+        tabBarStyle: {
+          height: designTokens.verified.dimensions.tabBarHeight + insets.bottom,
+          paddingBottom: bottomPadding,
+          borderTopColor: designTokens.verified.colors.divider,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          backgroundColor: designTokens.verified.colors.white,
+        },
+      }}
+    >
+      {TAB_ROUTES.map(({ name, label }) => {
+        const Icon = tabIcons[name];
+
+        return (
+          <Tabs.Screen
+            key={name}
+            name={name}
+            options={{
+              title: label,
+              tabBarAccessibilityLabel: label,
+              tabBarButtonTestID: `tab-${name}`,
+              tabBarIcon: ({ color, focused }) => (
+                <Icon
+                  color={color}
+                  fill={focused ? color : 'none'}
+                  size={designTokens.verified.dimensions.iconSize}
+                  strokeWidth={focused ? 2.2 : 1.8}
+                />
+              ),
+            }}
+          />
+        );
+      })}
+    </Tabs>
+  );
+}
