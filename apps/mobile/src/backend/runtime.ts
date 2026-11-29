@@ -21,6 +21,10 @@ import { DemoUgcRepository } from '@/src/ugc/demoRepository';
 import { LocalSupabaseUgcRepository } from '@/src/ugc/localSupabaseRepository';
 import { UnavailableUgcRepository } from '@/src/ugc/unavailableRepository';
 import type { UgcRepository } from '@/src/ugc/types';
+import { DemoConnectionsRepository } from '@/src/connections/demoRepository';
+import { LocalSupabaseConnectionsRepository } from '@/src/connections/localSupabaseRepository';
+import { UnavailableConnectionsRepository } from '@/src/connections/unavailableRepository';
+import type { CommunityConnectionsRepository } from '@/src/connections/types';
 
 export type RuntimeRepositories = {
   authRepository: AuthRepository;
@@ -28,6 +32,7 @@ export type RuntimeRepositories = {
   onboardingRepository: OnboardingRepository;
   profileRepository: ProfileRepository;
   ugcRepository: UgcRepository;
+  connectionsRepository: CommunityConnectionsRepository;
 };
 
 /** Resolve one mode for auth and data, sharing the same Supabase client when local mode is selected. */
@@ -59,6 +64,7 @@ export function createRuntimeRepositories(
         configuration.configurationNotice,
       ),
       ugcRepository: new LocalSupabaseUgcRepository(client),
+      connectionsRepository: new LocalSupabaseConnectionsRepository(client),
     };
   }
 
@@ -70,6 +76,7 @@ export function createRuntimeRepositories(
       onboardingRepository,
       profileRepository: new DemoProfileRepository(storage, onboardingRepository, configuration.configurationNotice),
       ugcRepository: new DemoUgcRepository(storage),
+      connectionsRepository: new DemoConnectionsRepository(storage),
     };
   }
 
@@ -79,6 +86,7 @@ export function createRuntimeRepositories(
     onboardingRepository: new UnavailableOnboardingRepository(configuration.configurationNotice),
     profileRepository: new UnavailableProfileRepository(configuration.configurationNotice),
     ugcRepository: new UnavailableUgcRepository(),
+    connectionsRepository: new UnavailableConnectionsRepository(),
   };
 }
 
@@ -89,3 +97,4 @@ export const backendRepository = runtimeRepositories.backendRepository;
 export const onboardingRepository = runtimeRepositories.onboardingRepository;
 export const profileRepository = runtimeRepositories.profileRepository;
 export const ugcRepository = runtimeRepositories.ugcRepository;
+export const connectionsRepository = runtimeRepositories.connectionsRepository;

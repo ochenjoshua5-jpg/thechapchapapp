@@ -1,8 +1,8 @@
 import {
   Flame,
-  Heart,
   House,
   MessageCircle,
+  UsersRound,
   UserRound,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -19,7 +19,7 @@ import { designTokens } from '@/src/theme/tokens';
 const tabIcons: Record<TabRouteName, LucideIcon> = {
   index: House,
   discover: Flame,
-  mukwanos: Heart,
+  mukwanos: UsersRound,
   chats: MessageCircle,
   'my-space': UserRound,
 };

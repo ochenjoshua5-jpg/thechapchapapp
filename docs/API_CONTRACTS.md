@@ -107,7 +107,7 @@ export interface BackendRepository extends AuthRepository {
 }
 ```
 
-`MyProfile`, `AllowedProfileUpdate`, `ReportInput`, and `InAppNotification` are deliberately not fully specified until PRD v3 and privacy decisions are reviewed. Do not invent final fields. For the implemented text/poll API, use the exact Day 9 contracts below rather than adding fields to this older sketch. The PRD's daily Super Nkusiimye action and teen romantic matches have no repository method. `requestConnection`/`acceptConnection` and chat methods are optional, feature-gated contracts only; real teen chat remains disabled in the current scope.
+`MyProfile`, `AllowedProfileUpdate`, `ReportInput`, and `InAppNotification` are deliberately not fully specified until PRD v3 and privacy decisions are reviewed. Do not invent final fields. For the implemented text/poll API, use the exact Day 9 contracts below rather than adding fields to this older sketch. Day 11 adds a separate, non-romantic `CommunityConnectionsRepository` contract: Mukwanos are accepted community connections, not romantic matches. No dating, swipe, romantic-like, match, Super Nkusiimye, direct-message, or chat action method exists in this build; see the exact Day 11 contract below. Real teen chat remains disabled.
 
 ## Behavior and error contract
 
@@ -122,7 +122,7 @@ export interface BackendRepository extends AuthRepository {
 
 ## Provisional database domains — do not migrate on Day 1
 
-After PRD review, the likely minimal domains are campuses, profiles, consent records, interests/groups, moderated posts/polls/reactions, reports/blocks and in-app notifications. Connections and messages are gated. Do not create an expansive schema from the screenshots or the separate 84-hour Drive plan. Every exposed Supabase table must have deliberate grants, RLS and positive/negative tests before a screen uses it.
+After PRD review, the likely minimal domains are campuses, profiles, consent records, interests/groups, moderated posts/polls/reactions, reports/blocks and in-app notifications. Day 11 implements only explicit, non-romantic campus community connections; messages remain gated. Do not create an expansive schema from the screenshots or the separate 84-hour Drive plan. Every exposed Supabase table must have deliberate grants, RLS and positive/negative tests before a screen uses it.
 
 ## Local-vs-hosted behavior
 
@@ -223,3 +223,20 @@ The `get_campus_feed` cursor is opaque, capped at 2048 characters, and bound to 
 The SQL allow/deny suite is `supabase/tests/database/day9_ugc_authorization.test.sql`. Native `supabase db reset` / `supabase test db` could not be run in this environment because Supabase CLI, PostgreSQL, Docker, and Podman are absent. A disposable PGlite fixture replayed migrations 001–006 with minimal mocked `auth` schema/roles. The committed SQL test file executed all 88 assertions using lightweight pgTAP-compatible helpers, plus runtime checks for pending-by-default writes, approved-only feed, duplicate-free retries, owner/private access, same-campus filtering, and service-role moderation. This is not native Supabase/Postgres or the pgTAP extension; run both reset and the committed test on a full local stack before release. See `docs/DAY9_UGC.md` for source review and the exact validation boundary.
 
 Uploads/media, storage buckets, public comments, replies, story replies, reactions or votes counts, and external moderation services are not part of this contract.
+
+## Day 11 — explicit community connections
+
+Migration `supabase/migrations/20261129000700_day11_community_connections.sql` and `apps/mobile/src/connections/types.ts` define a non-romantic `CommunityConnectionsRepository`. A Mukwano in this build is **an accepted community connection**, not a romantic match. The UI route is `apps/mobile/app/(tabs)/mukwanos.tsx` and renders the list/empty, incoming request, sent request, and candidate states in `MukwanosScreen`.
+
+| Repository method | RPC | Contract |
+|---|---|---|
+| `getConnections()` | `get_my_community_connections()` | Derives the viewer from `auth.uid()`. Returns four arrays: `accepted`, `incoming`, `outgoing`, and eligible campus `candidates` (the candidate array is capped at 50). Each peer projection is limited to UUID, display name, request ID where applicable, and timestamp; no bio, contact details, age, campus, presence, message, or popularity data is returned. |
+| `requestConnection({ targetUserId, idempotencyKey })` | `request_community_connection(p_target_user_id, p_idempotency_key)` | Creates one `pending` request. Self, ineligible, cross-campus, or blocked targets are denied. Repeated same-direction requests return the existing state without another row; one pair can have only one row in either direction. |
+| `acceptRequest({ requestId, idempotencyKey })` | `accept_community_connection(p_request_id, p_idempotency_key)` | Only the addressed recipient can accept. Eligibility, same campus, and both block directions are rechecked at acceptance. The result becomes `accepted` and appears in both participants' Mukwanos lists. |
+| `rejectRequest({ requestId, idempotencyKey })` | `reject_community_connection(p_request_id, p_idempotency_key)` | Only the addressed recipient can decline. A declined request is not a connection; it remains closed to re-request in this build. |
+
+For this slice, both parties must have an active profile, completed onboarding, accepted the existing current consent version, a display name, `profile_visibility = 'campus'`, and the same non-null campus. This deliberately uses existing server fields only; it does not infer an age threshold, school verification rule, PRD glossary item, or permission to chat. Blocks in either direction remove the pair from list/candidate output and deny request/accept operations. The block insert trigger locks the same profile pair used by request/accept, preventing a concurrent block insert from slipping past the check. Connection/request/idempotency tables are RLS-forced and have no client table grants; all allowed reads/writes go through the four authenticated RPCs. A reciprocal request never auto-accepts.
+
+The teen romantic feature flags `dating_swipe`, `dating_like`, `dating_match`, and `super_nkusiimye` are stored privately and constrained to `false`. An internal server guard fails closed for every `teen*` mode; it is not client-executable. **No public romantic action RPC or mobile repository method exists** in this build. The daily two-per-day Super Nkusiimye limit is not implemented; it is only a possible future adult-only rule, pending separate legal/privacy and app-store review.
+
+The focused suite is `supabase/tests/database/day11_community_connections_authorization.test.sql`. See `docs/DAY11_CONNECTIONS.md` for the eligibility decision, reference screenshot/source review, anti-repeat behavior, and validation boundary.
