@@ -149,3 +149,47 @@ The Day 1 `SessionProfile` shape above remains provisional; PRD-dependent onboar
 `apps/mobile/src/profile/types.ts` defines the owner DTO and runtime allow-list for display name, sample campus, pronouns, short bio, catalogue interests, restricted/campus visibility, profile-card display choices, and two optional in-app preferences. `get_my_profile()` and `update_my_profile(jsonb)` take no user ID and derive ownership from `auth.uid()`; direct profile writes remain revoked. Defaults are `restricted`, hidden campus/interests, and optional in-app preferences off. Preferences do not enable push delivery. Owner-only milestones are derived locally from the private DTO and are not exposed by the public-profile projection.
 
 For local Supabase account deletion, the mobile repository invokes `delete-my-account` without an ID. The trusted Edge Function validates the bearer token and calls the Auth Admin API with a server-only service-role key. The deletion scope, local-demo deletion behavior, outstanding JWT caveat, and unapproved safety-evidence proposal are documented in `docs/DAY6_PROFILE_SETTINGS.md`; do not claim broader deletion or an approved exception.
+
+## Day 7 — safe community discovery
+
+`BackendRepository.discoverCommunity(campus, interest, cursor, pageSize?)` returns a keyset-paginated `Page<CommunityDiscoveryItem>`. `campus` and `interest` are a known slug or `null` (all campuses/interests); `cursor` is opaque and must be passed back unchanged with the same filters. `pageSize` defaults to 20 and is bounded to 1–50.
+
+```ts
+export interface CommunityDiscoveryItem {
+  id: string;
+  kind: 'group';
+  campusSlug: CampusSlug;
+  title: string;
+  summary: string;
+  interestSlugs: InterestSlug[];
+}
+
+export interface Page<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+```
+
+The DTO is deliberately group-only. It does not contain a user/profile/author ID, member roster/count, display name, exact DOB, phone/email/private contact, school/admission ID, the profile owner's campus, precise location, moderation metadata, popularity/attractiveness score, compatibility score, or a romantic action. Provider JSON is runtime-projected into this allow-list; unknown server keys are discarded. The synthetic demo repository returns the same shape.
+
+### Discovery policy and ordering
+
+- Local Supabase calls `public.discover_community(p_campus, p_interest, p_cursor, p_page_size)`; the RPC requires an authenticated, active profile. Anonymous RPC/table reads are denied. The mobile client never reads `interest_groups`, `group_memberships`, `user_blocks`, or a public profile scan directly.
+- Campus is a group/catalogue filter, not a user-location field. A caller may choose a campus, but the response contains only group cards for that filter and never a member's profile-campus value. Current `profiles` RLS continues to expose only the caller's own profile row.
+- Candidate groups must be approved. A user-created group is included only when its owner is active, has campus-level profile visibility, and the group's campus matches the owner's campus. Groups owned by a suspended/restricted profile are omitted. A block in either direction omits groups from the other account. All of these checks run in the candidate `WHERE` clause before ordering and pagination.
+- `group_memberships` is private and owner-readable only; no member roster or count is returned. `user_blocks` is private to the blocker. Direct client writes to group memberships are not granted; block insert/delete is self-scoped by RLS.
+- There is no ranking score or engagement/popularity signal. Eligible cards sort by `lower(trim(title))` under the stable `C` collation, then by `id` as a tie-break. Keyset cursors include the selected filters and last sort key/id; changing filters, a malformed cursor, or an invalid page size returns a stable validation error.
+- Discovery is campus/community/group/interest exploration only. There is no person-swiping result, romantic compatibility field, like/super-like/match endpoint, or chat action in this contract.
+
+### Day 7 error mapping
+
+| Code | Meaning | Retry? |
+|---|---|---:|
+| `NOT_AUTHENTICATED` | The RPC was called without a signed-in user (`42501`). | No; sign in. |
+| `FORBIDDEN` | The authenticated profile is suspended/inactive (`42501`). | No; contact the app's authorized support path. |
+| `INVALID_SELECTION` | Unknown campus/interest or page size outside 1–50 (`22023`). | No; refresh valid options. |
+| `INVALID_CURSOR` | Malformed cursor or cursor does not match the current campus/interest filters (`22023`). | Yes; restart from the first page. |
+| `INVALID_DATA` | Response is not the documented safe DTO/page shape. | No; record a sanitized diagnostic and fix the backend. |
+| `BACKEND_UNAVAILABLE` | Network or generic backend failure, without provider detail. | Yes. |
+
+The original PRD v3 itself is still not present in the accessible workspace; implementation follows the reviewed Day 7 requirements in the build playbooks and the teen-safe boundary. See `docs/DAY7_DISCOVERY.md` for reviewed image notes, repository research, the exact schema/RLS choices, and validation limitations.

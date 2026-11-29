@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -14,8 +14,7 @@ import type {
   BackendRepository,
   CampusOption,
   CampusSlug,
-  CommunityGroup,
-  FictionalMember,
+  CommunityDiscoveryItem,
   InterestOption,
   InterestSlug,
 } from '@/src/backend/types';
@@ -30,17 +29,46 @@ type DiscoverScreenProps = {
   repository?: BackendRepository;
 };
 
+type DiscoveryViewState = {
+  repository: BackendRepository;
+  queryKey: string;
+  items: CommunityDiscoveryItem[];
+  nextCursor: string | null;
+  error: string | null;
+  isLoadingMore: boolean;
+};
+
+type CatalogViewState = {
+  repository: BackendRepository;
+  error: string | null;
+};
+
 export function DiscoverScreen({ repository = backendRepository }: DiscoverScreenProps) {
   const [campuses, setCampuses] = useState<CampusOption[]>([]);
   const [interests, setInterests] = useState<InterestOption[]>([]);
-  const [groups, setGroups] = useState<CommunityGroup[]>([]);
-  const [members, setMembers] = useState<FictionalMember[]>([]);
   const [selectedCampus, setSelectedCampus] = useState<CampusSlug | null>(null);
-  const [selectedInterests, setSelectedInterests] = useState<InterestSlug[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [selectedInterest, setSelectedInterest] = useState<InterestSlug | null>(null);
+  const [loadedRepository, setLoadedRepository] = useState<BackendRepository | null>(null);
+  const [catalogState, setCatalogState] = useState<CatalogViewState | null>(null);
+  const [discoveryState, setDiscoveryState] = useState<DiscoveryViewState | null>(null);
   const [preferenceError, setPreferenceError] = useState<string | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const [discoveryAttempt, setDiscoveryAttempt] = useState(0);
+  const requestSequence = useRef(0);
+
+  const catalogReady = loadedRepository === repository;
+  const catalogError = catalogState?.repository === repository ? catalogState.error : null;
+  const isCatalogLoading = !catalogReady && catalogError === null;
+  const queryKey = JSON.stringify([selectedCampus, selectedInterest, discoveryAttempt]);
+  const currentDiscoveryState = discoveryState?.repository === repository
+    && discoveryState.queryKey === queryKey
+    ? discoveryState
+    : null;
+  const groups = currentDiscoveryState?.items ?? [];
+  const nextCursor = currentDiscoveryState?.nextCursor ?? null;
+  const discoveryError = currentDiscoveryState?.error ?? null;
+  const isLoadingMore = currentDiscoveryState?.isLoadingMore ?? false;
+  const isDiscoveryLoading = catalogReady && currentDiscoveryState === null;
 
   useEffect(() => {
     let isActive = true;
@@ -48,32 +76,24 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
     void Promise.all([
       repository.getCampuses(),
       repository.getInterests(),
-      repository.getGroups(),
-      repository.getFictionalMembers(),
       repository.getSelectedCampus(),
     ])
-      .then(([nextCampuses, nextInterests, nextGroups, nextMembers, savedCampus]) => {
-        if (!isActive) {
-          return;
-        }
+      .then(([nextCampuses, nextInterests, savedCampus]) => {
+        if (!isActive) return;
         setCampuses(nextCampuses);
         setInterests(nextInterests);
-        setGroups(nextGroups);
-        setMembers(nextMembers);
         setSelectedCampus(savedCampus);
+        setCatalogState({ repository, error: null });
+        setLoadedRepository(repository);
       })
       .catch((loadError: unknown) => {
-        if (!isActive) {
-          return;
-        }
-        setError(loadError instanceof BackendFailure
-          ? loadError.message
-          : 'The local catalogue could not be loaded. Retry or switch to offline demo mode.');
-      })
-      .finally(() => {
-        if (isActive) {
-          setIsLoading(false);
-        }
+        if (!isActive) return;
+        setCatalogState({
+          repository,
+          error: loadError instanceof BackendFailure
+            ? loadError.message
+            : 'The local catalogue could not be loaded. Retry or switch to offline demo mode.',
+        });
       });
 
     return () => {
@@ -81,10 +101,50 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
     };
   }, [repository, loadAttempt]);
 
+  useEffect(() => {
+    if (!catalogReady) return undefined;
+
+    let isActive = true;
+    const requestId = ++requestSequence.current;
+    void repository.discoverCommunity(selectedCampus, selectedInterest, null)
+      .then((page) => {
+        if (!isActive || requestSequence.current !== requestId) return;
+        setDiscoveryState({
+          repository,
+          queryKey,
+          items: page.items,
+          nextCursor: page.nextCursor,
+          error: null,
+          isLoadingMore: false,
+        });
+      })
+      .catch((loadError: unknown) => {
+        if (!isActive || requestSequence.current !== requestId) return;
+        setDiscoveryState({
+          repository,
+          queryKey,
+          items: [],
+          nextCursor: null,
+          error: loadError instanceof BackendFailure
+            ? loadError.message
+            : 'Community groups could not be loaded. Check your connection and retry.',
+          isLoadingMore: false,
+        });
+      });
+
+    return () => {
+      isActive = false;
+      if (requestSequence.current === requestId) requestSequence.current += 1;
+    };
+  }, [repository, catalogReady, selectedCampus, selectedInterest, discoveryAttempt, queryKey]);
+
   const handleRetry = () => {
-    setError(null);
-    setIsLoading(true);
-    setLoadAttempt((attempt) => attempt + 1);
+    if (!catalogReady) {
+      setCatalogState(null);
+      setLoadAttempt((attempt) => attempt + 1);
+      return;
+    }
+    setDiscoveryAttempt((attempt) => attempt + 1);
   };
 
   const handleCampusSelect = async (campus: CampusSlug | null) => {
@@ -99,25 +159,59 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
     }
   };
 
-  const visibleGroups = groups.filter((group) =>
-    (!selectedCampus || group.campusSlug === selectedCampus)
-      && (selectedInterests.length === 0 || selectedInterests.some((interest) => group.interestSlugs.includes(interest))),
-  );
-  const visibleMembers = members.filter((member) =>
-    (!selectedCampus || member.campusSlug === selectedCampus)
-      && (selectedInterests.length === 0 || selectedInterests.some((interest) => member.interestSlugs.includes(interest))),
-  );
+  const handleLoadMore = async () => {
+    const currentPage = currentDiscoveryState;
+    if (!currentPage?.nextCursor || currentPage.isLoadingMore) return;
+    const cursor = currentPage.nextCursor;
+    const requestId = requestSequence.current;
+    setDiscoveryState((current) => current?.repository === repository && current.queryKey === queryKey
+      ? { ...current, error: null, isLoadingMore: true }
+      : current);
+
+    try {
+      const page = await repository.discoverCommunity(selectedCampus, selectedInterest, cursor);
+      if (requestSequence.current !== requestId) return;
+      setDiscoveryState((current) => {
+        if (current?.repository !== repository || current.queryKey !== queryKey) return current;
+        const existingIds = new Set(current.items.map((group) => group.id));
+        return {
+          ...current,
+          items: [...current.items, ...page.items.filter((group) => !existingIds.has(group.id))],
+          nextCursor: page.nextCursor,
+          error: null,
+          isLoadingMore: false,
+        };
+      });
+    } catch (loadError: unknown) {
+      if (requestSequence.current !== requestId) return;
+      setDiscoveryState((current) => current?.repository === repository && current.queryKey === queryKey
+        ? {
+          ...current,
+          error: loadError instanceof BackendFailure
+            ? loadError.message
+            : 'More groups could not be loaded. Retry when your connection is ready.',
+          isLoadingMore: false,
+        }
+        : current);
+    }
+  };
+
   const campusLabels = new Map(campuses.map((campus) => [campus.slug, campus.label]));
   const interestLabels = new Map(interests.map((interest) => [interest.slug, interest.label]));
 
   return (
-    <AppShell title="Discover" subtitle="Local groups and sample community cards">
+    <AppShell title="Discover" subtitle="Campus communities and shared interests">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {repository.configurationNotice ? (
           <View accessibilityLiveRegion="polite" style={styles.notice}>
             <Text style={styles.noticeText}>{repository.configurationNotice}</Text>
           </View>
         ) : null}
+
+        <View style={styles.intro}>
+          <Text accessibilityRole="header" style={styles.introTitle}>Find a group for what you love.</Text>
+          <Text style={styles.introDescription}>Explore school communities by campus and interest.</Text>
+        </View>
 
         <View style={styles.filterSection}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>Choose a campus</Text>
@@ -143,17 +237,15 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
           <View style={styles.chipRow}>
             <InterestChip
               label="All interests"
-              selected={selectedInterests.length === 0}
-              onPress={() => setSelectedInterests([])}
+              selected={selectedInterest === null}
+              onPress={() => setSelectedInterest(null)}
             />
             {interests.map((interest) => (
               <InterestChip
                 key={interest.slug}
                 label={interest.label}
-                selected={selectedInterests.includes(interest.slug)}
-                onPress={() => setSelectedInterests((current) => current.includes(interest.slug)
-                  ? current.filter((selected) => selected !== interest.slug)
-                  : [...current, interest.slug])}
+                selected={selectedInterest === interest.slug}
+                onPress={() => setSelectedInterest((current) => current === interest.slug ? null : interest.slug)}
               />
             ))}
           </View>
@@ -161,25 +253,33 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
 
         {preferenceError ? <Text accessibilityRole="alert" style={styles.errorText}>{preferenceError}</Text> : null}
 
-        {isLoading ? (
-          <View accessibilityLiveRegion="polite" style={styles.loading}>
-            <ActivityIndicator accessibilityLabel="Loading local catalogue" color={designTokens.verified.colors.primary} />
-            <Text style={styles.mutedText}>Loading local sample catalogue…</Text>
-          </View>
-        ) : error ? (
+        {catalogError ? (
           <View style={styles.errorCard}>
-            <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text>
-            <Button onPress={handleRetry} variant="secondary">
-              Retry catalogue
-            </Button>
+            <Text accessibilityRole="alert" style={styles.errorText}>{catalogError}</Text>
+            <Button onPress={handleRetry} variant="secondary">Retry catalogue</Button>
+          </View>
+        ) : discoveryError && groups.length === 0 ? (
+          <View style={styles.errorCard}>
+            <Text accessibilityRole="alert" style={styles.errorText}>{discoveryError}</Text>
+            <Button onPress={handleRetry} variant="secondary">Retry groups</Button>
+          </View>
+        ) : isCatalogLoading || isDiscoveryLoading ? (
+          <View accessibilityLiveRegion="polite" style={styles.loading}>
+            <ActivityIndicator accessibilityLabel="Loading community groups" color={designTokens.verified.colors.primary} />
+            <Text style={styles.mutedText}>Loading campus groups…</Text>
           </View>
         ) : (
           <>
+            {discoveryError ? (
+              <View accessibilityLiveRegion="polite" style={styles.inlineError}>
+                <Text accessibilityRole="alert" style={styles.errorText}>{discoveryError}</Text>
+              </View>
+            ) : null}
             <View style={styles.sectionHeader}>
-              <Text accessibilityRole="header" style={styles.sectionTitle}>Sample groups</Text>
-              <Text style={styles.count}>{visibleGroups.length}</Text>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>Interest groups</Text>
+              <Text accessibilityLabel={`${groups.length} groups loaded`} style={styles.count}>{groups.length}</Text>
             </View>
-            {visibleGroups.length > 0 ? visibleGroups.map((group) => (
+            {groups.length > 0 ? groups.map((group) => (
               <GroupCard
                 key={group.id}
                 group={group}
@@ -187,26 +287,20 @@ export function DiscoverScreen({ repository = backendRepository }: DiscoverScree
                 interestLabels={interestLabels}
               />
             )) : (
-              <EmptyState title="No sample groups" message="Try a different campus or interest filter." />
+              <EmptyState title="No groups found" message="Try a different campus or interest filter." />
             )}
-
-            <View style={[styles.sectionHeader, styles.memberHeader]}>
-              <Text accessibilityRole="header" style={styles.sectionTitle}>Fictional sample members</Text>
-              <Text style={styles.count}>{visibleMembers.length}</Text>
-            </View>
-            <Text style={styles.disclaimer}>
-              These made-up names and interests are local demo examples only. They do not represent real students or accounts.
-            </Text>
-            {visibleMembers.length > 0 ? visibleMembers.map((member) => (
-              <MemberCard
-                key={member.id}
-                member={member}
-                campusLabel={campusLabels.get(member.campusSlug) ?? member.campusSlug}
-                interestLabels={interestLabels}
-              />
-            )) : (
-              <EmptyState title="No sample members" message="Try a different campus or interest filter." />
-            )}
+            <Text style={styles.sortNote}>Groups are sorted A–Z. Discovery does not use profile, popularity, or compatibility scores.</Text>
+            {nextCursor ? (
+              <Button
+                accessibilityLabel="Load more groups"
+                disabled={isLoadingMore}
+                loading={isLoadingMore}
+                onPress={() => void handleLoadMore()}
+                variant="secondary"
+              >
+                Load more groups
+              </Button>
+            ) : null}
           </>
         )}
       </ScrollView>
@@ -235,14 +329,14 @@ function CampusFilterChip({ label, selected, onPress }: CampusFilterChipProps) {
 }
 
 type GroupCardProps = {
-  group: CommunityGroup;
+  group: CommunityDiscoveryItem;
   campusLabel: string;
   interestLabels: Map<InterestSlug, string>;
 };
 
 function GroupCard({ group, campusLabel, interestLabels }: GroupCardProps) {
   return (
-    <View style={styles.card}>
+    <View accessible accessibilityRole="summary" style={styles.card}>
       <View style={styles.cardHeader}>
         <Text accessibilityRole="header" style={styles.cardTitle}>{group.title}</Text>
         <CampusPill label={campusLabel} />
@@ -252,38 +346,6 @@ function GroupCard({ group, campusLabel, interestLabels }: GroupCardProps) {
         {group.interestSlugs.map((slug) => (
           <Text key={slug} style={styles.tag}>{interestLabels.get(slug) ?? slug}</Text>
         ))}
-      </View>
-    </View>
-  );
-}
-
-type MemberCardProps = {
-  member: FictionalMember;
-  campusLabel: string;
-  interestLabels: Map<InterestSlug, string>;
-};
-
-function MemberCard({ member, campusLabel, interestLabels }: MemberCardProps) {
-  const initials = member.displayName
-    .split(' ')
-    .map((part) => part.charAt(0))
-    .slice(0, 2)
-    .join('');
-
-  return (
-    <View style={styles.memberCard}>
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.avatar}>
-        <Text style={styles.avatarText}>{initials}</Text>
-      </View>
-      <View style={styles.memberDetails}>
-        <Text style={styles.cardTitle}>{member.displayName}</Text>
-        <Text style={styles.memberLabel}>Fictional demo profile</Text>
-        <CampusPill label={campusLabel} />
-        <View style={styles.tagRow}>
-          {member.interestSlugs.map((slug) => (
-            <Text key={slug} style={styles.tag}>{interestLabels.get(slug) ?? slug}</Text>
-          ))}
-        </View>
       </View>
     </View>
   );
@@ -304,6 +366,21 @@ const styles = StyleSheet.create({
   noticeText: {
     color: designTokens.provisional.colors.foreground,
     lineHeight: 19,
+  },
+  intro: {
+    backgroundColor: '#F4F0FF',
+    borderRadius: 18,
+    gap: 6,
+    padding: 16,
+  },
+  introTitle: {
+    color: designTokens.provisional.colors.foreground,
+    fontSize: 20,
+    fontWeight: '800',
+  },
+  introDescription: {
+    color: designTokens.provisional.colors.mutedForeground,
+    lineHeight: 20,
   },
   filterSection: {
     gap: 9,
@@ -360,6 +437,11 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 14,
   },
+  inlineError: {
+    backgroundColor: '#FFF4F4',
+    borderRadius: 12,
+    padding: 12,
+  },
   errorText: {
     color: '#7B2430',
     lineHeight: 20,
@@ -414,43 +496,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5,
   },
-  memberHeader: {
-    marginTop: 8,
-  },
-  disclaimer: {
-    color: designTokens.provisional.colors.mutedForeground,
-    fontSize: 13,
-    lineHeight: 19,
-  },
-  memberCard: {
-    alignItems: 'flex-start',
-    backgroundColor: designTokens.verified.colors.white,
-    borderColor: designTokens.verified.colors.divider,
-    borderRadius: 16,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 12,
-    padding: 14,
-  },
-  avatar: {
-    alignItems: 'center',
-    backgroundColor: '#F0EBFF',
-    borderRadius: 22,
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
-  },
-  avatarText: {
-    color: designTokens.verified.colors.primary,
-    fontWeight: '800',
-  },
-  memberDetails: {
-    flex: 1,
-    gap: 8,
-  },
-  memberLabel: {
+  sortNote: {
     color: designTokens.provisional.colors.mutedForeground,
     fontSize: 12,
-    fontWeight: '600',
+    lineHeight: 18,
   },
 });
