@@ -22,22 +22,19 @@ export type InterestOption = {
   label: string;
 };
 
-export type CommunityGroup = {
+/** Public discovery card: only approved, campus/community group fields are returned. */
+export type CommunityDiscoveryItem = {
   id: string;
+  kind: 'group';
+  campusSlug: CampusSlug;
   title: string;
   summary: string;
-  campusSlug: CampusSlug;
   interestSlugs: InterestSlug[];
 };
 
-/** A sample card only; it is never an auth user or a real student profile. */
-export type FictionalMember = {
-  id: string;
-  displayName: string;
-  campusSlug: CampusSlug;
-  interestSlugs: InterestSlug[];
-  groupIds: string[];
-  isFictional: true;
+export type Page<T> = {
+  items: T[];
+  nextCursor: string | null;
 };
 
 export type BackendRepository = {
@@ -45,8 +42,16 @@ export type BackendRepository = {
   readonly configurationNotice: string | null;
   getCampuses(): Promise<CampusOption[]>;
   getInterests(): Promise<InterestOption[]>;
-  getGroups(): Promise<CommunityGroup[]>;
-  getFictionalMembers(): Promise<FictionalMember[]>;
+  /**
+   * Returns approved community groups only. The cursor is opaque and must be reused
+   * with the same campus/interest filters. Page size is optional for bounded testing.
+   */
+  discoverCommunity(
+    campus: CampusSlug | null,
+    interest: InterestSlug | null,
+    cursor: string | null,
+    pageSize?: number,
+  ): Promise<Page<CommunityDiscoveryItem>>;
   getSelectedCampus(): Promise<CampusSlug | null>;
   setSelectedCampus(campus: CampusSlug | null): Promise<void>;
 };

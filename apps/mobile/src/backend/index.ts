@@ -7,8 +7,8 @@ export type {
   BackendRepository,
   CampusOption,
   CampusSlug,
-  CommunityGroup,
-  FictionalMember,
+  CommunityDiscoveryItem,
   InterestOption,
   InterestSlug,
+  Page,
 } from '@/src/backend/types';

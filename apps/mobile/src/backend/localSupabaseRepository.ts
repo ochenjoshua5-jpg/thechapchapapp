@@ -1,17 +1,23 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { backendUnavailableFailure, BackendFailure } from '@/src/backend/errors';
+import {
+  backendUnavailableFailure,
+  BackendFailure,
+  discoveryAuthorizationFailure,
+  invalidCursorFailure,
+  invalidSelectionFailure,
+} from '@/src/backend/errors';
 import type {
   BackendRepository,
   CampusOption,
   CampusSlug,
-  CommunityGroup,
-  FictionalMember,
+  CommunityDiscoveryItem,
   InterestOption,
   InterestSlug,
+  Page,
 } from '@/src/backend/types';
 import type { KeyValueStorage } from '@/src/auth/storage';
-import { SELECTED_CAMPUS_KEY } from '@/src/backend/demoRepository';
+import { DEFAULT_DISCOVERY_PAGE_SIZE, SELECTED_CAMPUS_KEY } from '@/src/backend/demoRepository';
 
 const CAMPUS_SLUGS: readonly CampusSlug[] = ['bweyogerere', 'namugongo', 'lugazi'];
 const INTEREST_SLUGS: readonly InterestSlug[] = [
@@ -24,16 +30,10 @@ const INTEREST_SLUGS: readonly InterestSlug[] = [
   'study-skills',
   'board-games',
 ];
+const MAX_DISCOVERY_PAGE_SIZE = 50;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function toRows(value: unknown): Record<string, unknown>[] {
-  if (!Array.isArray(value) || !value.every(isRecord)) {
-    throw new BackendFailure('INVALID_DATA', 'The local catalogue has an unexpected format. Reset the local schema and try again.');
-  }
-  return value;
 }
 
 function requiredString(row: Record<string, unknown>, key: string): string {
@@ -58,13 +58,6 @@ function toInterestSlugs(value: unknown): InterestSlug[] {
   return value as InterestSlug[];
 }
 
-function toStringArray(value: unknown): string[] {
-  if (!Array.isArray(value) || !value.every((item) => typeof item === 'string')) {
-    throw new BackendFailure('INVALID_DATA', 'The local catalogue has an unexpected format. Reset the local schema and try again.');
-  }
-  return value;
-}
-
 function toInterestSlug(value: unknown): InterestSlug {
   const slugs = toInterestSlugs([value]);
   const slug = slugs[0];
@@ -78,7 +71,59 @@ function isCampusSlug(value: string | null): value is CampusSlug {
   return value !== null && CAMPUS_SLUGS.includes(value as CampusSlug);
 }
 
-/** Reads only the versioned, read-only synthetic catalogue; it never queries auth.users or profiles. */
+function validatePageSize(pageSize: number): void {
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_DISCOVERY_PAGE_SIZE) {
+    throw invalidSelectionFailure();
+  }
+}
+
+function toCommunityDiscoveryItem(value: unknown): CommunityDiscoveryItem {
+  if (!isRecord(value) || value.kind !== 'group') {
+    throw new BackendFailure('INVALID_DATA', 'The local discovery response has an unexpected format. Refresh and try again.');
+  }
+
+  // Deliberately project only public fields; unexpected server keys are never copied into the DTO.
+  return {
+    id: requiredString(value, 'id'),
+    kind: 'group',
+    campusSlug: toCampusSlug(value.campusSlug),
+    title: requiredString(value, 'title'),
+    summary: requiredString(value, 'summary'),
+    interestSlugs: toInterestSlugs(value.interestSlugs),
+  };
+}
+
+function toPage(value: unknown): Page<CommunityDiscoveryItem> {
+  if (!isRecord(value) || !Array.isArray(value.items)) {
+    throw new BackendFailure('INVALID_DATA', 'The local discovery response has an unexpected format. Refresh and try again.');
+  }
+  const nextCursor = value.nextCursor;
+  if (nextCursor !== null && typeof nextCursor !== 'string') {
+    throw new BackendFailure('INVALID_DATA', 'The local discovery response has an unexpected page cursor. Refresh and try again.');
+  }
+  return {
+    items: value.items.map(toCommunityDiscoveryItem),
+    nextCursor,
+  };
+}
+
+function mapDiscoveryError(error: unknown): BackendFailure {
+  if (isRecord(error) && typeof error.code === 'string') {
+    if (error.code === '42501') {
+      const message = typeof error.message === 'string' ? error.message.toLowerCase() : '';
+      return discoveryAuthorizationFailure(message.includes('not available for this account')
+        ? 'FORBIDDEN'
+        : 'NOT_AUTHENTICATED');
+    }
+    if (error.code === '22023') {
+      const message = typeof error.message === 'string' ? error.message.toLowerCase() : '';
+      return message.includes('cursor') ? invalidCursorFailure() : invalidSelectionFailure();
+    }
+  }
+  return backendUnavailableFailure();
+}
+
+/** Reads a safe, filtered page through the SECURITY DEFINER discovery RPC, never a profile table scan. */
 export class LocalSupabaseBackendRepository implements BackendRepository {
   readonly mode = 'local-supabase' as const;
 
@@ -94,7 +139,10 @@ export class LocalSupabaseBackendRepository implements BackendRepository {
       throw backendUnavailableFailure();
     }
     const dataValue: unknown = data;
-    return toRows(dataValue).map((row) => ({
+    if (!Array.isArray(dataValue) || !dataValue.every(isRecord)) {
+      throw new BackendFailure('INVALID_DATA', 'The local catalogue has an unexpected format. Reset the local schema and try again.');
+    }
+    return dataValue.map((row) => ({
       slug: toCampusSlug(row.slug),
       label: requiredString(row, 'label'),
     }));
@@ -106,52 +154,43 @@ export class LocalSupabaseBackendRepository implements BackendRepository {
       throw backendUnavailableFailure();
     }
     const dataValue: unknown = data;
-    return toRows(dataValue).map((row) => ({
+    if (!Array.isArray(dataValue) || !dataValue.every(isRecord)) {
+      throw new BackendFailure('INVALID_DATA', 'The local catalogue has an unexpected format. Reset the local schema and try again.');
+    }
+    return dataValue.map((row) => ({
       slug: toInterestSlug(row.slug),
       label: requiredString(row, 'label'),
     }));
   }
 
-  async getGroups(): Promise<CommunityGroup[]> {
-    const { data, error } = await this.client
-      .from('community_groups')
-      .select('id, title, summary, campus_slug, interest_slugs')
-      .order('title');
-    if (error) {
-      throw backendUnavailableFailure();
+  async discoverCommunity(
+    campus: CampusSlug | null,
+    interest: InterestSlug | null,
+    cursor: string | null,
+    pageSize = DEFAULT_DISCOVERY_PAGE_SIZE,
+  ): Promise<Page<CommunityDiscoveryItem>> {
+    if (campus !== null && !CAMPUS_SLUGS.includes(campus)) {
+      throw invalidSelectionFailure();
     }
-    const dataValue: unknown = data;
-    return toRows(dataValue).map((row) => ({
-      id: requiredString(row, 'id'),
-      title: requiredString(row, 'title'),
-      summary: requiredString(row, 'summary'),
-      campusSlug: toCampusSlug(row.campus_slug),
-      interestSlugs: toInterestSlugs(row.interest_slugs),
-    }));
-  }
+    if (interest !== null && !INTEREST_SLUGS.includes(interest)) {
+      throw invalidSelectionFailure();
+    }
+    validatePageSize(pageSize);
+    if (cursor !== null && (cursor.length > 2048 || cursor.trim().length === 0)) {
+      throw invalidCursorFailure();
+    }
 
-  async getFictionalMembers(): Promise<FictionalMember[]> {
-    const { data, error } = await this.client
-      .from('demo_members')
-      .select('id, display_name, campus_slug, interest_slugs, group_ids, is_fictional')
-      .order('display_name');
+    const { data, error } = await this.client.rpc('discover_community', {
+      p_campus: campus,
+      p_interest: interest,
+      p_cursor: cursor,
+      p_page_size: pageSize,
+    });
     if (error) {
-      throw backendUnavailableFailure();
+      throw mapDiscoveryError(error);
     }
     const dataValue: unknown = data;
-    return toRows(dataValue).map((row) => {
-      if (row.is_fictional !== true) {
-        throw new BackendFailure('INVALID_DATA', 'The local catalogue contains a non-fictional member. Reset the local schema and try again.');
-      }
-      return {
-        id: requiredString(row, 'id'),
-        displayName: requiredString(row, 'display_name'),
-        campusSlug: toCampusSlug(row.campus_slug),
-        interestSlugs: toInterestSlugs(row.interest_slugs),
-        groupIds: toStringArray(row.group_ids),
-        isFictional: true,
-      };
-    });
+    return toPage(dataValue);
   }
 
   async getSelectedCampus(): Promise<CampusSlug | null> {
@@ -171,7 +210,7 @@ export class LocalSupabaseBackendRepository implements BackendRepository {
       return;
     }
     if (!CAMPUS_SLUGS.includes(campus)) {
-      throw new BackendFailure('INVALID_SELECTION', 'Choose one of the available sample campuses.');
+      throw invalidSelectionFailure();
     }
     await this.storage.setItem(SELECTED_CAMPUS_KEY, campus);
   }

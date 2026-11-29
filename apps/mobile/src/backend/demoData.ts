@@ -1,4 +1,4 @@
-import type { CampusOption, CommunityGroup, FictionalMember, InterestOption } from '@/src/backend/types';
+import type { CampusOption, CommunityDiscoveryItem, InterestOption } from '@/src/backend/types';
 
 export const DEMO_CAMPUSES: readonly CampusOption[] = [
   { slug: 'bweyogerere', label: 'Bweyogerere' },
@@ -17,9 +17,11 @@ export const DEMO_INTERESTS: readonly InterestOption[] = [
   { slug: 'board-games', label: 'Board games' },
 ];
 
-export const DEMO_GROUPS: readonly CommunityGroup[] = [
+/** Synthetic community fixture. It deliberately contains no person/profile cards. */
+export const DEMO_GROUPS: readonly CommunityDiscoveryItem[] = [
   {
     id: 'bweyogerere-study-sprint',
+    kind: 'group',
     title: 'Study Sprint Circle',
     summary: 'A friendly space for quiet study goals and sharing reading tips.',
     campusSlug: 'bweyogerere',
@@ -27,6 +29,7 @@ export const DEMO_GROUPS: readonly CommunityGroup[] = [
   },
   {
     id: 'bweyogerere-weekend-football',
+    kind: 'group',
     title: 'Weekend Football',
     summary: 'Talk formations, favorite teams, and the next friendly match.',
     campusSlug: 'bweyogerere',
@@ -34,6 +37,7 @@ export const DEMO_GROUPS: readonly CommunityGroup[] = [
   },
   {
     id: 'namugongo-creative-corner',
+    kind: 'group',
     title: 'Creative Corner',
     summary: 'Share small art ideas, playlists, and creative prompts.',
     campusSlug: 'namugongo',
@@ -41,6 +45,7 @@ export const DEMO_GROUPS: readonly CommunityGroup[] = [
   },
   {
     id: 'namugongo-board-games',
+    kind: 'group',
     title: 'Board Game Break',
     summary: 'Swap easy-to-learn game ideas for a relaxed break.',
     campusSlug: 'namugongo',
@@ -48,6 +53,7 @@ export const DEMO_GROUPS: readonly CommunityGroup[] = [
   },
   {
     id: 'lugazi-green-steps',
+    kind: 'group',
     title: 'Green Steps Club',
     summary: 'Collect simple ideas for caring for nearby shared spaces.',
     campusSlug: 'lugazi',
@@ -55,60 +61,10 @@ export const DEMO_GROUPS: readonly CommunityGroup[] = [
   },
   {
     id: 'lugazi-code-and-create',
+    kind: 'group',
     title: 'Code & Create',
     summary: 'Beginner-friendly coding puzzles and project sketches.',
     campusSlug: 'lugazi',
     interestSlugs: ['coding', 'study-skills'],
-  },
-];
-
-export const DEMO_MEMBERS: readonly FictionalMember[] = [
-  {
-    id: 'fictional-ari-example',
-    displayName: 'Ari Example',
-    campusSlug: 'bweyogerere',
-    interestSlugs: ['reading', 'coding'],
-    groupIds: ['bweyogerere-study-sprint'],
-    isFictional: true,
-  },
-  {
-    id: 'fictional-kito-demo',
-    displayName: 'Kito Demo',
-    campusSlug: 'bweyogerere',
-    interestSlugs: ['football', 'music'],
-    groupIds: ['bweyogerere-weekend-football'],
-    isFictional: true,
-  },
-  {
-    id: 'fictional-lumi-sample',
-    displayName: 'Lumi Sample',
-    campusSlug: 'namugongo',
-    interestSlugs: ['art', 'music'],
-    groupIds: ['namugongo-creative-corner'],
-    isFictional: true,
-  },
-  {
-    id: 'fictional-nia-example',
-    displayName: 'Nia Example',
-    campusSlug: 'namugongo',
-    interestSlugs: ['reading', 'board-games'],
-    groupIds: ['namugongo-board-games'],
-    isFictional: true,
-  },
-  {
-    id: 'fictional-ayo-sample',
-    displayName: 'Ayo Sample',
-    campusSlug: 'lugazi',
-    interestSlugs: ['environment', 'art'],
-    groupIds: ['lugazi-green-steps'],
-    isFictional: true,
-  },
-  {
-    id: 'fictional-zuri-demo',
-    displayName: 'Zuri Demo',
-    campusSlug: 'lugazi',
-    interestSlugs: ['coding', 'study-skills'],
-    groupIds: ['lugazi-code-and-create'],
-    isFictional: true,
   },
 ];

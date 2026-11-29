@@ -1,14 +1,115 @@
-import { BackendFailure } from '@/src/backend/errors';
-import { DEMO_CAMPUSES, DEMO_GROUPS, DEMO_INTERESTS, DEMO_MEMBERS } from '@/src/backend/demoData';
-import type { BackendRepository, CampusSlug } from '@/src/backend/types';
+import {
+  BackendFailure,
+  invalidCursorFailure,
+  invalidSelectionFailure,
+} from '@/src/backend/errors';
+import { DEMO_CAMPUSES, DEMO_GROUPS, DEMO_INTERESTS } from '@/src/backend/demoData';
+import type {
+  BackendRepository,
+  CampusSlug,
+  CommunityDiscoveryItem,
+  InterestSlug,
+  Page,
+} from '@/src/backend/types';
 import type { KeyValueStorage } from '@/src/auth/storage';
 
 export const SELECTED_CAMPUS_KEY = 'chapchap.backend.selected-campus.v1';
+export const DEFAULT_DISCOVERY_PAGE_SIZE = 20;
+const MAX_DISCOVERY_PAGE_SIZE = 50;
 
 const VALID_CAMPUSES: readonly CampusSlug[] = ['bweyogerere', 'namugongo', 'lugazi'];
+const VALID_INTERESTS: readonly InterestSlug[] = [
+  'reading',
+  'music',
+  'football',
+  'art',
+  'coding',
+  'environment',
+  'study-skills',
+  'board-games',
+];
+
+type DemoCursor = {
+  v: 1;
+  campus: CampusSlug | null;
+  interest: InterestSlug | null;
+  titleKey: string;
+  id: string;
+};
 
 function isCampusSlug(value: string | null): value is CampusSlug {
   return value !== null && VALID_CAMPUSES.includes(value as CampusSlug);
+}
+
+function isInterestSlug(value: unknown): value is InterestSlug {
+  return typeof value === 'string' && VALID_INTERESTS.includes(value as InterestSlug);
+}
+
+function compareText(left: string, right: string): number {
+  if (left < right) return -1;
+  if (left > right) return 1;
+  return 0;
+}
+
+function compareGroups(left: CommunityDiscoveryItem, right: CommunityDiscoveryItem): number {
+  const byTitle = compareText(left.title.trim().toLowerCase(), right.title.trim().toLowerCase());
+  return byTitle || compareText(left.id, right.id);
+}
+
+function encodeCursor(cursor: DemoCursor): string {
+  return `d7:${encodeURIComponent(JSON.stringify(cursor))}`;
+}
+
+function decodeCursor(
+  value: string | null,
+  campus: CampusSlug | null,
+  interest: InterestSlug | null,
+): DemoCursor | null {
+  if (value === null) return null;
+  if (!value.startsWith('d7:') || value.length > 2048) {
+    throw invalidCursorFailure();
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(decodeURIComponent(value.slice(3)));
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      throw invalidCursorFailure();
+    }
+    const record = parsed as Record<string, unknown>;
+    if (
+      record.v !== 1
+      || record.campus !== campus
+      || record.interest !== interest
+      || typeof record.titleKey !== 'string'
+      || typeof record.id !== 'string'
+      || record.titleKey.length === 0
+      || record.id.length === 0
+    ) {
+      throw invalidCursorFailure();
+    }
+    return record as DemoCursor;
+  } catch (error) {
+    if (error instanceof BackendFailure) throw error;
+    throw invalidCursorFailure();
+  }
+}
+
+function validatePageSize(pageSize: number): void {
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_DISCOVERY_PAGE_SIZE) {
+    throw invalidSelectionFailure();
+  }
+}
+
+function toDiscoveryItem(item: CommunityDiscoveryItem): CommunityDiscoveryItem {
+  // Explicit projection keeps demo pages byte-for-byte aligned with the public DTO allow-list.
+  return {
+    id: item.id,
+    kind: 'group',
+    campusSlug: item.campusSlug,
+    title: item.title,
+    summary: item.summary,
+    interestSlugs: [...item.interestSlugs],
+  };
 }
 
 /** Deterministic synthetic catalogue; all persistent state stays on this device. */
@@ -28,16 +129,49 @@ export class DemoBackendRepository implements BackendRepository {
     return DEMO_INTERESTS.map((interest) => ({ ...interest }));
   }
 
-  async getGroups() {
-    return DEMO_GROUPS.map((group) => ({ ...group, interestSlugs: [...group.interestSlugs] }));
-  }
+  async discoverCommunity(
+    campus: CampusSlug | null,
+    interest: InterestSlug | null,
+    cursor: string | null,
+    pageSize = DEFAULT_DISCOVERY_PAGE_SIZE,
+  ): Promise<Page<CommunityDiscoveryItem>> {
+    if (campus !== null && !VALID_CAMPUSES.includes(campus)) {
+      throw invalidSelectionFailure();
+    }
+    if (interest !== null && !isInterestSlug(interest)) {
+      throw invalidSelectionFailure();
+    }
+    validatePageSize(pageSize);
+    const decodedCursor = decodeCursor(cursor, campus, interest);
 
-  async getFictionalMembers() {
-    return DEMO_MEMBERS.map((member) => ({
-      ...member,
-      interestSlugs: [...member.interestSlugs],
-      groupIds: [...member.groupIds],
-    }));
+    const candidates = DEMO_GROUPS
+      .filter((group) => (!campus || group.campusSlug === campus)
+        && (!interest || group.interestSlugs.includes(interest)))
+      .map(toDiscoveryItem)
+      .sort(compareGroups)
+      .filter((group) => {
+        if (!decodedCursor) return true;
+        return compareText(group.title.trim().toLowerCase(), decodedCursor.titleKey) > 0
+          || (group.title.trim().toLowerCase() === decodedCursor.titleKey
+            && compareText(group.id, decodedCursor.id) > 0);
+      });
+
+    const items = candidates.slice(0, pageSize);
+    const hasMore = candidates.length > pageSize;
+    const lastItem = items[items.length - 1];
+
+    return {
+      items,
+      nextCursor: hasMore && lastItem
+        ? encodeCursor({
+          v: 1,
+          campus,
+          interest,
+          titleKey: lastItem.title.trim().toLowerCase(),
+          id: lastItem.id,
+        })
+        : null,
+    };
   }
 
   async getSelectedCampus(): Promise<CampusSlug | null> {
@@ -57,7 +191,7 @@ export class DemoBackendRepository implements BackendRepository {
       return;
     }
     if (!VALID_CAMPUSES.includes(campus)) {
-      throw new BackendFailure('INVALID_SELECTION', 'Choose one of the available sample campuses.');
+      throw invalidSelectionFailure();
     }
     await this.storage.setItem(SELECTED_CAMPUS_KEY, campus);
   }

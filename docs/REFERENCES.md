@@ -1,51 +1,48 @@
-# Day 1 GitHub reference due diligence — 15 repositories
+# GitHub reference due diligence — 20 repositories
 
-Checked: 2026-11-29 UTC via `api.github.com` repository metadata and README endpoints. Selection: high-adoption upstream repositories relevant to Expo/React Native, social-feed/chat patterns, Supabase and testing. The list is curated for relevance and activity; stars are a changing signal, not a definitive “best” ranking. The README/metadata audit is not a full security review or a claim that every listed repository's architecture fits ChapChap.
+Checked: **2026-11-29 UTC** through GitHub's repository metadata and README endpoints. Selection favors high-adoption projects in the React Native/Expo, social/community, Supabase/Postgres, pagination, and test-tool sectors relevant to ChapChap. The table is roughly ordered by the snapshot's star counts within this relevance filter. Stars are a changing popularity signal, not an objective “best” ranking. The checks covered project metadata, license metadata where available, recent push time, and README entrypoints—not a complete security, architecture, or licensing audit.
 
-No repository was cloned, vendored, installed, or copied into this app. No dependency was added. Use upstream docs/examples as reading references on the implementation day when the pattern is needed; inspect the exact file and version then. Re-check the license and Expo SDK compatibility before any future dependency decision. A public GitHub repo does not automatically grant permission to copy code.
+No repository was cloned, vendored, installed, or copied into this app. No dependency was added. Refer to upstream patterns only; inspect the exact source file and compatible release before any future code or dependency decision. A public GitHub repo does not automatically grant permission to copy code.
 
-## Selected 15
+## Selected 20
 
-| # | Repository | Stars snapshot | License metadata | Why it is useful / what to inspect later | Guardrail |
-|---:|---|---:|---|---|---|
-| 1 | [react/react-native](https://github.com/react/react-native) | 127,025 | MIT | Core native component, accessibility, Android behavior and rendering model. | Learn platform conventions; do not add unneeded dependencies. |
-| 2 | [supabase/supabase](https://github.com/supabase/supabase) | 115,602 | Apache-2.0 | Supabase platform/docs/examples and the Postgres-first model. | Hosted platform is not the zero-cost default; use local stack or demo mode. |
-| 3 | [expo/expo](https://github.com/expo/expo) | 53,862 | MIT | Expo SDK, Router integration, device APIs and local development conventions. | Use versions compatible with the chosen SDK; avoid paid cloud build dependency. |
-| 4 | [TanStack/query](https://github.com/TanStack/query) | 50,708 | MIT | Server-state keys, paginated loading, caching, retry and invalidation patterns. | Add only if it materially simplifies the selected stack; do not duplicate state. |
-| 5 | [react-navigation/react-navigation](https://github.com/react-navigation/react-navigation) | 24,531 | No SPDX identifier returned by GitHub API | Navigation state, deep linking and accessible route patterns; Expo Router uses React Navigation concepts. | Verify the repository's actual license before any code reuse; reference-only until verified. |
-| 6 | [bluesky-social/social-app](https://github.com/bluesky-social/social-app) | 18,421 | MIT | Social-feed component decomposition, paged feed and moderation-oriented UX patterns. | Study technical patterns only; do not import product policies, teen-facing mechanics or real-user content. |
-| 7 | [software-mansion/react-native-reanimated](https://github.com/software-mansion/react-native-reanimated) | 11,106 | MIT | Gesture-driven and UI-thread animation patterns. | Respect reduced motion; test SDK compatibility; motion must not gate actions. |
-| 8 | [Shopify/flash-list](https://github.com/Shopify/flash-list) | 7,253 | MIT | Large-list virtualization/performance patterns for feed and discovery. | Do not add before profiling; check current Expo/RN compatibility and licensing. |
-| 9 | [software-mansion/react-native-gesture-handler](https://github.com/software-mansion/react-native-gesture-handler) | 6,808 | MIT | Native touch/gesture handling and accessible gesture fallbacks. | Gestures never perform romantic actions for minors; provide tap/button alternatives. |
-| 10 | [supabase/supabase-js](https://github.com/supabase/supabase-js) | 4,619 | MIT | Typed Auth/database/storage/realtime client interaction patterns. | Client must never contain service-role secrets; RLS is mandatory. |
-| 11 | [expo/examples](https://github.com/expo/examples) | 3,762 | MIT | Official Expo examples and SDK-compatible project wiring. | Treat examples as version-specific, not production-ready app architecture. |
-| 12 | [callstack/react-native-testing-library](https://github.com/callstack/react-native-testing-library) | 3,430 | MIT | User-behavior tests that assert states and accessibility rather than implementation details. | Pair component tests with server/RLS negative tests; UI tests cannot prove authorization. |
-| 13 | [mattermost/mattermost-mobile](https://github.com/mattermost/mattermost-mobile) | 2,751 | Apache-2.0 | Mature chat list, offline and low-end-device patterns. | Read only for synthetic/local demo UX; do not adopt Mattermost servers/services. |
-| 14 | [supabase/cli](https://github.com/supabase/cli) | 2,475 | MIT | Local Supabase lifecycle, migrations, type generation and test workflows. | Local runtime requires a compatible free container runtime; no paid Docker/cloud setup. |
-| 15 | [RocketChat/Rocket.Chat.ReactNative](https://github.com/RocketChat/Rocket.Chat.ReactNative) | 2,425 | MIT | Chat list/thread, keyboard, message state and interaction patterns. | Reference only; real teen chat remains disabled unless safety review approves it. |
+| # | Repository | Stars snapshot | License metadata | Relevance and Day 7 decision / guardrail |
+|---:|---|---:|---|---|
+| 1 | [react/react-native](https://github.com/react/react-native) | 127,027 | MIT | Native component and accessibility behavior; keep group cards and filters accessible without introducing a new package. |
+| 2 | [supabase/supabase](https://github.com/supabase/supabase) | 115,615 | Apache-2.0 | Platform and Postgres-first data patterns; use a narrowly scoped SQL RPC and keep client access behind RLS. |
+| 3 | [expo/expo](https://github.com/expo/expo) | 53,872 | MIT | Expo SDK/runtime conventions; preserve the installed SDK and avoid paid build dependencies. |
+| 4 | [TanStack/query](https://github.com/TanStack/query) | 50,716 | MIT | Server-state pagination/caching concepts; use a small repository method for this slice rather than add a second state layer. |
+| 5 | [mastodon/mastodon](https://github.com/mastodon/mastodon) | 50,590 | AGPL-3.0 | Social visibility/blocking reference; apply the principle of enforcing block/privacy server-side, without copying or incorporating AGPL code. |
+| 6 | [discourse/discourse](https://github.com/discourse/discourse) | 48,138 | GPL-2.0 | Community groups/moderation reference; use the teen-safe community scope only, not forum product code or license-dependent snippets. |
+| 7 | [PostgREST/postgrest](https://github.com/PostgREST/postgrest) | 27,769 | MIT | Postgres-backed API/RLS boundary reference; keep data selection and authorization server-side rather than query tables from the UI. |
+| 8 | [react-navigation/react-navigation](https://github.com/react-navigation/react-navigation) | 24,529 | Unknown (no SPDX metadata) | Navigation patterns underlying Expo Router; keep the existing route shell and verify the actual license before any reuse. |
+| 9 | [meta/relay](https://github.com/meta/relay) | 18,986 | MIT | Cursor-pagination model for comparison; use simple Postgres keyset pagination here because this app does not use GraphQL/Relay. |
+| 10 | [bluesky-social/social-app](https://github.com/bluesky-social/social-app) | 18,420 | MIT | Large social-client/feed decomposition; borrow no product mechanics—teen discovery remains group-only, not person/swipe discovery. |
+| 11 | [software-mansion/react-native-reanimated](https://github.com/software-mansion/react-native-reanimated) | 11,107 | MIT | UI-thread animation patterns; Day 7 does not add animation because it must not gate discovery success. |
+| 12 | [Shopify/flash-list](https://github.com/Shopify/flash-list) | 7,254 | MIT | Virtualized large lists; retain the existing `ScrollView` for the bounded fixture/catalogue and profile before adding a list dependency. |
+| 13 | [software-mansion/react-native-gesture-handler](https://github.com/software-mansion/react-native-gesture-handler) | 6,808 | MIT | Native gesture handling; no swipe mechanic is added to teen discovery. |
+| 14 | [supabase/supabase-js](https://github.com/supabase/supabase-js) | 4,620 | MIT | Typed client/RPC calls; invoke the authenticated discovery RPC and never ship a service-role key. |
+| 15 | [expo/examples](https://github.com/expo/examples) | 3,763 | MIT | SDK-version-specific Expo wiring; retain existing project configuration rather than transplant an example app. |
+| 16 | [callstack/react-native-testing-library](https://github.com/callstack/react-native-testing-library) | 3,430 | MIT | Behavior- and accessibility-oriented UI tests; assert campus/interest filters, retry, and duplicate-free rendering. |
+| 17 | [mattermost/mattermost-mobile](https://github.com/mattermost/mattermost-mobile) | 2,751 | Apache-2.0 | Mature mobile community-client patterns; chat is outside this Day 7 slice and remains gated. |
+| 18 | [supabase/cli](https://github.com/supabase/cli) | 2,475 | MIT | Local migration/test lifecycle; use only if a free local container runtime is available. |
+| 19 | [Rocket.Chat/Rocket.Chat.ReactNative](https://github.com/RocketChat/Rocket.Chat.ReactNative) | 2,425 | MIT | Mobile community/chat UX reference; no messaging SDK, direct-message flow, or dependency is added. |
+| 20 | [theory/pgtap](https://github.com/theory/pgtap) | 1,178 | Unknown (no SPDX metadata) | PostgreSQL test framework; Day 7 authorization coverage uses pgTAP allow/deny assertions and synthetic identities. |
 
-## Pattern-to-day map
+## Patterns applied to Day 7
 
-- Day 1–3: Expo setup examples, React Native boundaries, local Supabase CLI and API. Read [Expo](https://github.com/expo/expo), [Expo examples](https://github.com/expo/examples), [Supabase](https://github.com/supabase/supabase), [Supabase JS](https://github.com/supabase/supabase-js), and [Supabase CLI](https://github.com/supabase/cli).
-- Day 2–6: route/screen composition, app lifecycle and accessible interaction. Read [React Native](https://github.com/react/react-native) and [React Navigation](https://github.com/react-navigation/react-navigation) as needed; keep the actual ChapChap design tokens/screens authoritative.
-- Day 7–10: Discover/feed pagination, caching and list performance. Read [Bluesky Social](https://github.com/bluesky-social/social-app), [TanStack Query](https://github.com/TanStack/query), and [FlashList](https://github.com/Shopify/flash-list) only where the existing data shape and SDK support it.
-- Day 8 and Day 10: meaningful transitions and sheets. Read [Reanimated](https://github.com/software-mansion/react-native-reanimated) and [Gesture Handler](https://github.com/software-mansion/react-native-gesture-handler); use reduced-motion alternatives.
-- Day 12–13: safety and gated synthetic chat. Read the moderation/feed patterns in [Bluesky Social](https://github.com/bluesky-social/social-app) and the chat UX in [Mattermost Mobile](https://github.com/mattermost/mattermost-mobile) / [Rocket.Chat React Native](https://github.com/RocketChat/Rocket.Chat.ReactNative). Do not adopt a hosted messaging product or make chat live for teens.
-- Every UI day: use [React Native Testing Library](https://github.com/callstack/react-native-testing-library) for behavior-based component tests where compatible; keep RLS/authorization tests server-side.
-- Day 6: use Supabase's [RLS guide](https://github.com/supabase/supabase/blob/master/apps/docs/content/guides/database/postgres/row-level-security.mdx) and [Managing user data guide](https://github.com/supabase/supabase/blob/master/apps/docs/content/guides/auth/managing-user-data.mdx) for grants, owner-scoped server boundaries, and trusted Auth deletion. Keep app tests aligned with the current [React Native Testing Library v14 guide](https://github.com/callstack/react-native-testing-library/blob/main/skills/react-native-testing/SKILL.md).
+- The server applies campus/interest, approved moderation state, owner visibility/account state, and bidirectional block exclusions **before** page ordering. The mobile app receives a projection, never `SELECT *` or an author/profile row.
+- Ordering is intentionally non-personalized and explainable: `lower(trim(title))` with the stable `C` collation, then group `id`. The opaque keyset cursor is bound to the selected filters; no engagement, popularity, attractiveness, age, or romantic score is calculated.
+- pgTAP assertions cover signed-in/anonymous access, owner-scoped campus and membership privacy, blocks in both directions, hidden/suspended owners, hidden/pending content, DTO allow-list, cursor continuity, and absence of duplicates. UI tests use accessible roles/names. App tests do not substitute for running RLS tests on Postgres.
+- No list, query-cache, animation, navigation, social-feed, messaging, or moderation dependency was added. `docs/DAY7_DISCOVERY.md` records the product/design decisions and actual validation status.
 
-## Excluded from the zero-cost implementation path
+## Earlier targeted source review
 
-The separate Drive “Reference Library (30 Repos)” includes references associated with hosted/commercial services and build products (for example GetStream, Sentry and EAS workflows), as well as other larger starter kits. They may be useful for reading, but this 70-hour plan does not add a paid SDK, paid hosted service, paid cloud build, or dependency on a free quota. The following specifically remain excluded: paid messaging SDKs, paid SMS, paid analytics/crash-reporting plans, paid media/moderation, paid domains, and paid app-store enrollment.
+The Supabase RLS guide and user-data guide were reviewed for the Day 6 work. They emphasize that grants and RLS are separate controls, recommend explicit least-privilege grants/policies, and keep Auth metadata out of the trusted profile boundary. The React Native Testing Library accessibility behavior and v14 skill were also reviewed; prefer accessible roles/names and user-visible behavior tests. These docs informed the current patterns, but do not amount to a full audit of the repositories in the table.
 
 ## Limitations / next validation
 
-- The GitHub API star count and push date are a single 2026-11-29 snapshot; they will change.
-- The API returned no SPDX license for React Navigation. Verify its current LICENSE before any code reuse or package decision.
-- License metadata is not a security audit. Check the repository's current LICENSE, package transitive licenses, supported React Native/Expo versions, issue/release activity and local build behavior before adopting any package.
-- Day 1 reviewed public metadata and README entry points, not the full codebase. Later day prompts should request only the specific file/example needed and record it in this file if it informs a decision.
-- No dependency versions are locked until the real PRD is available and an Expo template is selected.
-
-## Day 6 source inspection note — 2026-11-29 UTC
-
-Opened the exact upstream files linked above (not just repository metadata). The Supabase RLS guide emphasizes that table grants and RLS policies are separate checks, recommends explicit grants and owner policies, and shows `auth.uid()`-scoped authorization. Supabase's Auth user-management guide recommends deleting Auth users through the Admin API and notes that user-owned Storage objects can prevent deletion; this informed a trusted Edge Function rather than a service-role key or caller-selected user ID in the mobile app. The React Native Testing Library v14 skill recommends accessible roles/names and testing user-visible behavior, while explicitly leaving authorization to server-side tests. These are reference patterns only; no upstream code was copied and no package was added. See `docs/DAY6_PROFILE_SETTINGS.md` for implementation scope and validation limits.
+- All star counts are a single 2026-11-29 UTC snapshot and will change.
+- GitHub license metadata is not a license review; React Navigation and pgTAP returned no SPDX identifier. Verify repository `LICENSE` files, package transitive licenses, supported Expo/RN versions, issue/release activity, and local build behavior before adopting any code/package.
+- README entrypoints/metadata are not a substitute for reading the exact implementation file; this list is a research guide, not a security audit or a claim that every architecture fits ChapChap.
+- Supabase database execution still depends on a working local Postgres/container runtime; static SQL inspection cannot prove runtime RLS behavior.

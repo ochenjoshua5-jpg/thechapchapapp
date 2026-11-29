@@ -3,9 +3,10 @@ import type {
   BackendRepository,
   CampusOption,
   CampusSlug,
-  CommunityGroup,
-  FictionalMember,
+  CommunityDiscoveryItem,
   InterestOption,
+  InterestSlug,
+  Page,
 } from '@/src/backend/types';
 
 export class UnavailableBackendRepository implements BackendRepository {
@@ -21,11 +22,12 @@ export class UnavailableBackendRepository implements BackendRepository {
     throw backendUnavailableFailure();
   }
 
-  async getGroups(): Promise<CommunityGroup[]> {
-    throw backendUnavailableFailure();
-  }
-
-  async getFictionalMembers(): Promise<FictionalMember[]> {
+  async discoverCommunity(
+    _campus: CampusSlug | null,
+    _interest: InterestSlug | null,
+    _cursor: string | null,
+    _pageSize?: number,
+  ): Promise<Page<CommunityDiscoveryItem>> {
     throw backendUnavailableFailure();
   }
 
