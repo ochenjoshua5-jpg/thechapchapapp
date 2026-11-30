@@ -7,6 +7,7 @@ export type AuthEnvironment = {
   platform: RuntimePlatform;
   backendMode?: string;
   demoAuth?: string;
+  allowPreviewDemo?: string;
   supabaseUrl?: string;
   supabasePublishableKey?: string;
   supabaseAnonKey?: string;
@@ -136,7 +137,7 @@ export function resolveAuthConfiguration(environment: AuthEnvironment): AuthConf
     : null;
 
   if (requestedMode === 'demo') {
-    if (fixtureEnabled) {
+    if (fixtureEnabled || environment.allowPreviewDemo === 'true') {
       return {
         mode: 'demo',
         demoLoginAvailable: true,
@@ -148,7 +149,7 @@ export function resolveAuthConfiguration(environment: AuthEnvironment): AuthConf
       mode: 'unavailable',
       demoLoginAvailable: false,
       canSignUp: false,
-      configurationNotice: 'Demo mode was requested, but the development-only fixture is disabled in this build.',
+      configurationNotice: 'Demo mode was requested, but the fixture is disabled in this build.',
     };
   }
 
@@ -214,6 +215,7 @@ export function getBuildAuthEnvironment(): AuthEnvironment {
     // Expo statically inlines only direct EXPO_PUBLIC property references.
     backendMode: process.env.EXPO_PUBLIC_BACKEND_MODE,
     demoAuth: process.env.EXPO_PUBLIC_DEMO_AUTH,
+    allowPreviewDemo: process.env.EXPO_PUBLIC_ALLOW_PREVIEW_DEMO,
     supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL,
     supabasePublishableKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,

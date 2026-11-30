@@ -9,8 +9,8 @@ Expo Router + React Native + TypeScript. This remains a local prototype, not a p
 - **Visible demo state:** every `AppShell` screen shows a `DEMO MODE · SYNTHETIC FIXTURES` banner. Discover labels made-up people as fictional; the demo repository makes no Supabase/fetch calls.
 - **Optional local Supabase:** typed queries read a small versioned catalogue only. Static catalogue tables are RLS-enabled/read-only to `anon` and `authenticated`; synthetic members are separate from auth users and private `profiles`.
 - **WelcomeFlow**, **AuthMethodPicker**, **SignIn**, and **SignUp** routes follow the supplied screenshot hierarchy. Phone/SMS OTP and school verification are not implemented.
-- **Local-only auth:** local Supabase email/password is available only with a local URL and public anon/publishable key; otherwise the development-only synthetic fixture is used. Hosted Supabase URLs and service-role/secret keys are rejected.
-- **Session lifecycle:** native Supabase sessions use Expo SecureStore. The browser preview refuses Supabase endpoints and stores the development fixture marker in localStorage. Supabase refresh pauses in the background and resumes on foreground. Sign-out clears the local session.
+- **Local-only auth:** local Supabase email/password is available only with a local URL and public anon/publishable key; otherwise the synthetic fixture is used in development or an explicitly opted-in preview build. Hosted Supabase URLs and service-role/secret keys are rejected.
+- **Session lifecycle:** native Supabase sessions use Expo SecureStore. The browser preview refuses Supabase endpoints and stores the development fixture marker in localStorage. Supabase refresh pauses in the background and resumes on foreground. Sign-out clears the local session and local account data.
 - **Route and profile boundary:** signed-out tabs are redirected, and the minimal `profiles.user_id` read relies on owner-only RLS. Profile/auth data remains separate from the demo catalogue.
 - Accessible loading, validation, bad-credential, offline/retry, empty, and backend-unavailable states. Raw provider/SQL error text is not displayed or logged.
 
@@ -25,7 +25,11 @@ npm run check
 EXPO_PUBLIC_BACKEND_MODE=demo npm run web -- --host lan
 ```
 
-Install JavaScript dependencies once; after that, the demo data and synthetic fixture account require no internet or Supabase service at runtime. Use **Continue as synthetic demo account**, then open **My Space** to sign out. Relaunching the development app restores the local fixture session and campus filter. An Expo development preview still serves its bundle from the local development computer; no external backend is called.
+Install JavaScript dependencies once; after that, the demo data and synthetic fixture account require no internet or Supabase service at runtime. Use **Continue as synthetic demo account**, then open **My Space** to sign out. Relaunching the development app restores the local fixture session and campus filter until sign-out. An Expo development preview still serves its bundle from the local development computer; no external backend is called.
+
+For a dedicated offline release preview, set both `EXPO_PUBLIC_BACKEND_MODE=demo` and `EXPO_PUBLIC_ALLOW_PREVIEW_DEMO=true` at bundle time. The banner remains visible and all fixtures are synthetic. Without the explicit preview flag, a release bundle requesting demo fails closed. Never use that flag for a production build; Expo public environment values are embedded in the bundle, not secrets.
+
+Native session credentials and the demo session marker use SecureStore. Larger non-secret local state uses AsyncStorage 2.2.0 (the version bundled in Expo SDK 58's compatibility manifest), with localStorage on web. AsyncStorage is persistent but **not encrypted**: use synthetic data only in demo/preview builds. Sign-out and demo account deletion remove local account state, including drafts. This does not migrate data from earlier SecureStore-based demo installs.
 
 ## Optional local Supabase
 
@@ -69,7 +73,7 @@ npm run check
 EXPO_PUBLIC_BACKEND_MODE=demo npx expo export --platform web
 ```
 
-The export is a bundle check; interactive demo auth is intentionally gated by `__DEV__` and should be exercised through the development server. Automated tests cover explicit demo-mode selection, offline fixture reads, local campus preference persistence, safe local Supabase parsing, accessible Discover filters and retry state, session behavior, route gating, and auth error mapping. They do not substitute for Supabase pgTAP or Android/device screen-reader testing.
+The export is a bundle check; interactive demo auth is gated by `__DEV__` unless the explicit release-preview opt-in is set. Automated tests cover explicit demo-mode selection, offline fixture reads, local campus preference persistence, safe local Supabase parsing, accessible Discover filters and retry state, session behavior, route gating, and auth error mapping. They do not substitute for Supabase pgTAP or Android/device screen-reader testing.
 
 ## Day 14 clean setup and current validation
 

@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type KeyValueStorage = {
   getItem(key: string): Promise<string | null>;
@@ -31,3 +32,6 @@ const nativeSecureStorage: KeyValueStorage = {
 
 /** Supabase refresh tokens and the demo's non-secret session marker are persisted locally only. */
 export const authStorage: KeyValueStorage = Platform.OS === 'web' ? browserStorage : nativeSecureStorage;
+
+/** Non-secret app state may exceed SecureStore's native value limit. */
+export const appDataStorage: KeyValueStorage = Platform.OS === 'web' ? browserStorage : AsyncStorage;

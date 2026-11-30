@@ -1,11 +1,11 @@
 import { resolveAuthConfiguration, getBuildAuthEnvironment } from '@/src/auth/config';
-import { DemoAuthRepository } from '@/src/auth/demoAuthRepository';
+import { DEMO_SESSION_KEY, DemoAuthRepository } from '@/src/auth/demoAuthRepository';
 import { createLocalSupabaseClient, LocalSupabaseAuthRepository } from '@/src/auth/localSupabaseRepository';
 import { UnavailableAuthRepository } from '@/src/auth/unavailableAuthRepository';
-import { authStorage, type KeyValueStorage } from '@/src/auth/storage';
+import { appDataStorage, authStorage, type KeyValueStorage } from '@/src/auth/storage';
 import type { AuthEnvironment } from '@/src/auth/config';
 import type { AuthRepository } from '@/src/auth/types';
-import { DemoBackendRepository } from '@/src/backend/demoRepository';
+import { SELECTED_CAMPUS_KEY, DemoBackendRepository } from '@/src/backend/demoRepository';
 import { LocalSupabaseBackendRepository } from '@/src/backend/localSupabaseRepository';
 import { UnavailableBackendRepository } from '@/src/backend/unavailableRepository';
 import type { BackendRepository } from '@/src/backend/types';
@@ -17,6 +17,7 @@ import { DemoProfileRepository } from '@/src/profile/demoRepository';
 import { LocalSupabaseProfileRepository } from '@/src/profile/localSupabaseRepository';
 import { UnavailableProfileRepository } from '@/src/profile/unavailableRepository';
 import type { ProfileRepository } from '@/src/profile/types';
+import { clearUgcComposerDraft } from '@/src/ugc/draftStorage';
 import { DemoUgcRepository } from '@/src/ugc/demoRepository';
 import { LocalSupabaseUgcRepository } from '@/src/ugc/localSupabaseRepository';
 import { UnavailableUgcRepository } from '@/src/ugc/unavailableRepository';
@@ -52,20 +53,32 @@ export type RuntimeRepositories = {
 export function createRuntimeRepositories(
   environment: AuthEnvironment = getBuildAuthEnvironment(),
   storage: KeyValueStorage = authStorage,
+  dataStorage: KeyValueStorage = appDataStorage,
 ): RuntimeRepositories {
+  // Existing repositories check the session marker; route only that key to secure storage.
+  const demoStorage: KeyValueStorage = {
+    getItem: (key) => (key === DEMO_SESSION_KEY ? storage : dataStorage).getItem(key),
+    setItem: (key, value) => (key === DEMO_SESSION_KEY ? storage : dataStorage).setItem(key, value),
+    removeItem: (key) => (key === DEMO_SESSION_KEY ? storage : dataStorage).removeItem(key),
+  };
   const configuration = resolveAuthConfiguration(environment);
 
   if (configuration.mode === 'local-supabase') {
     const client = createLocalSupabaseClient(configuration.url, configuration.clientKey, storage);
+    const clearLocalData = async () => {
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      if (data.session) await clearUgcComposerDraft(dataStorage, data.session.user.id);
+      await dataStorage.removeItem(SELECTED_CAMPUS_KEY);
+    };
+    const localAuth = new LocalSupabaseAuthRepository(
+      client, configuration.canSignUp, configuration.configurationNotice, clearLocalData,
+    );
     return {
-      authRepository: new LocalSupabaseAuthRepository(
-        client,
-        configuration.canSignUp,
-        configuration.configurationNotice,
-      ),
+      authRepository: localAuth,
       backendRepository: new LocalSupabaseBackendRepository(
         client,
-        storage,
+        dataStorage,
         configuration.configurationNotice,
       ),
       onboardingRepository: new LocalSupabaseOnboardingRepository(
@@ -75,6 +88,7 @@ export function createRuntimeRepositories(
       profileRepository: new LocalSupabaseProfileRepository(
         client,
         configuration.configurationNotice,
+        () => localAuth.signOut(),
       ),
       ugcRepository: new LocalSupabaseUgcRepository(client),
       connectionsRepository: new LocalSupabaseConnectionsRepository(client),
@@ -86,25 +100,25 @@ export function createRuntimeRepositories(
   }
 
   if (configuration.mode === 'demo') {
-    const onboardingRepository = new DemoOnboardingRepository(storage, configuration.configurationNotice);
-    const connectionsRepository = new DemoConnectionsRepository(storage);
-    const ugcRepository = new DemoUgcRepository(storage);
+    const onboardingRepository = new DemoOnboardingRepository(demoStorage, configuration.configurationNotice);
+    const connectionsRepository = new DemoConnectionsRepository(demoStorage);
+    const ugcRepository = new DemoUgcRepository(demoStorage);
     const profileRepository = new DemoProfileRepository(
-      storage,
+      demoStorage,
       onboardingRepository,
       configuration.configurationNotice,
       () => ugcRepository.clearLocalData(),
     );
     return {
-      authRepository: new DemoAuthRepository(storage, true, configuration.configurationNotice),
-      backendRepository: new DemoBackendRepository(storage, configuration.configurationNotice),
+      authRepository: new DemoAuthRepository(storage, true, configuration.configurationNotice, () => profileRepository.deleteMyAccount()),
+      backendRepository: new DemoBackendRepository(demoStorage, configuration.configurationNotice),
       onboardingRepository,
       profileRepository,
       ugcRepository,
       connectionsRepository,
-      safetyRepository: new DemoSafetyRepository(storage),
-      chatRepository: new DemoChatRepository(storage, connectionsRepository),
-      notificationsRepository: new DemoNotificationsRepository(storage),
+      safetyRepository: new DemoSafetyRepository(demoStorage),
+      chatRepository: new DemoChatRepository(demoStorage, connectionsRepository),
+      notificationsRepository: new DemoNotificationsRepository(demoStorage),
     };
   }
 
