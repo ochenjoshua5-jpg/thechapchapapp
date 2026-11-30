@@ -1,9 +1,15 @@
 import type { KeyValueStorage } from '@/src/auth/storage';
 import { DEMO_SESSION_KEY, DEMO_USER_ID } from '@/src/auth/demoAuthRepository';
 import { SELECTED_CAMPUS_KEY } from '@/src/backend/demoRepository';
+import { DEMO_CHAT_STORAGE_KEY } from '@/src/chat/demoRepository';
+import { DEMO_CONNECTIONS_STORAGE_KEY } from '@/src/connections/demoStorage';
+import { DEMO_NOTIFICATIONS_STORAGE_KEY } from '@/src/notifications/demoData';
 import { createInitialOnboardingState } from '@/src/onboarding/validation';
 import { DEMO_ONBOARDING_KEY_PREFIX } from '@/src/onboarding/demoRepository';
 import { DemoProfileRepository, DEMO_PROFILE_KEY_PREFIX } from '@/src/profile/demoRepository';
+import { DEMO_SAFETY_STORAGE_KEY } from '@/src/safety/demoRepository';
+import { DEMO_UGC_STORAGE_KEY, DemoUgcRepository } from '@/src/ugc/demoRepository';
+import { getUgcComposerDraftKey } from '@/src/ugc/draftStorage';
 import type { OnboardingRepository } from '@/src/onboarding/types';
 
 class MemoryStorage implements KeyValueStorage {
@@ -81,20 +87,53 @@ describe('local demo profile repository', () => {
     expect(storage.values.has(`${DEMO_PROFILE_KEY_PREFIX}${DEMO_USER_ID}`)).toBe(true);
   });
 
-  it('deletes demo profile, onboarding, campus filter, and the local demo session', async () => {
+  it('deletes all local demo account data, including a loaded UGC cache and composer draft', async () => {
     const storage = new MemoryStorage();
     await storage.setItem(DEMO_SESSION_KEY, DEMO_USER_ID);
     await storage.setItem(`${DEMO_PROFILE_KEY_PREFIX}${DEMO_USER_ID}`, JSON.stringify({ local: 'profile' }));
     await storage.setItem(`${DEMO_ONBOARDING_KEY_PREFIX}${DEMO_USER_ID}`, JSON.stringify({ local: 'onboarding' }));
     await storage.setItem(SELECTED_CAMPUS_KEY, 'bweyogerere');
-    const repository = new DemoProfileRepository(storage, makeOnboardingRepository());
+    await storage.setItem(DEMO_SAFETY_STORAGE_KEY, JSON.stringify({ local: 'report and block state' }));
+    await storage.setItem(DEMO_CONNECTIONS_STORAGE_KEY, JSON.stringify({ local: 'connection state' }));
+    await storage.setItem(DEMO_CHAT_STORAGE_KEY, JSON.stringify({ local: 'synthetic messages' }));
+    await storage.setItem(DEMO_NOTIFICATIONS_STORAGE_KEY, JSON.stringify({ local: 'read notice state' }));
+    const composerDraftKey = getUgcComposerDraftKey(DEMO_USER_ID)!;
+    const otherUserDraftKey = getUgcComposerDraftKey('another-local-user')!;
+    await storage.setItem(composerDraftKey, JSON.stringify({ local: 'private draft' }));
+    await storage.setItem(otherUserDraftKey, JSON.stringify({ local: 'another user draft' }));
+
+    const ugcRepository = new DemoUgcRepository(storage);
+    await ugcRepository.createPost({
+      body: 'A private local demo submission.',
+      idempotencyKey: '00000000-0000-4000-8000-000000000111',
+    });
+    await expect(ugcRepository.getMySubmissions()).resolves.toHaveLength(1);
+    const repository = new DemoProfileRepository(
+      storage,
+      makeOnboardingRepository(),
+      null,
+      () => ugcRepository.clearLocalData(),
+    );
 
     await repository.deleteMyAccount();
 
-    expect(storage.values.has(`${DEMO_PROFILE_KEY_PREFIX}${DEMO_USER_ID}`)).toBe(false);
-    expect(storage.values.has(`${DEMO_ONBOARDING_KEY_PREFIX}${DEMO_USER_ID}`)).toBe(false);
-    expect(storage.values.has(SELECTED_CAMPUS_KEY)).toBe(false);
-    expect(storage.values.has(DEMO_SESSION_KEY)).toBe(false);
+    const accountDataKeys = [
+      `${DEMO_PROFILE_KEY_PREFIX}${DEMO_USER_ID}`,
+      `${DEMO_ONBOARDING_KEY_PREFIX}${DEMO_USER_ID}`,
+      SELECTED_CAMPUS_KEY,
+      DEMO_SESSION_KEY,
+      DEMO_UGC_STORAGE_KEY,
+      DEMO_SAFETY_STORAGE_KEY,
+      DEMO_CONNECTIONS_STORAGE_KEY,
+      DEMO_CHAT_STORAGE_KEY,
+      DEMO_NOTIFICATIONS_STORAGE_KEY,
+      composerDraftKey,
+    ];
+    for (const key of accountDataKeys) {
+      expect(storage.values.has(key)).toBe(false);
+    }
+    expect(storage.values.has(otherUserDraftKey)).toBe(true);
+    await expect(ugcRepository.getMySubmissions()).resolves.toEqual([]);
     await expect(repository.getMyProfile()).rejects.toMatchObject({ code: 'NOT_AUTHENTICATED' });
   });
 

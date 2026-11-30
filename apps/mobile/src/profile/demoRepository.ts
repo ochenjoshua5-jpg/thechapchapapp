@@ -1,11 +1,17 @@
 import { DEMO_SESSION_KEY, DEMO_USER_ID } from '@/src/auth/demoAuthRepository';
 import type { KeyValueStorage } from '@/src/auth/storage';
 import { SELECTED_CAMPUS_KEY } from '@/src/backend/demoRepository';
+import { DEMO_CHAT_STORAGE_KEY } from '@/src/chat/demoRepository';
+import { DEMO_CONNECTIONS_STORAGE_KEY } from '@/src/connections/demoStorage';
+import { DEMO_NOTIFICATIONS_STORAGE_KEY } from '@/src/notifications/demoData';
 import { DEMO_ONBOARDING_KEY_PREFIX } from '@/src/onboarding/demoRepository';
 import type { OnboardingRepository } from '@/src/onboarding/types';
 import { ProfileFailure, profileDeleteUnavailableFailure } from '@/src/profile/errors';
 import { mergeProfileUpdate, parseMyProfile } from '@/src/profile/validation';
 import type { MyProfile, ProfileRepository, ProfileUpdate } from '@/src/profile/types';
+import { DEMO_SAFETY_STORAGE_KEY } from '@/src/safety/demoRepository';
+import { clearUgcComposerDraft } from '@/src/ugc/draftStorage';
+import { DEMO_UGC_STORAGE_KEY } from '@/src/ugc/demoRepository';
 
 export const DEMO_PROFILE_KEY_PREFIX = 'chapchap.profile.v1.';
 
@@ -17,6 +23,7 @@ export class DemoProfileRepository implements ProfileRepository {
     private readonly storage: KeyValueStorage,
     private readonly onboardingRepository: OnboardingRepository,
     readonly configurationNotice: string | null = null,
+    private readonly clearDemoUgcState: (() => Promise<void>) | null = null,
   ) {}
 
   async getMyProfile(): Promise<MyProfile> {
@@ -63,6 +70,17 @@ export class DemoProfileRepository implements ProfileRepository {
       await this.storage.removeItem(this.profileKey(userId));
       await this.storage.removeItem(`${DEMO_ONBOARDING_KEY_PREFIX}${userId}`);
       await this.storage.removeItem(SELECTED_CAMPUS_KEY);
+      await this.storage.removeItem(DEMO_SAFETY_STORAGE_KEY);
+      await this.storage.removeItem(DEMO_CONNECTIONS_STORAGE_KEY);
+      await this.storage.removeItem(DEMO_CHAT_STORAGE_KEY);
+      await this.storage.removeItem(DEMO_NOTIFICATIONS_STORAGE_KEY);
+      await clearUgcComposerDraft(this.storage, userId);
+      if (this.clearDemoUgcState) {
+        await this.clearDemoUgcState();
+      } else {
+        await this.storage.removeItem(DEMO_UGC_STORAGE_KEY);
+      }
+      // Remove the session last so a failed cleanup cannot look like a completed deletion.
       await this.storage.removeItem(DEMO_SESSION_KEY);
     } catch {
       throw profileDeleteUnavailableFailure();
