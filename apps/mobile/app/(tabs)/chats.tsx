@@ -9,14 +9,18 @@ export default function ChatsRoute() {
   const router = useRouter();
   const { mode, session } = useAuth();
   const [refreshKey, setRefreshKey] = useState(0);
+  const [isFocused, setIsFocused] = useState(false);
 
   useFocusEffect(useCallback(() => {
+    setIsFocused(true);
     setRefreshKey((current) => current + 1);
+    return () => setIsFocused(false);
   }, []));
 
   return (
     <ChatScreen
       isDemoSession={session?.isDemo === true}
+      isFocused={isFocused}
       mode={mode}
       onOpenConnections={() => router.push('/mukwanos')}
       refreshKey={refreshKey}

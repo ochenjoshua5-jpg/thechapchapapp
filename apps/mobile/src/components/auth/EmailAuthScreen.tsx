@@ -1,7 +1,7 @@
 import { Eye, EyeOff } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AuthFailure, useAuth } from '@/src/auth';
 import { getSafeErrorMessage } from '@/src/auth/errors';
@@ -108,7 +108,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
 
   return (
     <AuthLayout onBack={() => router.back()} step={2} title={title}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.form}>
+      <View style={styles.form}>
         <View style={styles.intro}>
           <Text accessibilityRole="header" style={styles.heading}>{isSignUp ? 'Start with your email' : 'Welcome back'}</Text>
           <Text style={styles.subheading}>
@@ -215,7 +215,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
             <Text style={styles.linkText}>{auth.canSignUp ? 'Create a local test account' : 'New account creation is gated'}</Text>
           </Pressable>
         )}
-      </KeyboardAvoidingView>
+      </View>
     </AuthLayout>
   );
 }

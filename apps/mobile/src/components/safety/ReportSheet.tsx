@@ -2,6 +2,8 @@ import { Flag, LockKeyhole, ShieldCheck } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   Modal,
   Pressable,
   ScrollView,
@@ -10,6 +12,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/src/components/Button';
 import { SafetyFailure } from '@/src/safety/errors';
@@ -48,6 +51,7 @@ export function ReportSheet({
   onClose,
   onSubmitted,
 }: ReportSheetProps) {
+  const insets = useSafeAreaInsets();
   const [category, setCategory] = useState<SafetyReportCategory | null>(null);
   const [details, setDetails] = useState('');
   const [capabilityState, setCapabilityState] = useState<{ key: string; canBlock: boolean } | null>(null);
@@ -118,144 +122,148 @@ export function ReportSheet({
       visible={visible}
     >
       <View style={styles.backdrop}>
-        <View accessibilityViewIsModal style={styles.sheet} testID="safety-report-sheet">
-          <View style={styles.handle} />
-          {outcome ? (
-            <ScrollView contentContainerStyle={styles.outcomeContent} showsVerticalScrollIndicator={false}>
-              <View style={styles.outcomeIcon}>
-                <ShieldCheck color="#287A65" size={26} strokeWidth={2.2} />
-              </View>
-              <Text style={styles.eyebrow}>SAFETY CENTRE</Text>
-              <Text accessibilityRole="header" style={styles.title}>Report recorded</Text>
-              <Text style={styles.outcomeStatus}>Status: Open</Text>
-              <Text style={styles.body}>
-                Your report is private. The person you reported cannot see who sent it or your report details.
-              </Text>
-              {outcome.blocked ? (
-                <Text style={styles.outcomeBlock}>
-                  The person is also blocked. Their content is filtered from Discover and Feed, and blocked connections are unavailable.
-                </Text>
-              ) : null}
-              <Text style={styles.disclaimer}>
-                This build has no staffed review schedule, so no response time is promised. It is not an emergency service.
-              </Text>
-              {mode === 'demo' ? (
-                <Text style={styles.disclaimer}>Demo reports stay on this device; they are not sent to a moderator.</Text>
-              ) : null}
-              <Button onPress={resetAndClose} variant="primary">Done</Button>
-            </ScrollView>
-          ) : (
-            <ScrollView
-              contentContainerStyle={styles.formContent}
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-            >
-              <View style={styles.headingRow}>
-                <View style={styles.iconCircle}><Flag color="#A43E62" size={22} strokeWidth={2.2} /></View>
-                <Pressable accessibilityRole="button" accessibilityLabel="Close report sheet" onPress={resetAndClose} style={styles.closeButton}>
-                  <Text style={styles.closeText}>×</Text>
-                </Pressable>
-              </View>
-              <Text style={styles.eyebrow}>COMMUNITY SAFETY</Text>
-              <Text accessibilityRole="header" style={styles.title}>Report {target?.label ?? 'this item'}</Text>
-              <Text style={styles.body}>
-                Choose the reason that best describes the concern. Please do not include private contact, school ID, or emergency details.
-              </Text>
-
-              <View accessibilityRole="radiogroup" style={styles.reasonList}>
-                {reportReasons.map((reason) => {
-                  const selected = category === reason.value;
-                  return (
-                    <Pressable
-                      key={reason.value}
-                      accessibilityLabel={`${reason.label}. ${reason.detail}`}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: selected, disabled: isSubmitting }}
-                      disabled={isSubmitting}
-                      onPress={() => setCategory(reason.value)}
-                      style={[styles.reasonRow, selected && styles.reasonSelected]}
-                      testID={`report-reason-${reason.value}`}
-                    >
-                      <View style={styles.reasonCopy}>
-                        <Text style={[styles.reasonTitle, selected && styles.reasonTitleSelected]}>{reason.label}</Text>
-                        <Text style={styles.reasonDetail}>{reason.detail}</Text>
-                      </View>
-                      <View style={[styles.radio, selected && styles.radioSelected]}>
-                        {selected ? <View style={styles.radioDot} /> : null}
-                      </View>
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              <View style={styles.detailsHeader}>
-                <Text style={styles.fieldLabel}>Additional details (optional)</Text>
-                <Text style={styles.characterCount}>{Array.from(details).length}/500</Text>
-              </View>
-              <TextInput
-                accessibilityLabel="Additional report details"
-                editable={!isSubmitting}
-                maxLength={500}
-                multiline
-                onChangeText={setDetails}
-                placeholder="Share only what is needed to explain the concern."
-                placeholderTextColor="#888391"
-                style={styles.detailsInput}
-                textAlignVertical="top"
-                value={details}
-              />
-
-              {checkingCapabilities ? (
-                <View style={styles.capabilityRow}>
-                  <ActivityIndicator color="#7049D8" size="small" />
-                  <Text style={styles.reasonDetail}>Checking block options…</Text>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardArea} testID="report-keyboard-avoiding">
+          <View accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 20) }]} testID="safety-report-sheet">
+            <View style={styles.handle} />
+            {outcome ? (
+              <ScrollView contentContainerStyle={styles.outcomeContent} showsVerticalScrollIndicator={false}>
+                <View style={styles.outcomeIcon}>
+                  <ShieldCheck color="#287A65" size={26} strokeWidth={2.2} />
                 </View>
-              ) : canBlock ? (
-                <Pressable
-                  accessibilityLabel="Also block this person"
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: blockSubject, disabled: isSubmitting }}
-                  disabled={isSubmitting}
-                  onPress={() => setBlockSubject((current) => !current)}
-                  style={styles.blockOption}
-                  testID="report-block-option"
-                >
-                  <View style={[styles.checkbox, blockSubject && styles.checkboxSelected]}>
-                    {blockSubject ? <Text style={styles.checkboxMark}>✓</Text> : null}
-                  </View>
-                  <View style={styles.reasonCopy}>
-                    <Text style={styles.reasonTitle}>Also block this person</Text>
-                    <Text style={styles.reasonDetail}>Their content will be filtered from Discover and Feed. Connections are cleared.</Text>
-                  </View>
-                </Pressable>
-              ) : null}
-
-              <View style={styles.privacyNote}>
-                <LockKeyhole color="#5F47B9" size={17} />
-                <Text style={styles.privacyText}>Only you can see your report status. The person you report cannot see your identity or evidence.</Text>
-              </View>
-              <Text style={styles.disclaimer}>No staffed review schedule is configured in this build. No response time is promised.</Text>
-              {mode === 'demo' ? <Text style={styles.disclaimer}>Demo reports are saved on this device only.</Text> : null}
-              {failure ? <Text accessibilityRole="alert" style={styles.errorText}>{failure}</Text> : null}
-              <Button
-                accessibilityLabel="Submit report"
-                disabled={!category || isSubmitting || checkingCapabilities}
-                loading={isSubmitting}
-                onPress={() => void submit()}
-                variant="primary"
+                <Text style={styles.eyebrow}>SAFETY CENTRE</Text>
+                <Text accessibilityRole="header" style={styles.title}>Report recorded</Text>
+                <Text style={styles.outcomeStatus}>Status: Open</Text>
+                <Text style={styles.body}>
+                  Your report is private. The person you reported cannot see who sent it or your report details.
+                </Text>
+                {outcome.blocked ? (
+                  <Text style={styles.outcomeBlock}>
+                    The person is also blocked. Their content is filtered from Discover and Feed, and blocked connections are unavailable.
+                  </Text>
+                ) : null}
+                <Text style={styles.disclaimer}>
+                  This build has no staffed review schedule, so no response time is promised. It is not an emergency service.
+                </Text>
+                {mode === 'demo' ? (
+                  <Text style={styles.disclaimer}>Demo reports stay on this device; they are not sent to a moderator.</Text>
+                ) : null}
+                <Button onPress={resetAndClose} variant="primary">Done</Button>
+              </ScrollView>
+            ) : (
+              <ScrollView
+                contentContainerStyle={styles.formContent}
+                testID="report-form-scroll"
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
               >
-                Submit report
-              </Button>
-              <Button disabled={isSubmitting} onPress={resetAndClose} variant="secondary">Cancel</Button>
-            </ScrollView>
-          )}
-        </View>
+                <View style={styles.headingRow}>
+                  <View style={styles.iconCircle}><Flag color="#A43E62" size={22} strokeWidth={2.2} /></View>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Close report sheet" onPress={resetAndClose} style={styles.closeButton}>
+                    <Text style={styles.closeText}>×</Text>
+                  </Pressable>
+                </View>
+                <Text style={styles.eyebrow}>COMMUNITY SAFETY</Text>
+                <Text accessibilityRole="header" style={styles.title}>Report {target?.label ?? 'this item'}</Text>
+                <Text style={styles.body}>
+                  Choose the reason that best describes the concern. Please do not include private contact, school ID, or emergency details.
+                </Text>
+
+                <View accessibilityRole="radiogroup" style={styles.reasonList}>
+                  {reportReasons.map((reason) => {
+                    const selected = category === reason.value;
+                    return (
+                      <Pressable
+                        key={reason.value}
+                        accessibilityLabel={`${reason.label}. ${reason.detail}`}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: selected, disabled: isSubmitting }}
+                        disabled={isSubmitting}
+                        onPress={() => setCategory(reason.value)}
+                        style={[styles.reasonRow, selected && styles.reasonSelected]}
+                        testID={`report-reason-${reason.value}`}
+                      >
+                        <View style={styles.reasonCopy}>
+                          <Text style={[styles.reasonTitle, selected && styles.reasonTitleSelected]}>{reason.label}</Text>
+                          <Text style={styles.reasonDetail}>{reason.detail}</Text>
+                        </View>
+                        <View style={[styles.radio, selected && styles.radioSelected]}>
+                          {selected ? <View style={styles.radioDot} /> : null}
+                        </View>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
+                <View style={styles.detailsHeader}>
+                  <Text style={styles.fieldLabel}>Additional details (optional)</Text>
+                  <Text style={styles.characterCount}>{Array.from(details).length}/500</Text>
+                </View>
+                <TextInput
+                  accessibilityLabel="Additional report details"
+                  editable={!isSubmitting}
+                  maxLength={500}
+                  multiline
+                  onChangeText={setDetails}
+                  placeholder="Share only what is needed to explain the concern."
+                  placeholderTextColor="#888391"
+                  style={styles.detailsInput}
+                  textAlignVertical="top"
+                  value={details}
+                />
+
+                {checkingCapabilities ? (
+                  <View style={styles.capabilityRow}>
+                    <ActivityIndicator color="#7049D8" size="small" />
+                    <Text style={styles.reasonDetail}>Checking block options…</Text>
+                  </View>
+                ) : canBlock ? (
+                  <Pressable
+                    accessibilityLabel="Also block this person"
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: blockSubject, disabled: isSubmitting }}
+                    disabled={isSubmitting}
+                    onPress={() => setBlockSubject((current) => !current)}
+                    style={styles.blockOption}
+                    testID="report-block-option"
+                  >
+                    <View style={[styles.checkbox, blockSubject && styles.checkboxSelected]}>
+                      {blockSubject ? <Text style={styles.checkboxMark}>✓</Text> : null}
+                    </View>
+                    <View style={styles.reasonCopy}>
+                      <Text style={styles.reasonTitle}>Also block this person</Text>
+                      <Text style={styles.reasonDetail}>Their content will be filtered from Discover and Feed. Connections are cleared.</Text>
+                    </View>
+                  </Pressable>
+                ) : null}
+
+                <View style={styles.privacyNote}>
+                  <LockKeyhole color="#5F47B9" size={17} />
+                  <Text style={styles.privacyText}>Only you can see your report status. The person you report cannot see your identity or evidence.</Text>
+                </View>
+                <Text style={styles.disclaimer}>No staffed review schedule is configured in this build. No response time is promised.</Text>
+                {mode === 'demo' ? <Text style={styles.disclaimer}>Demo reports are saved on this device only.</Text> : null}
+                {failure ? <Text accessibilityRole="alert" style={styles.errorText}>{failure}</Text> : null}
+                <Button
+                  accessibilityLabel="Submit report"
+                  disabled={!category || isSubmitting || checkingCapabilities}
+                  loading={isSubmitting}
+                  onPress={() => void submit()}
+                  variant="primary"
+                >
+                  Submit report
+                </Button>
+                <Button disabled={isSubmitting} onPress={resetAndClose} variant="secondary">Cancel</Button>
+              </ScrollView>
+            )}
+          </View>
+        </KeyboardAvoidingView>
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  keyboardArea: { flex: 1, justifyContent: 'flex-end' },
   backdrop: {
     backgroundColor: 'rgba(21, 19, 41, 0.48)',
     flex: 1,

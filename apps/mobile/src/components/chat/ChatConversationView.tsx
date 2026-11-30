@@ -1,6 +1,6 @@
 import { ChevronLeft, UserRound } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
 import { DEMO_USER_ID } from '@/src/auth/demoAuthRepository';
 import { ChatFailure } from '@/src/chat/errors';
@@ -161,7 +161,7 @@ export function ChatConversationView({
   const renderedMessages = pendingMessage ? [...messages, pendingMessage] : messages;
 
   return (
-    <View style={styles.container} testID="chat-conversation">
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container} testID="chat-conversation">
       <View style={styles.header}>
         <Pressable accessibilityLabel="Back to Chats" accessibilityRole="button" onPress={onBack} style={styles.backButton}>
           <ChevronLeft color={designTokens.provisional.colors.foreground} size={24} />
@@ -228,7 +228,7 @@ export function ChatConversationView({
           />
         </>
       ) : null}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

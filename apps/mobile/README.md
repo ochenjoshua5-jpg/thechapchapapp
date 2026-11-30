@@ -31,6 +31,12 @@ For a dedicated offline release preview, set both `EXPO_PUBLIC_BACKEND_MODE=demo
 
 Native session credentials and the demo session marker use SecureStore. Larger non-secret local state uses AsyncStorage 2.2.0 (the version bundled in Expo SDK 58's compatibility manifest), with localStorage on web. AsyncStorage is persistent but **not encrypted**: use synthetic data only in demo/preview builds. Sign-out and demo account deletion remove local account state, including drafts. This does not migrate data from earlier SecureStore-based demo installs.
 
+## Android native preview configuration
+
+The preview application ID is `ug.chapchap.preview`, with Android version code 1 and adaptive icon assets. The SDK 58 prebuild handles Android edge-to-edge automatically; the removed `android.edgeToEdgeEnabled` option must not be added. The status bar defaults to dark icons on the light app background, while the dark auth screen selects light icons. Native soft input is configured to resize, and chat hides the tab bar while the keyboard is open. Location, camera, contacts, microphone, and media/storage permissions are explicitly blocked from manifest merges for this pilot.
+
+Public Expo config and unit tests do not prove the final merged manifest or physical-device keyboard/gesture layout. Inspect the manifest and test Android devices, screen sizes, navigation modes and keyboards when an APK is built.
+
 ## Optional local Supabase
 
 A local-only configuration and versioned migrations are provided in the repository root at `supabase/`. From the repository root, with a compatible free container runtime installed:
