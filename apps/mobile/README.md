@@ -1,4 +1,4 @@
-# ChapChap mobile — Day 3 offline backend + Day 4 auth foundation
+# ChapChap mobile — offline demo and Day 14 stabilization
 
 Expo Router + React Native + TypeScript. This remains a local prototype, not a production-ready student app.
 
@@ -71,11 +71,19 @@ EXPO_PUBLIC_BACKEND_MODE=demo npx expo export --platform web
 
 The export is a bundle check; interactive demo auth is intentionally gated by `__DEV__` and should be exercised through the development server. Automated tests cover explicit demo-mode selection, offline fixture reads, local campus preference persistence, safe local Supabase parsing, accessible Discover filters and retry state, session behavior, route gating, and auth error mapping. They do not substitute for Supabase pgTAP or Android/device screen-reader testing.
 
+## Day 14 clean setup and current validation
+
+On 2026-11-29, the documented clean setup was followed with `cp .env.example .env` and `npm ci --no-audit --no-fund` (1,234 packages installed). `npm run check` passed: TypeScript and ESLint passed, with 42 Jest suites / 220 tests passing. `EXPO_PUBLIC_BACKEND_MODE=demo npx expo export --platform web` passed. The local web development preview also started on port 8081 without cloud login; it is a development preview, not an Android build or end-to-end browser result.
+
+Supabase CLI 3.4.0 reports `supabase/config.toml` valid. `npx --yes supabase@3.4.0 start` is blocked because Docker and Podman are absent. No local database reset, migration execution, pgTAP/RLS test, or SQL allow/deny test ran; database access control remains unverified. No JDK/Android SDK/ADB/Gradle/device was available, so no APK or Android/Expo Go test was produced. Component tests cover small-width layout, offline/retry states, image-error fallbacks, accessibility roles/labels, and reduced motion, but hardware viewport, keyboard, screen-reader, and full click-through checks remain unverified.
+
+The fresh npm audit reported 11 moderate advisories in the full dependency tree and 3 moderate in the production-only tree; no high/critical advisory was listed at the chosen threshold. No dependency fix was applied because the suggested forced Expo 52 downgrade is incompatible with this SDK 58 app. Exact commands, secret/media scans, feature gates, and blockers are recorded in [`docs/DAY14_STABILIZATION.md`](../../docs/DAY14_STABILIZATION.md).
+
 ## Scope and security notes
 
 - ChapChap PRD v3 remains unlocated. The Day 3 fictional-member display names and campus/group catalogue are synthetic content explicitly scoped to demo cards; they are not real student records or new auth/profile fields. No school domain, student verification, age/consent, phone, or private profile field was inferred.
 - The screenshots contain phone/SMS and school-verification concepts. Those are intentionally not implemented: no paid SMS, fake OTP, email sender, verification badge, or claim that an account is a student.
-- `AuthSession` exposes only an internal user ID and a demo flag. The only private profile database column is `user_id`; do not expand it before PRD/privacy review.
-- `.env`/local Supabase env files and local/private seed files are ignored. The checked-in migration contains only public synthetic examples. Do not log passwords, session tokens, email addresses, service-role keys, SQL/provider errors, or private profile data.
-- Current dependency/security caveats from the SDK 58 baseline still need review: `npm audit` reports 11 moderate findings (no high/critical); `npm audit --omit=dev` reports 3 moderate findings in the Expo fingerprint/minimatch chain, with the rest in test tooling. npm's suggested Expo 52 downgrade is incompatible with this SDK 58 app and was not applied.
-- No Android SDK/JDK, ADB, Docker, Podman, or PostgreSQL client was available in this sandbox. Local Supabase migration/RLS execution, Android build, and device accessibility remain unverified.
+- `AuthSession` exposes only an internal user ID and a demo flag. The private `profiles` row contains the owner ID plus the allow-listed campus/onboarding/consent, display name, optional pronouns/bio, interests, visibility/preferences, and timestamps. The schema adds no email, phone, DOB, guardian contact, home address, photo URL, or coordinates; profile RLS and RPC authorization are statically defined but were not database-tested on Day 14.
+- `.env`/local Supabase env files and local/private seed files are ignored. The demo catalogue contains synthetic examples only. Do not log passwords, session tokens, email addresses, service-role keys, SQL/provider errors, or private profile data.
+- The Day 14 dependency audit found 11 moderate advisories in the full tree and 3 moderate in the production-only tree; no high/critical advisory was listed. npm's forced fix suggestion would downgrade Expo to 52.0.49, incompatible with this Expo 58 app, and was not applied. See [`docs/DAY14_STABILIZATION.md`](../../docs/DAY14_STABILIZATION.md) for the exact report and all limits.
+- Day 14 had no Android SDK/JDK, ADB, Gradle, Docker, Podman, PostgreSQL client, browser automation binary, or physical device. No local database reset, pgTAP/RLS execution, APK, Expo Go, or device accessibility test was completed. These remain validation blockers; do not treat the prototype as production-ready or store-approved.
