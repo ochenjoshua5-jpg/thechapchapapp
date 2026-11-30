@@ -4,7 +4,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { DEMO_CAMPUSES, DEMO_INTERESTS } from '@/src/backend/demoData';
 import { onboardingRepository } from '@/src/onboarding/runtime';
 import type { OnboardingRepository } from '@/src/onboarding/types';
-import { authStorage, type KeyValueStorage } from '@/src/auth/storage';
+import { appDataStorage, type KeyValueStorage } from '@/src/auth/storage';
 import { AppShell } from '@/src/components/AppShell';
 import { Button } from '@/src/components/Button';
 import { DailyQuestionCard } from '@/src/components/feed/DailyQuestionCard';
@@ -244,7 +244,7 @@ export function FeedScreen({
   repository = ugcRepository,
   backendMode = backendRepository.mode,
   onboarding = onboardingRepository,
-  storage = authStorage,
+  storage = appDataStorage,
   safety = safetyRepository,
 }: FeedScreenProps) {
   const [feedState, setFeedState] = useState<FeedState>(() => initialFeedState(repository));

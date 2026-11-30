@@ -51,7 +51,7 @@ describe('shared backend runtime selection', () => {
       isDevelopmentBuild: true,
       platform: 'android',
       backendMode: 'demo',
-    }, storage);
+    }, storage, storage);
 
     await repositories.ugcRepository.createPost({
       body: 'A private post for deletion coverage.',

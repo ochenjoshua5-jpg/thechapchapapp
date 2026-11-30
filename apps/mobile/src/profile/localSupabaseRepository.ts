@@ -38,6 +38,7 @@ export class LocalSupabaseProfileRepository implements ProfileRepository {
   constructor(
     private readonly client: SupabaseClient,
     readonly configurationNotice: string | null = null,
+    private readonly clearLocalSession: (() => Promise<void>) | null = null,
   ) {}
 
   async getMyProfile(): Promise<MyProfile> {
@@ -84,6 +85,7 @@ export class LocalSupabaseProfileRepository implements ProfileRepository {
       if (error || !data || typeof data !== 'object' || (data as { deleted?: unknown }).deleted !== true) {
         throw profileDeleteUnavailableFailure();
       }
+      if (this.clearLocalSession) await this.clearLocalSession();
     } catch (error) {
       if (error instanceof ProfileFailure) {
         throw error;

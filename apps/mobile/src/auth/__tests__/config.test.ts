@@ -76,6 +76,23 @@ describe('auth runtime configuration', () => {
     expect(configuration.demoLoginAvailable).toBe(false);
   });
 
+  it.each([undefined, 'false', 'TRUE', ' true '])('fails closed in release when preview opt-in is %s', (flag) => {
+    expect(resolveAuthConfiguration({
+      isDevelopmentBuild: false, platform: 'android', backendMode: 'demo', allowPreviewDemo: flag,
+    })).toMatchObject({ mode: 'unavailable', demoLoginAvailable: false });
+  });
+
+  it('permits a synthetic preview in release only for explicit demo mode', () => {
+    const release: AuthEnvironment = {
+      isDevelopmentBuild: false, platform: 'android', allowPreviewDemo: 'true',
+    };
+    expect(resolveAuthConfiguration({ ...release, backendMode: 'demo' }))
+      .toMatchObject({ mode: 'demo', demoLoginAvailable: true, canSignUp: false });
+    for (const backendMode of [undefined, 'local-supabase', 'unknown']) {
+      expect(resolveAuthConfiguration({ ...release, backendMode }).mode).toBe('unavailable');
+    }
+  });
+
   it('accepts only a local URL plus a public anon/publishable key', () => {
     const configuration = resolveAuthConfiguration({
       ...baseEnvironment,

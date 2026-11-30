@@ -20,9 +20,10 @@ export class DemoAuthRepository implements AuthRepository {
     private readonly storage: KeyValueStorage,
     enabled: boolean,
     configurationNotice: string | null = null,
+    private readonly clearAppData: (() => Promise<void>) | null = null,
   ) {
-    const isDevelopmentBuild = typeof __DEV__ !== 'undefined' && __DEV__;
-    this.enabled = enabled && isDevelopmentBuild;
+    // The runtime passes only the resolved, fail-closed configuration here.
+    this.enabled = enabled;
     this.demoLoginAvailable = this.enabled;
     this.configurationNotice = configurationNotice;
   }
@@ -61,6 +62,9 @@ export class DemoAuthRepository implements AuthRepository {
   }
 
   async signOut(): Promise<void> {
+    if (this.clearAppData && await this.storage.getItem(DEMO_SESSION_KEY) === DEMO_USER_ID) {
+      await this.clearAppData();
+    }
     await this.storage.removeItem(DEMO_SESSION_KEY);
     this.emit(null);
   }

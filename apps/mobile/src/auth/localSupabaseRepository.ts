@@ -35,6 +35,7 @@ export class LocalSupabaseAuthRepository implements AuthRepository {
     private readonly client: SupabaseClient,
     canSignUp: boolean,
     configurationNotice: string | null = null,
+    private readonly clearAppData: (() => Promise<void>) | null = null,
   ) {
     this.canSignUp = canSignUp && typeof __DEV__ !== 'undefined' && __DEV__;
     this.configurationNotice = configurationNotice;
@@ -105,6 +106,7 @@ export class LocalSupabaseAuthRepository implements AuthRepository {
 
   async signOut(): Promise<void> {
     try {
+      if (this.clearAppData) await this.clearAppData();
       const { error } = await this.client.auth.signOut({ scope: 'local' });
       if (error) {
         throw error;
