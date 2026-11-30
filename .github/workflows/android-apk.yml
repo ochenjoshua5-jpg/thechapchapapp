@@ -115,8 +115,22 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # ubuntu-24.04 runners ship with a preinstalled Android SDK
+      # (command-line tools + recent platforms/build-tools), so no extra
+      # setup action is needed. Just accept the licenses and make sure
+      # the SDK 36 platform used by RN 0.88 / Expo SDK 58 is present.
+      - name: Accept Android SDK licenses and ensure platform 36
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          sdkmanager_bin="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdkmanager_bin" ]; then sdkmanager_bin="$(command -v sdkmanager || true)"; fi
+          if [ -z "$sdkmanager_bin" ]; then
+            echo "::error::sdkmanager not found; runner image changed unexpectedly"; exit 1
+          fi
+          run_sdkmanager() { "$sdkmanager_bin" "$@" || sudo -E "$sdkmanager_bin" "$@"; }
+          yes | run_sdkmanager --licenses >/dev/null || true
+          run_sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          run_sdkmanager --list_installed
 
       - name: Set up Gradle caching
         uses: gradle/actions/setup-gradle@v4
