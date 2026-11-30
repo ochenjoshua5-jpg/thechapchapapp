@@ -88,12 +88,19 @@ export function createRuntimeRepositories(
   if (configuration.mode === 'demo') {
     const onboardingRepository = new DemoOnboardingRepository(storage, configuration.configurationNotice);
     const connectionsRepository = new DemoConnectionsRepository(storage);
+    const ugcRepository = new DemoUgcRepository(storage);
+    const profileRepository = new DemoProfileRepository(
+      storage,
+      onboardingRepository,
+      configuration.configurationNotice,
+      () => ugcRepository.clearLocalData(),
+    );
     return {
       authRepository: new DemoAuthRepository(storage, true, configuration.configurationNotice),
       backendRepository: new DemoBackendRepository(storage, configuration.configurationNotice),
       onboardingRepository,
-      profileRepository: new DemoProfileRepository(storage, onboardingRepository, configuration.configurationNotice),
-      ugcRepository: new DemoUgcRepository(storage),
+      profileRepository,
+      ugcRepository,
       connectionsRepository,
       safetyRepository: new DemoSafetyRepository(storage),
       chatRepository: new DemoChatRepository(storage, connectionsRepository),

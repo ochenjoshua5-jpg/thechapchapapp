@@ -4,6 +4,7 @@ import {
   UgcFailure,
   invalidUgcCursorFailure,
   invalidUgcInputFailure,
+  ugcUnavailableFailure,
 } from '@/src/ugc/errors';
 import type {
   CampusFeedItem,
@@ -301,6 +302,19 @@ export class DemoUgcRepository implements UgcRepository {
   private operationQueue: Promise<void> = Promise.resolve();
 
   constructor(private readonly storage: KeyValueStorage) {}
+
+  /** Clears both persisted UGC and this repository instance's in-memory account cache. */
+  async clearLocalData(): Promise<void> {
+    await this.runExclusive(async () => {
+      try {
+        await this.storage.removeItem(DEMO_UGC_STORAGE_KEY);
+      } catch {
+        throw ugcUnavailableFailure();
+      }
+      this.state = null;
+      this.loadPromise = null;
+    });
+  }
 
   async getCampusFeed(cursor: string | null = null, pageSize = 20): Promise<Page<CampusFeedItem>> {
     validatePageSize(pageSize);

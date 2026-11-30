@@ -1,6 +1,7 @@
 import { createRuntimeRepositories } from '@/src/backend/runtime';
+import { DEMO_SESSION_KEY, DEMO_USER_ID } from '@/src/auth/demoAuthRepository';
 import type { KeyValueStorage } from '@/src/auth/storage';
-import { DemoUgcRepository } from '@/src/ugc/demoRepository';
+import { DEMO_UGC_STORAGE_KEY, DemoUgcRepository } from '@/src/ugc/demoRepository';
 import { DemoConnectionsRepository } from '@/src/connections/demoRepository';
 import { DemoSafetyRepository } from '@/src/safety/demoRepository';
 import { DemoChatRepository } from '@/src/chat/demoRepository';
@@ -9,16 +10,18 @@ import { DemoNotificationsRepository } from '@/src/notifications/demoRepository'
 import { DisabledNotificationsRepository } from '@/src/notifications/disabledRepository';
 
 class MemoryStorage implements KeyValueStorage {
-  async getItem() {
-    return null;
+  readonly values = new Map<string, string>();
+
+  async getItem(key: string) {
+    return this.values.get(key) ?? null;
   }
 
-  async setItem() {
-    return undefined;
+  async setItem(key: string, value: string) {
+    this.values.set(key, value);
   }
 
-  async removeItem() {
-    return undefined;
+  async removeItem(key: string) {
+    this.values.delete(key);
   }
 }
 
@@ -39,6 +42,28 @@ describe('shared backend runtime selection', () => {
     expect(repositories.safetyRepository).toBeInstanceOf(DemoSafetyRepository);
     expect(repositories.chatRepository).toBeInstanceOf(DemoChatRepository);
     expect(repositories.notificationsRepository).toBeInstanceOf(DemoNotificationsRepository);
+  });
+
+  it('wires demo account deletion to clear a loaded UGC repository cache and its persisted store', async () => {
+    const storage = new MemoryStorage();
+    await storage.setItem(DEMO_SESSION_KEY, DEMO_USER_ID);
+    const repositories = createRuntimeRepositories({
+      isDevelopmentBuild: true,
+      platform: 'android',
+      backendMode: 'demo',
+    }, storage);
+
+    await repositories.ugcRepository.createPost({
+      body: 'A private post for deletion coverage.',
+      idempotencyKey: '00000000-0000-4000-8000-000000000112',
+    });
+    await expect(repositories.ugcRepository.getMySubmissions()).resolves.toHaveLength(1);
+
+    await repositories.profileRepository.deleteMyAccount();
+
+    expect(storage.values.has(DEMO_UGC_STORAGE_KEY)).toBe(false);
+    await expect(repositories.ugcRepository.getMySubmissions()).resolves.toEqual([]);
+    expect(storage.values.has(DEMO_SESSION_KEY)).toBe(false);
   });
 
   it('keeps local Supabase optional and selects the offline demo if local settings are missing', () => {

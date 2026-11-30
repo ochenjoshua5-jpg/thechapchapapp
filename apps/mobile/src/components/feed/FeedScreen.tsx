@@ -24,18 +24,15 @@ import type { BackendMode } from '@/src/backend/types';
 import type { UgcAuthorSubmission, UgcRepository, CampusFeedItem } from '@/src/ugc/types';
 import { UgcFailure } from '@/src/ugc/errors';
 import { createIdempotencyKey } from '@/src/ugc/idempotency';
+import { getUgcComposerDraftKey } from '@/src/ugc/draftStorage';
 import { backendRepository, safetyRepository, ugcRepository } from '@/src/backend/runtime';
 import { designTokens } from '@/src/theme/tokens';
 import { ReportSheet } from '@/src/components/safety/ReportSheet';
 import type { SafetyRepository, SafetyTarget } from '@/src/safety/types';
 
-export const UGC_COMPOSER_DRAFT_KEY_PREFIX = 'chapchap.ugc.composer.draft.v1.';
-const FEED_PAGE_SIZE = 20;
+export { getUgcComposerDraftKey, UGC_COMPOSER_DRAFT_KEY_PREFIX } from '@/src/ugc/draftStorage';
 
-export function getUgcComposerDraftKey(userId: string): string | null {
-  if (!userId || userId.trim().length === 0 || userId.length > 128) return null;
-  return `${UGC_COMPOSER_DRAFT_KEY_PREFIX}${encodeURIComponent(userId)}`;
-}
+const FEED_PAGE_SIZE = 20;
 
 type FeedState = {
   repository: UgcRepository;
