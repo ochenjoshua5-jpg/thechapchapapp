@@ -1,4 +1,5 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { BackHandler, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ChatFailure } from '@/src/chat/errors';
@@ -85,6 +86,41 @@ describe('chat screens', () => {
     await fireEvent.press(await findByRole('button', { name: 'Open Mukwanos' }));
     expect(onOpenConnections).toHaveBeenCalledTimes(1);
     expect(repository.listConversations).toHaveBeenCalledTimes(1);
+  });
+
+  it('handles Android back only for an open, focused conversation and removes the listener', async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
+    const remove = jest.fn();
+    let handler: Parameters<typeof BackHandler.addEventListener>[1] | undefined;
+    const add = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, listener) => {
+      handler = listener;
+      return { remove };
+    });
+    try {
+      const repository = makeMockRepository('demo', emptyThread);
+      repository.listConversations.mockResolvedValue([{
+        conversationId, peerUserId: emptyThread.peerUserId, displayName: emptyThread.displayName,
+        campusLabel: emptyThread.campusLabel, latestMessagePreview: null, updatedAt: '2026-11-29T10:00:00Z', hasUnread: false,
+      }]);
+      const screen = await renderSafe(<ChatScreen isDemoSession mode="demo" repository={repository} />);
+      expect(add).not.toHaveBeenCalled();
+      await fireEvent.press(await screen.findByRole('button', { name: 'Conversation with Ari Example' }));
+      expect(await screen.findByTestId('chat-conversation')).toBeTruthy();
+      expect(add).toHaveBeenCalledTimes(1);
+      await act(() => { expect(handler?.({ type: 'hardwareBackPress', timeStamp: 0 })).toBe(true); });
+      expect(screen.queryByTestId('chat-conversation')).toBeNull();
+      expect(await screen.findByRole('button', { name: 'Conversation with Ari Example' })).toBeTruthy();
+      expect(remove).toHaveBeenCalledTimes(1);
+      await fireEvent.press(screen.getByRole('button', { name: 'Conversation with Ari Example' }));
+      expect(add).toHaveBeenCalledTimes(2);
+      await screen.rerender(<SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 24, right: 0, bottom: 24, left: 0 } }}><ChatScreen isDemoSession isFocused={false} mode="demo" repository={repository} /></SafeAreaProvider>);
+      expect(remove).toHaveBeenCalledTimes(2);
+      await screen.unmount();
+    } finally {
+      add.mockRestore();
+      Object.defineProperty(Platform, 'OS', { configurable: true, value: originalOS });
+    }
   });
 
   it('shows a sending message and disables the composer until the save resolves', async () => {

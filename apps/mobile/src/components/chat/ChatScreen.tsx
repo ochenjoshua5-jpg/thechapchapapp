@@ -1,6 +1,6 @@
 import { LockKeyhole, Search } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type { AuthMode } from '@/src/auth/types';
 import { ChatFailure } from '@/src/chat/errors';
@@ -16,6 +16,7 @@ type ChatScreenProps = {
   isDemoSession: boolean;
   repository: ChatRepository;
   refreshKey?: number;
+  isFocused?: boolean;
   onOpenConnections?: () => void;
 };
 
@@ -40,6 +41,7 @@ export function ChatScreen({
   isDemoSession,
   repository,
   refreshKey = 0,
+  isFocused = true,
   onOpenConnections,
 }: ChatScreenProps) {
   const canOpenSyntheticChat = mode === 'demo' && isDemoSession && repository.mode === 'demo';
@@ -111,6 +113,15 @@ export function ChatScreen({
     setActiveConversationId(null);
     void loadConversations(false);
   }, [loadConversations]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !isFocused || !activeConversationId) return undefined;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      closeUnavailableConversation();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [activeConversationId, closeUnavailableConversation, isFocused]);
 
   return (
     <AppShell backendMode={mode} title="Chats" subtitle={canOpenSyntheticChat ? 'Private text threads with accepted demo connections' : 'Private messaging is off for real accounts'}>

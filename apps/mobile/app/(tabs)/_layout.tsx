@@ -37,6 +37,7 @@ function TabsNavigator() {
         tabBarActiveTintColor: designTokens.verified.colors.primary,
         tabBarInactiveTintColor: designTokens.verified.colors.navigationInactive,
         tabBarShowLabel: true,
+        tabBarHideOnKeyboard: true,
         tabBarLabelPosition: 'below-icon',
         tabBarItemStyle: { minHeight: designTokens.verified.dimensions.minimumTouchTarget },
         tabBarStyle: {

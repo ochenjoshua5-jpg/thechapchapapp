@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react-native';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
@@ -34,22 +34,25 @@ export function AuthLayout({ title, step, onBack, children }: AuthLayoutProps) {
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.headerSpacer} />
       </View>
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.card}>
-          <View accessible accessibilityLabel={`Step ${step} of 2`} style={styles.progressContainer}>
-            <View style={styles.progressBars}>
-              <View style={[styles.progressBar, styles.progressActive]} />
-              <View style={[styles.progressBar, step === 2 && styles.progressActive]} />
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardArea} testID="auth-keyboard-avoiding">
+        <ScrollView
+          testID="auth-form-scroll"
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.card}>
+            <View accessible accessibilityLabel={`Step ${step} of 2`} style={styles.progressContainer}>
+              <View style={styles.progressBars}>
+                <View style={[styles.progressBar, styles.progressActive]} />
+                <View style={[styles.progressBar, step === 2 && styles.progressActive]} />
+              </View>
+              <Text style={styles.stepLabel}>STEP {step} OF 2 · {step === 1 ? 'ACCOUNT ACCESS' : 'EMAIL & PASSWORD'}</Text>
             </View>
-            <Text style={styles.stepLabel}>STEP {step} OF 2 · {step === 1 ? 'ACCOUNT ACCESS' : 'EMAIL & PASSWORD'}</Text>
+            {children}
           </View>
-          {children}
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       <Text style={styles.footer}>Local prototype · no phone, SMS, or paid email provider</Text>
     </SafeAreaView>
@@ -57,6 +60,7 @@ export function AuthLayout({ title, step, onBack, children }: AuthLayoutProps) {
 }
 
 const styles = StyleSheet.create({
+  keyboardArea: { flex: 1 },
   safeArea: {
     backgroundColor: designTokens.provisional.colors.authCanvas,
     flex: 1,

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Animated,
+  FlatList,
   Platform,
   ScrollView,
   StyleSheet,
@@ -351,151 +352,152 @@ export function DiscoverScreen({ repository = backendRepository, safety = safety
       title="Discover"
       subtitle="Campus communities and shared interests"
     >
-      <ScrollView
+      <FlatList
         contentContainerStyle={styles.content}
+        data={!catalogError && !(discoveryError && groups.length === 0) && !isCatalogLoading && !isDiscoveryLoading ? groupRows : []}
+        keyExtractor={(row) => row[0]!.id}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-      >
-        {repository.configurationNotice ? (
-          <View accessibilityLiveRegion="polite" style={styles.notice}>
-            <Text style={styles.noticeText}>{repository.configurationNotice}</Text>
-          </View>
-        ) : null}
-
-        <DiscoverHero compact={compactLayout} />
-
-        <View style={styles.filterSection}>
-          <View style={styles.filterHeadingRow}>
-            <FilterLabel>Choose a campus</FilterLabel>
-            <Text style={styles.filterHint}>One campus at a time</Text>
-          </View>
-          <ScrollView
-            horizontal
-            contentContainerStyle={styles.chipRow}
-            showsHorizontalScrollIndicator={false}
-          >
-            <CampusFilterChip
-              label="All campuses"
-              selected={selectedCampus === null}
-              disabled={!catalogReady}
-              onPress={() => void handleCampusSelect(null)}
-            />
-            {campuses.map((campus) => (
-              <CampusFilterChip
-                key={campus.slug}
-                label={campus.label}
-                selected={selectedCampus === campus.slug}
-                disabled={!catalogReady}
-                onPress={() => void handleCampusSelect(campus.slug)}
-              />
-            ))}
-          </ScrollView>
-        </View>
-
-        <View style={styles.filterSection}>
-          <View style={styles.filterHeadingRow}>
-            <FilterLabel>Explore by interest</FilterLabel>
-            <Text style={styles.filterHint}>Pick one</Text>
-          </View>
-          <ScrollView
-            horizontal
-            contentContainerStyle={styles.chipRow}
-            showsHorizontalScrollIndicator={false}
-          >
-            <InterestChip
-              label="All interests"
-              selected={selectedInterest === null}
-              disabled={!catalogReady}
-              onPress={() => setSelectedInterest(null)}
-            />
-            {interests.map((interest) => (
-              <InterestChip
-                key={interest.slug}
-                label={interest.label}
-                selected={selectedInterest === interest.slug}
-                disabled={!catalogReady}
-                onPress={() => setSelectedInterest((current) => current === interest.slug ? null : interest.slug)}
-              />
-            ))}
-          </ScrollView>
-        </View>
-
-        {preferenceError ? (
-          <View accessibilityLiveRegion="assertive" style={styles.preferenceError}>
-            <Text accessibilityRole="alert" style={styles.preferenceErrorText}>{preferenceError}</Text>
-          </View>
-        ) : null}
-
-        {catalogError ? (
-          <RetryPanel
-            error={catalogError}
-            onRetry={handleRetry}
-            retryLabel="Retry catalogue"
-          />
-        ) : discoveryError && groups.length === 0 ? (
-          <RetryPanel
-            error={discoveryError}
-            onRetry={handleRetry}
-            retryLabel="Retry groups"
-          />
-        ) : isCatalogLoading || isDiscoveryLoading ? (
-          <DiscoverGroupSkeleton columns={columns} />
-        ) : (
-          <>
-            {discoveryError ? (
-              <View accessibilityLiveRegion="polite" style={styles.inlineError}>
-                <View style={styles.inlineErrorCopy}>
-                  <Text accessibilityRole="alert" style={styles.inlineErrorText}>{discoveryError.message}</Text>
-                </View>
-                <Button
-                  accessibilityLabel={nextCursor ? 'Retry loading more groups' : 'Refresh groups'}
-                  onPress={nextCursor ? () => void handleLoadMore() : handleRetry}
-                  variant="ghost"
-                  style={styles.inlineRetryButton}
-                >
-                  {nextCursor ? 'Retry' : 'Refresh'}
-                </Button>
-              </View>
-            ) : null}
-
-            <View style={styles.groupSectionHeader}>
-              <View style={styles.groupTitleBlock}>
-                <Text accessibilityRole="header" style={styles.groupSectionTitle}>Interest groups</Text>
-                <Text style={styles.groupSectionSubtitle}>Find a community built around what you enjoy.</Text>
-              </View>
-              <SectionCount count={groups.length} />
+        testID={columns === 1 ? 'discover-group-grid-1-column' : 'discover-group-grid-2-column'}
+        ListHeaderComponent={<View style={styles.listSection}>
+          {repository.configurationNotice ? (
+            <View accessibilityLiveRegion="polite" style={styles.notice}>
+              <Text style={styles.noticeText}>{repository.configurationNotice}</Text>
             </View>
+          ) : null}
 
-            {groups.length > 0 ? (
-              <Animated.View
-                style={[styles.groupGrid, { opacity: resultOpacity }]}
-                testID={columns === 1 ? 'discover-group-grid-1-column' : 'discover-group-grid-2-column'}
-              >
-                {groupRows.map((row, index) => (
-                  <View key={`group-row-${index}`} style={styles.groupRow}>
-                    {row.map((group) => (
-                      <CommunityGroupCard
-                        key={group.id}
-                        campusLabel={campusLabels.get(group.campusSlug) ?? group.campusSlug}
-                        group={group}
-                        interestLabels={interestLabels}
-                        onReport={(group) => setReportTarget({ type: 'group', id: group.id, label: 'this group' })}
-                      />
-                    ))}
-                    {columns === 2 && row.length === 1 ? <View style={styles.gridPlaceholder} /> : null}
-                  </View>
-                ))}
-              </Animated.View>
-            ) : (
-              <EmptyState
-                action={hasActiveFilters ? { label: 'Clear filters', onPress: handleClearFilters } : undefined}
-                message={hasActiveFilters
-                  ? 'Try another campus or interest, or clear your filters to see every community.'
-                  : 'There are no campus groups to show right now. Check back again soon.'}
-                title={hasActiveFilters ? 'No groups match these filters' : 'No groups yet'}
+          <DiscoverHero compact={compactLayout} />
+
+          <View style={styles.filterSection}>
+            <View style={styles.filterHeadingRow}>
+              <FilterLabel>Choose a campus</FilterLabel>
+              <Text style={styles.filterHint}>One campus at a time</Text>
+            </View>
+            <ScrollView
+              horizontal
+              contentContainerStyle={styles.chipRow}
+              showsHorizontalScrollIndicator={false}
+            >
+              <CampusFilterChip
+                label="All campuses"
+                selected={selectedCampus === null}
+                disabled={!catalogReady}
+                onPress={() => void handleCampusSelect(null)}
               />
-            )}
+              {campuses.map((campus) => (
+                <CampusFilterChip
+                  key={campus.slug}
+                  label={campus.label}
+                  selected={selectedCampus === campus.slug}
+                  disabled={!catalogReady}
+                  onPress={() => void handleCampusSelect(campus.slug)}
+                />
+              ))}
+            </ScrollView>
+          </View>
 
+          <View style={styles.filterSection}>
+            <View style={styles.filterHeadingRow}>
+              <FilterLabel>Explore by interest</FilterLabel>
+              <Text style={styles.filterHint}>Pick one</Text>
+            </View>
+            <ScrollView
+              horizontal
+              contentContainerStyle={styles.chipRow}
+              showsHorizontalScrollIndicator={false}
+            >
+              <InterestChip
+                label="All interests"
+                selected={selectedInterest === null}
+                disabled={!catalogReady}
+                onPress={() => setSelectedInterest(null)}
+              />
+              {interests.map((interest) => (
+                <InterestChip
+                  key={interest.slug}
+                  label={interest.label}
+                  selected={selectedInterest === interest.slug}
+                  disabled={!catalogReady}
+                  onPress={() => setSelectedInterest((current) => current === interest.slug ? null : interest.slug)}
+                />
+              ))}
+            </ScrollView>
+          </View>
+
+          {preferenceError ? (
+            <View accessibilityLiveRegion="assertive" style={styles.preferenceError}>
+              <Text accessibilityRole="alert" style={styles.preferenceErrorText}>{preferenceError}</Text>
+            </View>
+          ) : null}
+
+          {catalogError ? (
+            <RetryPanel
+              error={catalogError}
+              onRetry={handleRetry}
+              retryLabel="Retry catalogue"
+            />
+          ) : discoveryError && groups.length === 0 ? (
+            <RetryPanel
+              error={discoveryError}
+              onRetry={handleRetry}
+              retryLabel="Retry groups"
+            />
+          ) : isCatalogLoading || isDiscoveryLoading ? (
+            <DiscoverGroupSkeleton columns={columns} />
+          ) : (
+            <>
+              {discoveryError ? (
+                <View accessibilityLiveRegion="polite" style={styles.inlineError}>
+                  <View style={styles.inlineErrorCopy}>
+                    <Text accessibilityRole="alert" style={styles.inlineErrorText}>{discoveryError.message}</Text>
+                  </View>
+                  <Button
+                    accessibilityLabel={nextCursor ? 'Retry loading more groups' : 'Refresh groups'}
+                    onPress={nextCursor ? () => void handleLoadMore() : handleRetry}
+                    variant="ghost"
+                    style={styles.inlineRetryButton}
+                  >
+                    {nextCursor ? 'Retry' : 'Refresh'}
+                  </Button>
+                </View>
+              ) : null}
+
+              <View style={styles.groupSectionHeader}>
+                <View style={styles.groupTitleBlock}>
+                  <Text accessibilityRole="header" style={styles.groupSectionTitle}>Interest groups</Text>
+                  <Text style={styles.groupSectionSubtitle}>Find a community built around what you enjoy.</Text>
+                </View>
+                <SectionCount count={groups.length} />
+              </View>
+
+              {groups.length === 0 ? (
+                <EmptyState
+                  action={hasActiveFilters ? { label: 'Clear filters', onPress: handleClearFilters } : undefined}
+                  message={hasActiveFilters
+                    ? 'Try another campus or interest, or clear your filters to see every community.'
+                    : 'There are no campus groups to show right now. Check back again soon.'}
+                  title={hasActiveFilters ? 'No groups match these filters' : 'No groups yet'}
+                />
+              ) : null}
+            </>
+          )}
+        </View>}
+        renderItem={({ item: row }) => (
+          <Animated.View style={[styles.groupRow, { opacity: resultOpacity }]}>
+            {row.map((group) => (
+              <CommunityGroupCard
+                key={group.id}
+                campusLabel={campusLabels.get(group.campusSlug) ?? group.campusSlug}
+                group={group}
+                interestLabels={interestLabels}
+                onReport={(item) => setReportTarget({ type: 'group', id: item.id, label: 'this group' })}
+              />
+            ))}
+            {columns === 2 && row.length === 1 ? <View style={styles.gridPlaceholder} /> : null}
+          </Animated.View>
+        )}
+        ListFooterComponent={!catalogError && !(discoveryError && groups.length === 0) && !isCatalogLoading && !isDiscoveryLoading ? (
+          <View style={styles.listSection}>
             <Text style={styles.sortNote}>
               Groups are listed A–Z by title. No popularity or profile scores are used.
             </Text>
@@ -519,9 +521,9 @@ export function DiscoverScreen({ repository = backendRepository, safety = safety
             ) : null}
 
             <CampusMoments />
-          </>
-        )}
-      </ScrollView>
+          </View>
+        ) : undefined}
+      />
 
       <ReportSheet
         onClose={() => setReportTarget(null)}
@@ -565,6 +567,9 @@ const styles = StyleSheet.create({
   content: {
     gap: 18,
     paddingBottom: 36,
+  },
+  listSection: {
+    gap: 18,
   },
   notice: {
     backgroundColor: '#FFF8E8',

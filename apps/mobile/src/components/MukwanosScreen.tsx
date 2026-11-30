@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { UsersRound } from 'lucide-react-native';
 
 import { ConnectionFailure } from '@/src/connections/errors';
@@ -218,147 +218,101 @@ export function MukwanosScreen({ repository = connectionsRepository, safety = sa
   const outgoing = snapshot?.outgoing ?? [];
   const candidates = snapshot?.candidates ?? [];
 
+  type Row =
+    | { kind: 'heading'; key: string; title: string }
+    | { kind: 'empty'; key: string; title: string; message: string }
+    | { kind: 'accepted' | 'incoming' | 'outgoing'; key: string; entry: CommunityConnectionEntry }
+    | { kind: 'candidate'; key: string; candidate: CommunityConnectionSnapshot['candidates'][number] };
+  const rows: Row[] = [];
+  if ((!isLoading && !failure) || snapshot !== null) {
+    rows.push({ kind: 'heading', key: 'accepted-heading', title: 'Your Mukwanos' });
+    if (!accepted.length) rows.push({ kind: 'empty', key: 'accepted-empty', title: 'No Mukwanos yet', message: 'When a community connection request is accepted, that person will appear here.' });
+    for (const entry of accepted) rows.push({ kind: 'accepted', key: `accepted-${entry.requestId}`, entry });
+    if (incoming.length) rows.push({ kind: 'heading', key: 'incoming-heading', title: 'Requests to you' });
+    for (const entry of incoming) rows.push({ kind: 'incoming', key: `incoming-${entry.requestId}`, entry });
+    if (outgoing.length) rows.push({ kind: 'heading', key: 'outgoing-heading', title: 'Sent requests' });
+    for (const entry of outgoing) rows.push({ kind: 'outgoing', key: `outgoing-${entry.requestId}`, entry });
+    rows.push({ kind: 'heading', key: 'candidates-heading', title: 'People you can connect with' });
+    if (!candidates.length) rows.push({ kind: 'empty', key: 'candidates-empty', title: 'No people to connect with yet', message: 'Eligible campus community members will appear here when they are available.' });
+    for (const candidate of candidates) rows.push({ kind: 'candidate', key: `candidate-${candidate.userId}`, candidate });
+  }
+
   return (
     <AppShell title="Mukwanos" subtitle="Community connections">
-      <ScrollView
+      <FlatList
         contentContainerStyle={styles.content}
+        data={rows}
+        keyExtractor={(item) => item.key}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.introCard}>
-          <View accessible={false} style={styles.introIcon}>
-            <UsersRound color={designTokens.verified.colors.primary} size={24} strokeWidth={2} />
-          </View>
-          <View style={styles.introCopy}>
-            <Text style={styles.introTitle}>Build your campus community</Text>
-            <Text style={styles.introMessage}>
-              Mukwanos are people who have accepted a community connection request with you.
-            </Text>
-          </View>
-        </View>
-
-        {failure ? (
-          <View accessibilityLiveRegion="polite" style={styles.errorCard}>
-            <Text accessibilityRole="alert" style={styles.errorTitle}>
-              {failure.scope === 'action' ? 'Request not completed' : 'Connections could not be loaded'}
-            </Text>
-            <Text style={styles.errorMessage}>{failure.message}</Text>
-            {failure.scope === 'load' && failure.retryable ? (
-              <Button onPress={() => void loadConnections()} variant="secondary" style={styles.retryButton}>
-                Retry connections
-              </Button>
-            ) : null}
-          </View>
-        ) : null}
-
-        {feedback ? <Text accessibilityLiveRegion="polite" style={styles.feedback}>{feedback}</Text> : null}
-
-        {isLoading && snapshot === null ? (
-          <View style={styles.loadingState}>
-            <Skeleton accessibilityLabel="Loading Mukwanos" height={72} />
-            <Skeleton accessibilityLabel="Loading community requests" height={72} />
-          </View>
-        ) : null}
-
-        {((!isLoading && !failure) || snapshot !== null) ? (
-          <>
-            <View style={styles.section}>
-              <SectionHeading title="Your Mukwanos" />
-              {accepted.length === 0 ? (
-                <View style={styles.emptyCard}>
-                  <EmptyState
-                    title="No Mukwanos yet"
-                    message="When a community connection request is accepted, that person will appear here."
-                  />
-                </View>
-              ) : accepted.map((entry) => (
-                <ConnectionRow
-                  key={entry.requestId}
-                  entry={entry}
-                  onBlock={() => setBlockTarget({ target: { type: 'profile', id: entry.userId, label: entry.displayName }, displayName: entry.displayName })}
-                  onReport={() => setReportTarget({ type: 'profile', id: entry.userId, label: entry.displayName })}
-                  subtitle="Accepted community connection"
-                />
-              ))}
+        testID="mukwanos-list"
+        ListHeaderComponent={<View style={styles.section}>
+          <View style={styles.introCard}>
+            <View accessible={false} style={styles.introIcon}>
+              <UsersRound color={designTokens.verified.colors.primary} size={24} strokeWidth={2} />
             </View>
-
-            {incoming.length > 0 ? (
-              <View style={styles.section}>
-                <SectionHeading title="Requests to you" />
-                {incoming.map((entry) => (
-                  <ConnectionRow
-                    key={entry.requestId}
-                    entry={entry}
-                    onBlock={() => setBlockTarget({ target: { type: 'profile', id: entry.userId, label: entry.displayName }, displayName: entry.displayName })}
-                    onReport={() => setReportTarget({ type: 'profile', id: entry.userId, label: entry.displayName })}
-                    subtitle="Wants to connect as a community member"
-                  >
-                    <View style={styles.inlineActions}>
-                      <Button
-                        accessibilityLabel={`Accept community request from ${entry.displayName}`}
-                        loading={pendingAction?.key === entry.requestId && pendingAction.kind === 'accept'}
-                        onPress={() => void performAction({ key: entry.requestId, kind: 'accept' })}
-                        style={styles.inlineButton}
-                      >
-                        Accept
-                      </Button>
-                      <Button
-                        accessibilityLabel={`Decline community request from ${entry.displayName}`}
-                        loading={pendingAction?.key === entry.requestId && pendingAction.kind === 'reject'}
-                        onPress={() => void performAction({ key: entry.requestId, kind: 'reject' })}
-                        variant="ghost"
-                        style={styles.inlineButton}
-                      >
-                        Decline
-                      </Button>
-                    </View>
-                  </ConnectionRow>
-                ))}
-              </View>
-            ) : null}
-
-            {outgoing.length > 0 ? (
-              <View style={styles.section}>
-                <SectionHeading title="Sent requests" />
-                {outgoing.map((entry) => (
-                  <ConnectionRow
-                    key={entry.requestId}
-                    entry={entry}
-                    onBlock={() => setBlockTarget({ target: { type: 'profile', id: entry.userId, label: entry.displayName }, displayName: entry.displayName })}
-                    onReport={() => setReportTarget({ type: 'profile', id: entry.userId, label: entry.displayName })}
-                    subtitle="Request sent · Waiting for a response"
-                  />
-                ))}
-              </View>
-            ) : null}
-
-            <View style={styles.section}>
-              <SectionHeading title="People you can connect with" />
-              {candidates.length === 0 ? (
-                <View style={styles.emptyCard}>
-                  <EmptyState
-                    title="No people to connect with yet"
-                    message="Eligible campus community members will appear here when they are available."
-                  />
-                </View>
-              ) : candidates.map((candidate) => (
-                <CandidateRow
-                  key={candidate.userId}
-                  candidate={candidate}
-                  busy={pendingAction?.key === candidate.userId && pendingAction.kind === 'request'}
-                  onBlock={() => setBlockTarget({ target: { type: 'profile', id: candidate.userId, label: candidate.displayName }, displayName: candidate.displayName })}
-                  onReport={() => setReportTarget({ type: 'profile', id: candidate.userId, label: candidate.displayName })}
-                  onRequest={() => void performAction({ key: candidate.userId, kind: 'request' })}
-                />
-              ))}
+            <View style={styles.introCopy}>
+              <Text style={styles.introTitle}>Build your campus community</Text>
+              <Text style={styles.introMessage}>
+                Mukwanos are people who have accepted a community connection request with you.
+              </Text>
             </View>
+          </View>
 
-            <Text style={styles.safetyNote}>
-              Requests are limited to eligible, visible people at your campus. Blocks apply in both directions. Chats are not part of this screen.
-            </Text>
-          </>
-        ) : null}
-      </ScrollView>
+          {failure ? (
+            <View accessibilityLiveRegion="polite" style={styles.errorCard}>
+              <Text accessibilityRole="alert" style={styles.errorTitle}>
+                {failure.scope === 'action' ? 'Request not completed' : 'Connections could not be loaded'}
+              </Text>
+              <Text style={styles.errorMessage}>{failure.message}</Text>
+              {failure.scope === 'load' && failure.retryable ? (
+                <Button onPress={() => void loadConnections()} variant="secondary" style={styles.retryButton}>
+                  Retry connections
+                </Button>
+              ) : null}
+            </View>
+          ) : null}
+
+          {feedback ? <Text accessibilityLiveRegion="polite" style={styles.feedback}>{feedback}</Text> : null}
+
+          {isLoading && snapshot === null ? (
+            <View style={styles.loadingState}>
+              <Skeleton accessibilityLabel="Loading Mukwanos" height={72} />
+              <Skeleton accessibilityLabel="Loading community requests" height={72} />
+            </View>
+          ) : null}
+
+        </View>}
+        renderItem={({ item }) => {
+          if (item.kind === 'heading') return <SectionHeading title={item.title} />;
+          if (item.kind === 'empty') return <View style={styles.emptyCard}><EmptyState title={item.title} message={item.message} /></View>;
+          if (item.kind === 'candidate') {
+            const candidate = item.candidate;
+            return <CandidateRow
+              candidate={candidate}
+              busy={pendingAction?.key === candidate.userId && pendingAction.kind === 'request'}
+              onBlock={() => setBlockTarget({ target: { type: 'profile', id: candidate.userId, label: candidate.displayName }, displayName: candidate.displayName })}
+              onReport={() => setReportTarget({ type: 'profile', id: candidate.userId, label: candidate.displayName })}
+              onRequest={() => void performAction({ key: candidate.userId, kind: 'request' })}
+            />;
+          }
+          const entry = item.entry;
+          return <ConnectionRow
+            entry={entry}
+            onBlock={() => setBlockTarget({ target: { type: 'profile', id: entry.userId, label: entry.displayName }, displayName: entry.displayName })}
+            onReport={() => setReportTarget({ type: 'profile', id: entry.userId, label: entry.displayName })}
+            subtitle={item.kind === 'accepted' ? 'Accepted community connection' : item.kind === 'incoming' ? 'Wants to connect as a community member' : 'Request sent · Waiting for a response'}
+          >
+            {item.kind === 'incoming' ? <View style={styles.inlineActions}>
+              <Button accessibilityLabel={`Accept community request from ${entry.displayName}`} loading={pendingAction?.key === entry.requestId && pendingAction.kind === 'accept'} onPress={() => void performAction({ key: entry.requestId, kind: 'accept' })} style={styles.inlineButton}>Accept</Button>
+              <Button accessibilityLabel={`Decline community request from ${entry.displayName}`} loading={pendingAction?.key === entry.requestId && pendingAction.kind === 'reject'} onPress={() => void performAction({ key: entry.requestId, kind: 'reject' })} variant="ghost" style={styles.inlineButton}>Decline</Button>
+            </View> : null}
+          </ConnectionRow>;
+        }}
+        ListFooterComponent={rows.length ? <Text style={styles.safetyNote}>
+          Requests are limited to eligible, visible people at your campus. Blocks apply in both directions. Chats are not part of this screen.
+        </Text> : undefined}
+      />
       <ReportSheet
         onClose={() => setReportTarget(null)}
         onSubmitted={(blocked) => {
