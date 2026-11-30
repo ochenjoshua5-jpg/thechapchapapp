@@ -1,0 +1,166 @@
+# Standalone (Hermes-embedded) Android preview APK pipeline.
+#
+# Job 1 verifies the app (typecheck/lint/unit tests) and the database
+# (all migrations + all pgTAP authorization tests against a real local
+# Supabase stack, powered by Docker on the runner).
+# Job 2 builds an installable, offline-capable release APK using Expo CNG
+# (`expo prebuild`) + the React Native Gradle plugin — no Metro server is
+# required at runtime. The Hermes bundle and native code are baked into the
+# artifact, which is then security-scanned before upload.
+#
+# Action versions are pinned intentionally; bump them deliberately.
+name: Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_profile:
+        description: "Build profile for the standalone demo-preview APK"
+        required: true
+        type: choice
+        default: preview-demo
+        options:
+          - preview-demo
+  push:
+    branches:
+      - main
+      - arena/07ae783f-thechapchapapp
+      - arena/ea26e452-thechapchapapp
+  pull_request:
+    branches:
+      - main
+      - arena/07ae783f-thechapchapapp
+      - arena/ea26e452-thechapchapapp
+
+# Least privilege: read-only repository contents, nothing else.
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+
+jobs:
+  quality-and-rls:
+    name: Quality checks and RLS verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Install mobile dependencies
+        working-directory: apps/mobile
+        run: npm ci
+
+      - name: Typecheck, lint and unit tests
+        working-directory: apps/mobile
+        run: npm run check
+
+      # ubuntu-24.04 runners ship with Docker; the Supabase CLI starts the full
+      # local stack (Postgres 17 + Auth + Storage) in containers.
+      - name: Start local Supabase stack
+        run: npx --yes supabase@3.4.0 start
+
+      - name: Reset local database (re-apply all migrations from scratch)
+        run: npx --yes supabase@3.4.0 db reset
+
+      - name: Run pgTAP authorization tests
+        run: npx --yes supabase@3.4.0 test db
+
+      - name: Stop local Supabase stack
+        if: always()
+        run: npx --yes supabase@3.4.0 stop --no-backup
+
+  build-standalone-apk:
+    name: Build standalone release APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    needs: [quality-and-rls]
+    env:
+      # Standalone demo-preview configuration. No Supabase keys are baked in;
+      # the app runs against its built-in synthetic demo backend.
+      EXPO_PUBLIC_BACKEND_MODE: demo
+      EXPO_PUBLIC_DEMO_AUTH: "true"
+      EXPO_PUBLIC_ALLOW_PREVIEW_DEMO: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Metro's file watcher can exhaust the default inotify limits on large
+      # monorepos, producing ENOSPC during `export:embed` (Hermes bundling).
+      - name: Raise inotify watch limit
+        run: sudo sysctl -w fs.inotify.max_user_watches=524288
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle caching
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install mobile dependencies
+        working-directory: apps/mobile
+        run: npm ci
+
+      # Continuous Native Generation: regenerate apps/mobile/android from app.json.
+      # The generated folder is git-ignored and never committed.
+      - name: Generate the native Android project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --clean
+
+      - name: Ensure unzip and binutils are available
+        run: sudo apt-get update && sudo apt-get install -y unzip binutils
+
+      # -PreactNativeArchitectures (i.e. -P reactNativeArchitectures) limits
+      # native builds to real phone ABIs, dropping x86/x86_64 emulator
+      # binaries: a ~30 MB APK instead of ~110 MB.
+      - name: Assemble the release APK
+        working-directory: apps/mobile/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Verify the standalone APK (security and bundle contents)
+        run: bash scripts/verify-standalone-apk.sh apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Rename APK to a traceable preview name
+        id: rename
+        run: |
+          version="$(node -p "require('./apps/mobile/app.json').expo.version")"
+          short_sha="${GITHUB_SHA:0:7}"
+          build_profile="${{ inputs.build_profile || 'preview-demo' }}"
+          apk_name="ChapChap-v${version}-preview-${short_sha}.apk"
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "${apk_name}"
+          echo "apk_name=${apk_name}" >> "$GITHUB_OUTPUT"
+          echo "Built ${apk_name} (profile: ${build_profile})"
+
+      - name: Upload APK as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.rename.outputs.apk_name }}
+          path: ${{ steps.rename.outputs.apk_name }}
+          retention-days: 14
+          if-no-files-found: error
