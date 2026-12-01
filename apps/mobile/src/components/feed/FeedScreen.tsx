@@ -489,12 +489,13 @@ export function FeedScreen({
         setFeedState((current) => current.repository === repository
           ? {
             ...current,
+            nextCursor: null,
             isLoadingMore: false,
             failure: {
               message: 'The next page did not advance. Refresh the feed to try again.',
               retryable: true,
               offline: false,
-              scope: 'page',
+              scope: 'feed',
             },
           }
           : current);

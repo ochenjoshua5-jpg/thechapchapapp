@@ -128,6 +128,36 @@ describe('FeedScreen', () => {
     expect(getAllByText(pollPost.body)).toHaveLength(1);
   });
 
+  it('refreshes from the first page after a non-advancing cursor', async () => {
+    const repository = makeRepository();
+    (repository.getCampusFeed as jest.Mock)
+      .mockResolvedValueOnce({ items: [textPost], nextCursor: 'stuck' })
+      .mockResolvedValueOnce({ items: [pollPost], nextCursor: 'stuck' })
+      .mockResolvedValueOnce({ items: [pollPost], nextCursor: null });
+    const { findByText, findByRole, queryByText } = await renderFeed(repository);
+    await findByText(textPost.body);
+    await fireEvent.press(await findByRole('button', { name: 'Load more posts' }));
+    await findByText('The next page did not advance. Refresh the feed to try again.');
+    expect(queryByText(pollPost.body)).toBeNull();
+    await fireEvent.press(await findByRole('button', { name: 'Refresh feed' }));
+    await findByText(pollPost.body);
+    expect(repository.getCampusFeed).toHaveBeenNthCalledWith(3, null, 20);
+  });
+
+  it('hides an unapproved later page and preserves previously loaded content', async () => {
+    const unapproved = { ...pollPost, moderationState: 'rejected' } as unknown as CampusFeedItem;
+    const repository = makeRepository();
+    (repository.getCampusFeed as jest.Mock)
+      .mockResolvedValueOnce({ items: [textPost], nextCursor: 'page-two' })
+      .mockResolvedValueOnce({ items: [unapproved], nextCursor: null });
+    const { findByText, findByRole, queryByText, getByText } = await renderFeed(repository);
+    await findByText(textPost.body);
+    await fireEvent.press(await findByRole('button', { name: 'Load more posts' }));
+    await findByText('Unapproved content was hidden. Refresh the feed to try again.');
+    expect(getByText(textPost.body)).toBeTruthy();
+    expect(queryByText(pollPost.body)).toBeNull();
+  });
+
   it('shows an offline banner and retries the feed successfully', async () => {
     const repository = makeRepository();
     (repository.getCampusFeed as jest.Mock)
