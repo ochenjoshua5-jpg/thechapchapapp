@@ -62,7 +62,8 @@ describe('resumable onboarding screens', () => {
     await fireEvent.press(ui.getByRole('button', { name: 'Continue to age & consent →' }));
 
     expect(await ui.findByText('Age & consent')).toBeTruthy();
-    expect(ui.getByText(/does not confirm anyone’s age/)).toBeTruthy();
+    expect(ui.getByText(/intended for ages 17–20/)).toBeTruthy();
+    expect(ui.getByText(/does not check anyone’s age or eligibility/)).toBeTruthy();
     expect(ui.queryByLabelText('Date of birth')).toBeNull();
     expect(ui.queryByLabelText('Age')).toBeNull();
     const consent = ui.getByTestId('onboarding-consent-checkbox');
@@ -87,9 +88,9 @@ describe('resumable onboarding screens', () => {
 
     expect(await ui.findByText('Welcome, Ayo Demo!')).toBeTruthy();
     expect(ui.getByTestId('welcome-campus').props.children).toBe('Namugongo');
-    expect(ui.getByTestId('verification-status').props.children).toBe('Pending');
+    expect(ui.getByTestId('community-access-status').props.children).toBe('Demo only');
     expect(ui.queryByText('Verified today')).toBeNull();
-    expect(ui.getByText(/no verified badge is shown/)).toBeTruthy();
+    expect(ui.getByText(/does not check age or provide real-user access/)).toBeTruthy();
 
     await fireEvent.press(ui.getByRole('button', { name: 'Continue to ChapChap →' }));
     await waitFor(async () => expect((await repository.getState(USER_ID)).isComplete).toBe(true));

@@ -25,7 +25,7 @@ export function AgeConsentGate({ previouslyAccepted, onContinue, onBack, loading
       onContinue={onContinue}
       step="age-consent"
       title="Age & consent"
-      description="A transparent notice, not an age check. This prototype does not confirm anyone’s age or eligibility."
+      description="ChapChap is intended for ages 17–20. This prototype does not check anyone’s age or eligibility."
     >
       <View style={styles.noticeCard}>
         <Text style={styles.noticeHeading}>What this prototype does not collect</Text>
@@ -39,7 +39,7 @@ export function AgeConsentGate({ previouslyAccepted, onContinue, onBack, loading
         </View>
         <View style={styles.bulletRow}>
           <Text accessibilityElementsHidden style={styles.bullet}>•</Text>
-          <Text style={styles.bulletCopy}>No school verification workflow. Account status stays pending.</Text>
+          <Text style={styles.bulletCopy}>No school or identity verification workflow is used in this demo.</Text>
         </View>
       </View>
 

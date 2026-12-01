@@ -37,7 +37,7 @@ export function WelcomeComplete({
           <Sparkles color="#FFFFFF" size={34} />
         </View>
         <Text style={styles.celebrationTitle}>You’re all set to explore</Text>
-        <Text style={styles.celebrationCopy}>This is a prototype welcome screen, not a school verification result.</Text>
+        <Text style={styles.celebrationCopy}>This is a synthetic prototype, not access to a live community.</Text>
       </View>
 
       <View style={styles.summaryCard}>
@@ -48,15 +48,15 @@ export function WelcomeComplete({
         </View>
         <View style={styles.summaryRow}>
           <View style={styles.pendingDot} />
-          <Text style={styles.summaryLabel}>School verification</Text>
-          <Text style={styles.pendingValue} testID="verification-status">Pending</Text>
+          <Text style={styles.summaryLabel}>Community access</Text>
+          <Text style={styles.pendingValue} testID="community-access-status">Demo only</Text>
         </View>
       </View>
 
       <View accessibilityRole="text" style={styles.pendingNotice}>
-        <Text style={styles.pendingNoticeTitle}>Verification is not available</Text>
+        <Text style={styles.pendingNoticeTitle}>Synthetic preview only</Text>
         <Text style={styles.pendingNoticeCopy}>
-          There is no authorized school workflow in this prototype. Your status stays pending; no verified badge is shown.
+          This preview does not check age or provide real-user access. Please use fictional information only.
         </Text>
       </View>
     </OnboardingPage>
