@@ -26,11 +26,15 @@ on:
       - main
       - arena/07ae783f-thechapchapapp
       - arena/ea26e452-thechapchapapp
+    paths-ignore:
+      - 'docs/**'
   pull_request:
     branches:
       - main
       - arena/07ae783f-thechapchapapp
       - arena/ea26e452-thechapchapapp
+    paths-ignore:
+      - 'docs/**'
 
 # Least privilege: read-only repository contents, nothing else.
 permissions:
@@ -116,10 +120,11 @@ jobs:
           java-version: "17"
 
       # ubuntu-24.04 runners ship with a preinstalled Android SDK
-      # (command-line tools + recent platforms/build-tools), so no extra
-      # setup action is needed. Just accept the licenses and make sure
-      # the SDK 36 platform used by RN 0.88 / Expo SDK 58 is present.
-      - name: Accept Android SDK licenses and ensure platform 36
+      # (command-line tools + one platform/build-tools generation). Expo
+      # SDK 58 / RN 0.88 defaults to compileSdk 37, targetSdk 36,
+      # build-tools 37.0.0 and NDK 27.1.12297006, which AGP would otherwise
+      # download silently mid-build (~2.5 GB). Pre-install them here.
+      - name: Accept Android SDK licenses and ensure SDK 37 + NDK 27
         run: |
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           sdkmanager_bin="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -129,7 +134,7 @@ jobs:
           fi
           run_sdkmanager() { "$sdkmanager_bin" "$@" || sudo -E "$sdkmanager_bin" "$@"; }
           yes | run_sdkmanager --licenses >/dev/null || true
-          run_sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          run_sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006"
           run_sdkmanager --list_installed
 
       - name: Set up Gradle caching
