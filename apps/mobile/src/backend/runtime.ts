@@ -5,7 +5,8 @@ import { UnavailableAuthRepository } from '@/src/auth/unavailableAuthRepository'
 import { appDataStorage, authStorage, type KeyValueStorage } from '@/src/auth/storage';
 import type { AuthEnvironment } from '@/src/auth/config';
 import type { AuthRepository } from '@/src/auth/types';
-import { SELECTED_CAMPUS_KEY, DemoBackendRepository } from '@/src/backend/demoRepository';
+import { SELECTED_CAMPUS_KEY } from '@/src/backend/catalogConstants';
+import { DemoBackendRepository } from '@/src/backend/demoRepository';
 import { LocalSupabaseBackendRepository } from '@/src/backend/localSupabaseRepository';
 import { UnavailableBackendRepository } from '@/src/backend/unavailableRepository';
 import type { BackendRepository } from '@/src/backend/types';

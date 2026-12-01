@@ -4,6 +4,7 @@ import {
   invalidSelectionFailure,
 } from '@/src/backend/errors';
 import { DEMO_CAMPUSES, DEMO_GROUPS, DEMO_INTERESTS } from '@/src/backend/demoData';
+import { DEFAULT_DISCOVERY_PAGE_SIZE, SELECTED_CAMPUS_KEY } from '@/src/backend/catalogConstants';
 import type {
   BackendRepository,
   CampusSlug,
@@ -13,8 +14,8 @@ import type {
 } from '@/src/backend/types';
 import type { KeyValueStorage } from '@/src/auth/storage';
 
-export const SELECTED_CAMPUS_KEY = 'chapchap.backend.selected-campus.v1';
-export const DEFAULT_DISCOVERY_PAGE_SIZE = 20;
+// Preserve existing imports while callers move to the fixture-independent module.
+export { DEFAULT_DISCOVERY_PAGE_SIZE, SELECTED_CAMPUS_KEY } from '@/src/backend/catalogConstants';
 const MAX_DISCOVERY_PAGE_SIZE = 50;
 
 const VALID_CAMPUSES: readonly CampusSlug[] = ['bweyogerere', 'namugongo', 'lugazi'];

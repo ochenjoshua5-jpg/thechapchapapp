@@ -17,7 +17,7 @@ import type {
   Page,
 } from '@/src/backend/types';
 import type { KeyValueStorage } from '@/src/auth/storage';
-import { DEFAULT_DISCOVERY_PAGE_SIZE, SELECTED_CAMPUS_KEY } from '@/src/backend/demoRepository';
+import { DEFAULT_DISCOVERY_PAGE_SIZE, SELECTED_CAMPUS_KEY } from '@/src/backend/catalogConstants';
 
 const CAMPUS_SLUGS: readonly CampusSlug[] = ['bweyogerere', 'namugongo', 'lugazi'];
 const INTEREST_SLUGS: readonly InterestSlug[] = [

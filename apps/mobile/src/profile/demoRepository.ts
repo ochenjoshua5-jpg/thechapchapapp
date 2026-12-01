@@ -1,6 +1,6 @@
 import { DEMO_SESSION_KEY, DEMO_USER_ID } from '@/src/auth/demoAuthRepository';
 import type { KeyValueStorage } from '@/src/auth/storage';
-import { SELECTED_CAMPUS_KEY } from '@/src/backend/demoRepository';
+import { SELECTED_CAMPUS_KEY } from '@/src/backend/catalogConstants';
 import { DEMO_CHAT_STORAGE_KEY } from '@/src/chat/demoRepository';
 import { DEMO_CONNECTIONS_STORAGE_KEY } from '@/src/connections/demoStorage';
 import { DEMO_NOTIFICATIONS_STORAGE_KEY } from '@/src/notifications/demoData';
