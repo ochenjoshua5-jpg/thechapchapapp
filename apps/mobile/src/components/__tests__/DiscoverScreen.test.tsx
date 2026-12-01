@@ -225,6 +225,18 @@ describe('Discover safe community groups', () => {
     expect(requestedCursors).toEqual([null, 'page-two', 'page-two']);
   });
 
+  it('deduplicates repeated IDs on the first page before rendering', async () => {
+    const demoRepository = new DemoBackendRepository(new MemoryStorage());
+    const repository = wrapDemoRepository(demoRepository, {
+      discoverCommunity: async () => ({ items: [groupOne, groupOne, groupTwo], nextCursor: null }),
+    });
+    const { findByText, getAllByText } = await renderScreen(repository);
+
+    await findByText(groupOne.title);
+    expect(getAllByText(groupOne.title)).toHaveLength(1);
+    expect(getAllByText(groupTwo.title)).toHaveLength(1);
+  });
+
   it('deduplicates repeated IDs, including duplicates within a returned page', async () => {
     const demoRepository = new DemoBackendRepository(new MemoryStorage());
     const repository = wrapDemoRepository(demoRepository, {

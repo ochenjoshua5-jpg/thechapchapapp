@@ -183,6 +183,14 @@ export interface Page<T> {
 
 The DTO is deliberately group-only. It does not contain a user/profile/author ID, member roster/count, display name, exact DOB, phone/email/private contact, school/admission ID, the profile owner's campus, precise location, moderation metadata, popularity/attractiveness score, compatibility score, or a romantic action. Provider JSON is runtime-projected into this allow-list; unknown server keys are discarded. The synthetic demo repository returns the same shape.
 
+### Day 3 scope and release limitations
+
+The synthetic UI suppresses duplicate IDs both on the first page and on subsequent pages, ignores stale requests, prevents concurrent requests for the same page and retries a failed page with its original cursor. This is defensive presentation behavior, not server authorization or a guarantee of snapshot-consistent pages when data changes between requests.
+
+The implemented DTO deliberately omits membership counts, remote preview media and moderation metadata. Artwork is bundled and has an error fallback; there are no signed media reads in this slice. Results are approved groups only; campus and interest are filters and the existing sort is alphabetical with an ID tie-break, **not** a campus-diversity/shared-interest ranking. No person recommendations are made. Do not infer a student’s age from the absence of person recommendations.
+
+Real-user eligibility and permission controls described in the Day 2 boundary remain unimplemented. The existing database has no suspended-campus model or general automatic report-exclusion policy. Owner suspension, group moderation status, visibility and bidirectional user blocks are filtered by the existing RPC, but these gaps prevent real-user deployment. A report alone is not a moderation decision. Adding these policies requires a reviewed model and database allow/deny tests; client filtering cannot substitute.
+
 ### Discovery policy and ordering
 
 - Local Supabase calls `public.discover_community(p_campus, p_interest, p_cursor, p_page_size)`; the RPC requires an authenticated, active profile. Anonymous RPC/table reads are denied. The mobile client never reads `interest_groups`, `group_memberships`, `user_blocks`, or a public profile scan directly.
