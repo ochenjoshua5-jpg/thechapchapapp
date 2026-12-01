@@ -1,22 +1,28 @@
 # ChapChap standalone Android preview APK — verified CI build
 
 - Date: 2026-12-01 UTC
-- Branch: `arena/ea26e452-thechapchapapp` @ `53bc856` (PR #20 vs `main`)
+- Branch: `arena/ea26e452-thechapchapapp`
 - Workflow: `.github/workflows/android-apk.yml` (jobs: `quality-and-rls` → `build-standalone-apk`)
-- CI run: [46554652905](https://github.com/ochenjoshua5-jpg/thechapchapapp/actions/runs/46554652905) — **both jobs SUCCESS**
-- Artifact: `ChapChap-v0.1.0-preview-53bc856.apk` — **21,419,446 bytes (~20.4 MB)**, artifact id `15444827270`, expires 2026-12-15T02:13:09Z
+- **Current tip `a68e2ab`**: push run [46585006603](https://github.com/ochenjoshua5-jpg/thechapchapapp/actions/runs/46585006603) — **both jobs SUCCESS** — and PR check run [46585011760](https://github.com/ochenjoshua5-jpg/thechapchapapp/actions/runs/46585011760) — **both jobs SUCCESS**
+- Current artifact: **`ChapChap-v0.1.0-preview-a68e2ab.apk`** — **21,419,448 bytes (~20.4 MB)**, artifact id `15457982920`, expires 2026-12-15T06:18:06Z (built from `a68e2ab`, the only change vs `53bc856` is the revert of an accidental edit to `npm run android/ios` scripts, which the APK pipeline does not use)
 
 > This is a **preview demo** build of a prototype. It is not a production
 > release, not store-approved, and must not be used with real student data.
 
 ## Direct download (requires GitHub access to this repo)
 
-1. Open https://github.com/ochenjoshua5-jpg/thechapchapapp/actions/runs/46554652905
+1. Open https://github.com/ochenjoshua5-jpg/thechapchapapp/actions/runs/46585006603
 2. Scroll to the **Artifacts** section at the bottom of the page.
-3. Click **ChapChap-v0.1.0-preview-53bc856.apk** — the browser downloads `ChapChap-v0.1.0-preview-53bc856.apk.zip` containing the APK.
-4. Unzip it (the APK is already named `ChapChap-v0.1.0-preview-53bc856.apk`).
+3. Click **ChapChap-v0.1.0-preview-a68e2ab.apk** — the browser downloads `ChapChap-v0.1.0-preview-a68e2ab.apk.zip` containing the APK.
+4. Unzip it (the APK is already named `ChapChap-v0.1.0-preview-a68e2ab.apk`).
 
-A twin artifact from the PR run (merge ref `e162210`) is also available:
+An earlier verified build is also available:
+`ChapChap-v0.1.0-preview-53bc856.apk` (21,419,446 bytes, artifact id `15444827270`) from run
+[46554652905](https://github.com/ochenjoshua5-jpg/thechapchapapp/actions/runs/46554652905) (head `53bc856`; head then `b504912`, verified by PR run [46559816273](https://github.com/ochenjoshua5-jpg/thechapchapapp/actions/runs/46559816273), both jobs SUCCESS, expiry 2026-12-15T02:13:09Z). Both artifacts expire 2026-12-15; download before then or rebuild via the workflow.
+
+> This documentation commit is docs-only; `a68e2ab` is the verified source of the APK above.
+
+An earlier twin artifact from the PR run against `53bc856` (merge ref `e162210`) is also available:
 `ChapChap-v0.1.0-preview-e162210.apk` (21,419,486 bytes, artifact id `15444486806`) on run
 [46554657774](https://github.com/ochenjoshua5-jpg/thechapchapapp/actions/runs/46554657774), same green result.
 GitHub artifacts, not releases — no app-store or Play distribution is involved. Artifacts
@@ -31,14 +37,16 @@ expire 2026-12-15; download before then or rebuild via the workflow.
 
 ## What the green build actually verified
 
-### `quality-and-rls` (run 46554652905) — SUCCESS
+The same results hold for both verified builds; run IDs below cite the earlier `53bc856` run and the current `a68e2ab` run (`46585006603` push / `46585011760` PR check, both jobs SUCCESS).
+
+### `quality-and-rls` — SUCCESS (runs 46554652905 and 46585006603 / 46585011760)
 
 - `npm run check`: TypeScript + ESLint clean; **Jest 230/230 tests passed (43 suites)** locally and in CI.
 - `npx supabase@3.4.0 start` (Ubuntu runner, Docker) → `db reset` (all **8 migrations** re-applied from scratch) → `npx supabase@3.4.0 test db` (**8 pgTAP authorization/catalog test suites**) → `stop --no-backup`. The pgTAP step exits non-zero on any failing assertion, and the job is green, so **all 8 suites pass in CI**.
 - The `profiles_owner_rls` pgTAP suite previously used a 3-arg `throws_ok` call that could never match (the expected-message landed in the errcode argument). Fixed in `5e33abd`.
 - Offline, the suites were additionally verified against a from-source **pgTAP 1.3.4** install: **8/8 files pass, 329/329 assertions** (day3 catalog readonly 10, day5 onboarding 30, day6 profile/preferences 23, day7 discovery 32, day9 UGC 88, day11 community connections 61, day12 safety centre 80, profiles owner RLS 5). This offline run is supporting evidence; the CI green job is the authoritative gate.
 
-### `build-standalone-apk` (run 46554652905) — SUCCESS
+### `build-standalone-apk` — SUCCESS (runs 46554652905 and 46585006603 / 46585011760)
 
 - `expo prebuild --platform android --clean` (Continuous Native Generation; nothing generated is committed).
 - `./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a` (RN new architecture, Hermes, minified per `android.enableMinifyInReleaseBuilds=true`).
