@@ -8,6 +8,14 @@ See [ADR-001](ADR-001-audience-and-gates.md) for the proposed teen-safe, non-rom
 
 The existing mobile tab shell and shared token module are UI-only and add no API authorization. Typography family names in the token module are design targets, not bundled fonts. A verified badge remains deferred: the current server workflow cannot approve verification, and no client-provided value can establish it.
 
+## Isolated staging plan — proposed only
+
+`ISOLATED_STAGING_PLAN.md` identifies the decisions and approvals required before a dedicated synthetic staging project is provisioned or changed, and the subsequent release-isolation, server authorization and end-to-end work. No remote service or API contract has been activated by this plan.
+
+## Prompt 3 Android readiness review
+
+`PROMPT3_ANDROID_READINESS_HANDOFF.md` records current local tests, blocked-shell JS inspection, current CI status, unrun staged/device checks and official Play-policy references. The owner requested a full real APK but declined a synthetic preview. No APK was built or delivered in this session; no real-user backend, moderation or release gate was enabled. Real-user pilot and production remain NO-GO.
+
 ## Prompt 2 announcement DTO foundation — not a live feed
 
 The owner is willing to consider a read-only moderator-published announcements pilot **after** access and safeguarding gates are approved; that is not permission to launch, deploy or provision staging. `apps/mobile/src/announcements/parsePage.ts` is an unwired, proposed client-side parser for a published-only page. It preserves a real empty result, checks bounded shape and projects three fields. It does not fetch data, verify publisher status, enforce access, sanitize server responses before transmission, create a database, implement moderation, or enable a route. The server must authorize and minimize DTOs independently. No new grants or migrations were added. Real-user pilot remains NO-GO. See `PROMPT2_FEED_SAFETY_HANDOFF.md`.
