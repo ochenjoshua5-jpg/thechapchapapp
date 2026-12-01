@@ -80,7 +80,7 @@ insert into public.community_connection_idempotency (
 )
 on conflict (actor_user_id, idempotency_key) do nothing;
 
-select plan(80);
+select plan(85);
 
 select is(
   (select count(*)::int from private.safety_moderators),
@@ -113,6 +113,11 @@ select is(public.get_safety_target_capabilities('post', '00000000-0000-4000-8000
 select throws_ok($$select public.create_safety_report('profile', '00000000-0000-4000-8000-000000000101', 'spam', null, false)$$, '42501', null, 'self-reporting is rejected');
 select throws_ok($$select public.create_safety_report('post', '00000000-0000-4000-8000-000000000901', 'invalid', null, false)$$, '22023', null, 'report categories use a server-side allowlist');
 select throws_ok($$select public.create_safety_report('post', '00000000-0000-4000-8000-000000000901', 'other', repeat('x', 501), false)$$, '22023', null, 'report details are length-limited server-side');
+select throws_ok($$select public.create_safety_report('post', '00000000-0000-4000-8000-000000000901', 'other', E'\nleading', false)$$, '22023', null, 'leading newline rejected before trimming');
+select throws_ok($$select public.create_safety_report('post', '00000000-0000-4000-8000-000000000901', 'other', E'inside\ttext', false)$$, '22023', null, 'tab rejected');
+select throws_ok($$select public.create_safety_report('post', '00000000-0000-4000-8000-000000000901', 'other', E'trailing\r', false)$$, '22023', null, 'trailing carriage return rejected');
+select throws_ok($$select public.create_safety_report('post', '00000000-0000-4000-8000-000000000901', 'other', 'a' || chr(127) || 'b', false)$$, '22023', null, 'delete control rejected');
+select throws_ok($$select public.create_safety_report('post', '00000000-0000-4000-8000-000000000901', 'other', 'a' || chr(133) || 'b', false)$$, '22023', null, 'C1 control rejected');
 select set_config(
   'day12.report_result',
   public.create_safety_report(

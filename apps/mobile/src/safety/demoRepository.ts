@@ -145,10 +145,10 @@ function validateCategory(category: SafetyReportCategory): void {
 function validateDetails(value: string | undefined): string | null {
   if (value === undefined) return null;
   if (typeof value !== 'string') throw invalidSafetyInputFailure();
+  if (/[\u0000-\u001f\u007f-\u009f]/.test(value)) throw invalidSafetyInputFailure();
   const trimmed = value.trim();
   if (
     Array.from(trimmed).length > MAX_DETAILS_LENGTH
-    || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(trimmed)
   ) throw invalidSafetyInputFailure();
   return trimmed.length > 0 ? trimmed : null;
 }

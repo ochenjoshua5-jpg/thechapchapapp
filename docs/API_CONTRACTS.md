@@ -18,6 +18,10 @@ Do not collect exact DOB, phone, admission number, guardian contact or raw ID ev
 
 **Existing prototype gap:** `profiles.campus_slug` can currently be changed by the owner through allow-listed onboarding/profile RPCs; it is not an approved campus. Existing community RPCs do not enforce the proposed membership and guardian-permission gates. A pending-only verification field and client routing are not sufficient authorization. Do not use this stack with real students or expose it as a live pilot. Main corrected the schema mismatch in the school-challenge migration; a follow-up migration removes client grants and policies without deleting records, and the Edge Function returns 503 for POST. No authoritative membership flow exists. Existing remote installations require separate inspection and reconciliation. Consent receipts and authoritative access enforcement remain outstanding. No live service configuration was changed.
 
+## Safety report detail hardening
+
+Migration `20261201000300_report_control_characters.sql` updates `create_safety_report` to reject C0, DEL and C1 controls in the original details before trimming; this includes tabs and line breaks. The demo and local Supabase adapters apply the same rule, and the report form requests a single line. The existing 500-code-point / 2000-byte server limits and report permissions remain in force. This validation does not deliver demo reports or establish staffed moderation. Native pgTAP and deployment of this migration remain release gates; see `SAFETY_REPORT_HARDENING.md`.
+
 ## Day 7 release status
 
 See [Day 7 acceptance](DAY7_RELEASE_ACCEPTANCE.md) and [Play listing draft](PLAY_STORE_DRAFT.md). Current checkout is a synthetic preview, not approved for real-student Internal Testing. The incompatible verification path has been disabled rather than enabled; a reviewed implementation and full database testing are still required; real-user chat, media and operational safeguarding remain gated. Web export and component tests do not establish database, Android, legal or store readiness.
