@@ -183,7 +183,7 @@ export function DiscoverScreen({ repository = backendRepository, safety = safety
         setDiscoveryState({
           repository,
           queryKey,
-          items: page.items,
+          items: appendUniqueItems([], page.items),
           nextCursor: page.nextCursor,
           error: null,
           isLoadingMore: false,
