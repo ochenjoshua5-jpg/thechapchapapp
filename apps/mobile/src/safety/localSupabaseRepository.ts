@@ -45,10 +45,10 @@ function validateCategory(category: SafetyReportCategory): void {
 function validateDetails(details: string | undefined): string | null {
   if (details === undefined) return null;
   if (typeof details !== 'string') throw invalidSafetyInputFailure();
+  if (/[\u0000-\u001f\u007f-\u009f]/.test(details)) throw invalidSafetyInputFailure();
   const normalized = details.trim();
   if (
     Array.from(normalized).length > MAX_DETAILS_LENGTH
-    || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(normalized)
   ) throw invalidSafetyInputFailure();
   return normalized.length === 0 ? null : normalized;
 }

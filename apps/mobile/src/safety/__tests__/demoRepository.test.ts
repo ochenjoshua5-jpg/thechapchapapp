@@ -14,6 +14,18 @@ class MemoryStorage implements KeyValueStorage {
 }
 
 describe('demo Safety Centre repository', () => {
+  it('rejects report controls before trimming and does not persist a report', async () => {
+    const storage = new MemoryStorage();
+    const safety = new DemoSafetyRepository(storage);
+    for (const details of ['\nleading', 'inside\ttext', 'trailing\r', 'a\u007fb', 'a\u0085b']) {
+      await expect(safety.createReport({
+        target: { type: 'profile', id: DEMO_SAFETY_PEOPLE[0].userId, label: 'person' },
+        category: 'other', details, blockSubject: false,
+      })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    }
+    expect(await storage.getItem(DEMO_SAFETY_STORAGE_KEY)).toBeNull();
+  });
+
   it('keeps own report status private and does not return report evidence in the Safety Centre projection', async () => {
     const storage = new MemoryStorage();
     const safety = new DemoSafetyRepository(storage);
