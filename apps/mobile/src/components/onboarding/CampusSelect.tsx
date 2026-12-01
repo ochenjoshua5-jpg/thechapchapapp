@@ -74,7 +74,7 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
       </View>
       <View style={styles.syntheticNote}>
         <Text style={styles.syntheticTitle}>Prototype only</Text>
-        <Text style={styles.syntheticCopy}>These options are synthetic placeholders and do not confirm school membership.</Text>
+        <Text style={styles.syntheticCopy}>This is a sample choice only. Selecting a campus does not verify school membership or grant real student access.</Text>
       </View>
     </OnboardingPage>
   );
