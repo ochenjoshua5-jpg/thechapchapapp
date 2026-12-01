@@ -104,6 +104,30 @@ describe('FeedScreen', () => {
     expect(queryByText('A sample text post for campus.')).toBeNull();
   });
 
+  it('renders each approved ID once when the initial page repeats a post', async () => {
+    const repository = makeRepository([textPost, textPost, pollPost, pollPost]);
+    const { findByText, getAllByText } = await renderFeed(repository);
+
+    await findByText(textPost.body);
+    expect(getAllByText(textPost.body)).toHaveLength(1);
+    expect(getAllByText(pollPost.body)).toHaveLength(1);
+  });
+
+  it('deduplicates IDs across pages and within a later page', async () => {
+    const repository = makeRepository();
+    (repository.getCampusFeed as jest.Mock)
+      .mockResolvedValueOnce({ items: [textPost], nextCursor: 'page-two' })
+      .mockResolvedValue({ items: [textPost, pollPost, pollPost], nextCursor: null });
+    const { findByText, findByRole, getAllByText } = await renderFeed(repository);
+
+    await findByText(textPost.body);
+    const button = await findByRole('button', { name: 'Load more posts' });
+    await fireEvent.press(button);
+    await findByText(pollPost.body);
+    expect(getAllByText(textPost.body)).toHaveLength(1);
+    expect(getAllByText(pollPost.body)).toHaveLength(1);
+  });
+
   it('shows an offline banner and retries the feed successfully', async () => {
     const repository = makeRepository();
     (repository.getCampusFeed as jest.Mock)

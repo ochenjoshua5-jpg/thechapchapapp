@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo, Animated } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -223,6 +223,34 @@ describe('Discover safe community groups', () => {
     expect(getAllByText('Study Sprint Circle')).toHaveLength(1);
     expect(getAllByText('Weekend Football')).toHaveLength(1);
     expect(requestedCursors).toEqual([null, 'page-two', 'page-two']);
+  });
+
+  it('does not issue duplicate requests while a next page is in flight', async () => {
+    const demoRepository = new DemoBackendRepository(new MemoryStorage());
+    let resolvePage: ((page: { items: CommunityDiscoveryItem[]; nextCursor: null }) => void) | undefined;
+    const pendingPage = new Promise<{ items: CommunityDiscoveryItem[]; nextCursor: null }>((resolve) => {
+      resolvePage = resolve;
+    });
+    const requestedCursors: (string | null)[] = [];
+    const repository = wrapDemoRepository(demoRepository, {
+      discoverCommunity: async (_campus, _interest, cursor) => {
+        requestedCursors.push(cursor);
+        return cursor === null ? { items: [groupOne], nextCursor: 'page-two' } : pendingPage;
+      },
+    });
+    const { findByRole, findByText, getAllByText } = await renderScreen(repository);
+    await findByText(groupOne.title);
+    const loadMore = await findByRole('button', { name: 'Load more groups' });
+    await fireEvent.press(loadMore);
+    await fireEvent.press(loadMore);
+    expect(requestedCursors).toEqual([null, 'page-two']);
+    await act(async () => {
+      resolvePage?.({ items: [groupTwo], nextCursor: null });
+      await pendingPage;
+    });
+    expect(await findByText(groupTwo.title)).toBeTruthy();
+    expect(getAllByText(groupTwo.title)).toHaveLength(1);
+    expect(requestedCursors).toEqual([null, 'page-two']);
   });
 
   it('deduplicates repeated IDs on the first page before rendering', async () => {
