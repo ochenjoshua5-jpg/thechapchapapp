@@ -20,7 +20,11 @@ Do not collect exact DOB, phone, admission number, guardian contact or raw ID ev
 
 ## Day 1 eligibility foundation — inert, not an access gate
 
-Migration `20261201000400_school_eligibility_foundation.sql` adds a private draft table with forced RLS and no client or service-role grants. It permits only pending assessment and unrecorded guardian permission; no endpoint, writer, challenge, approval, permission receipt, redemption, or access decision is implemented. Do not populate it with real data. The profile's pending-only verification constraint and the verification endpoint's 503 remain in effect. Crucially, existing prototype community RPCs are **not** wired to this table and must not be exposed for real students: their authoritative access gate remains outstanding. See `DAY1_ELIGIBILITY_FOUNDATION_HANDOFF.md`.
+Migration `20261201000400_school_eligibility_foundation.sql` adds a private draft table with forced RLS and no client or service-role grants. It permits only pending assessment and unrecorded guardian permission; no functional verification writer, challenge, approval, permission receipt, redemption, or access decision is implemented. Do not populate it with real data. The profile's pending-only verification constraint and the verification endpoint's 503 remain in effect. The endpoint handler has local Deno and loopback HTTP regression tests; these do not test deployed Edge routing, JWT middleware, or database side effects in a full Supabase environment. Crucially, existing prototype community RPCs are **not** wired to this table and must not be exposed for real students: their authoritative access gate remains outstanding. See `DAY1_ELIGIBILITY_FOUNDATION_HANDOFF.md` and `DAY1_VERIFICATION_ENDPOINT_TESTS.md`.
+
+## Safety queue read audit — prototype only
+
+Migration `20261201000500_audit_safety_queue_reads.sql` appends one `report_queue_viewed` event for each successful authorized queue read, with moderator identity, filter and returned count but no copied report evidence or reporter identity. Invalid or unauthorized reads do not become successful-read events. The existing queue remains globally visible to any assigned active moderator and is **not campus-scoped**; the migration does not establish staffed reporting, delivery, escalation or a production audit/retention policy. Native pgTAP tests and a full synthetic integration journey are still required for this slice. See `DAY2_SAFETY_AUDIT_HANDOFF.md`.
 
 ## Safety report detail hardening
 
