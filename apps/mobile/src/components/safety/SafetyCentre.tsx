@@ -94,8 +94,12 @@ export function SafetyCentre({ mode, repository = safetyRepository, onBack }: Sa
       <View style={styles.releaseGate}>
         <Text style={styles.releaseTitle}>Important release information</Text>
         <Text style={styles.releaseBody}>
-          This build has no staffed review schedule and is not an emergency service. No response time is promised.
-          A child-safety contact and a named safety operations owner are required before public launch; neither is configured here.
+          This prototype has no staffed review schedule and is not an emergency service. No response time is promised.
+          Demo reports are not sent to the safety owner. Public launch requires staffed coverage and reviewed safety procedures.
+        </Text>
+        <Text style={styles.releaseBody}>Designated safety owner: Ochen Joshua</Text>
+        <Text selectable accessibilityLabel="Safety owner email: ochenjoshua5 at gmail dot com" style={styles.releaseBody}>
+          ochenjoshua5@gmail.com
         </Text>
       </View>
 

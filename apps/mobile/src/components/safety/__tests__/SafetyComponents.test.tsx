@@ -129,6 +129,9 @@ describe('Safety Centre components', () => {
     expect(await findByText('Ari Example')).toBeTruthy();
     expect(queryByText('secret evidence must not render')).toBeNull();
     expect(await findByText(/no staffed review schedule/i)).toBeTruthy();
+    expect(await findByText('Designated safety owner: Ochen Joshua')).toBeTruthy();
+    expect(await findByText('ochenjoshua5@gmail.com')).toBeTruthy();
+    expect(await findByText(/Demo reports are not sent to the safety owner/)).toBeTruthy();
 
     await fireEvent.press(getByRole('button', { name: 'Unblock Ari Example' }));
     expect(await findByText('This person has been unblocked.')).toBeTruthy();
