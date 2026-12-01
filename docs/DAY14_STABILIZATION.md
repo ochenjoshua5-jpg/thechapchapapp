@@ -1,5 +1,7 @@
 # Day 14 — audit and stabilization
 
+> **Update 2026-12-01:** the database authorization tests no longer remain blocked — see `docs/APK_PREVIEW_RELEASE.md` for the verified standalone Android preview APK built by CI (run 46554652905), the green `pgTAP` results in CI, and the embedded-bundle security scan. The Android APK now exists and was verified on this branch; Web export / web demo notes below reflect Day 14's environment.
+
 - Date: 2026-11-29 UTC
 - Branch: `arena/a4af9e33-thechapchapapp`
 - Baseline: `ed40d71500f29a78e2dac83e4de88a7787632154` (`main` merge commit for PR #13)

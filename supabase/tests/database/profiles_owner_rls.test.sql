@@ -42,6 +42,7 @@ set local role anon;
 select throws_ok(
   $$ select user_id from public.profiles $$,
   '42501',
+  null,
   'anonymous role cannot read profile rows'
 );
 reset role;
