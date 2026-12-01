@@ -56,6 +56,7 @@ describe('resumable onboarding screens', () => {
 
     await ui.findByText('Which campus feels like yours?');
     await ui.findByTestId('campus-namugongo');
+    expect(ui.getByText(/Selecting a campus does not verify school membership or grant real student access/)).toBeTruthy();
     await fireEvent.press(ui.getByTestId('campus-namugongo'));
     await waitFor(() => expect(ui.getByRole('button', { name: 'Continue to age & consent →' }).props.accessibilityState).toMatchObject({ disabled: false }));
     await fireEvent.press(ui.getByRole('button', { name: 'Continue to age & consent →' }));
