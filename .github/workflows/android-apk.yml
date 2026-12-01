@@ -155,7 +155,7 @@ jobs:
         working-directory: apps/mobile/android
         run: |
           chmod +x ./gradlew
-          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+          ./gradlew assembleRelease --no-daemon --console=plain --info -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 
       - name: Verify the standalone APK (security and bundle contents)
         run: bash scripts/verify-standalone-apk.sh apps/mobile/android/app/build/outputs/apk/release/app-release.apk
