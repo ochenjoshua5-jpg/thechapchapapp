@@ -8,6 +8,10 @@ See [ADR-001](ADR-001-audience-and-gates.md) for the proposed teen-safe, non-rom
 
 The existing mobile tab shell and shared token module are UI-only and add no API authorization. Typography family names in the token module are design targets, not bundled fonts. A verified badge remains deferred: the current server workflow cannot approve verification, and no client-provided value can establish it.
 
+## Prompt 1 isolated blocked-shell foundation
+
+`apps/mobile/src/release/entry.ts` is an explicitly selected, standalone Android JS-bundle inspection entry. It displays only an unavailable screen and does not load account, backend, storage, configuration or demo repositories. It is **not** selected by the existing `package.json` Expo Router entry, EAS profiles or APK workflow; those remain synthetic-preview paths and can contain fixtures. No production build configuration, hosted endpoint, real sign-in or feed has been implemented. The shell must not be represented as a production APK. See `PROMPT1_RELEASE_FOUNDATION_HANDOFF.md` for actual Metro graph results, limitations and outstanding approvals.
+
 ## Day 3 release readiness audit
 
 No production release artifact or hosted real-user feed was verified. Current source and preview build still include demo repositories/fixtures; explicit demo preview remains labeled and missing configuration fails closed. Local mobile checks and the deliberately disabled verification-handler tests passed, but device QA, current native database tests, staged two-account tests, real moderation/report delivery and complete deletion remain unverified. See `DAY3_RELEASE_READINESS_HANDOFF.md`; real-user rollout remains blocked.
