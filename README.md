@@ -13,6 +13,7 @@ The mobile app's clean install, typecheck/lint/unit tests, and demo-mode web exp
 
 - [Exact Day 14 results, security checks, current feature gates, and launch blockers](docs/DAY14_STABILIZATION.md)
 - [Mobile setup, demo, and optional local Supabase instructions](apps/mobile/README.md)
+- [How to replace the app's images yourself, and the specs each file needs](docs/ASSET_REPLACEMENT_GUIDE.md)
 
 For the synthetic web demo, run from `apps/mobile/`:
 
