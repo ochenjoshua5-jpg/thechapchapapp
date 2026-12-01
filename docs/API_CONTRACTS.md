@@ -8,6 +8,22 @@ See [ADR-001](ADR-001-audience-and-gates.md) for the proposed teen-safe, non-rom
 
 The existing mobile tab shell and shared token module are UI-only and add no API authorization. Typography family names in the token module are design targets, not bundled fonts. A verified badge remains deferred: the current server workflow cannot approve verification, and no client-provided value can establish it.
 
+## Isolated staging plan — proposed only
+
+`ISOLATED_STAGING_PLAN.md` identifies the decisions and approvals required before a dedicated synthetic staging project is provisioned or changed, and the subsequent release-isolation, server authorization and end-to-end work. No remote service or API contract has been activated by this plan.
+
+## Prompt 3 Android readiness review
+
+`PROMPT3_ANDROID_READINESS_HANDOFF.md` records current local tests, blocked-shell JS inspection, current CI status, unrun staged/device checks and official Play-policy references. The owner requested a full real APK but declined a synthetic preview. No APK was built or delivered in this session; no real-user backend, moderation or release gate was enabled. Real-user pilot and production remain NO-GO.
+
+## Prompt 2 announcement DTO foundation — not a live feed
+
+The owner is willing to consider a read-only moderator-published announcements pilot **after** access and safeguarding gates are approved; that is not permission to launch, deploy or provision staging. `apps/mobile/src/announcements/parsePage.ts` is an unwired, proposed client-side parser for a published-only page. It preserves a real empty result, checks bounded shape and projects three fields. It does not fetch data, verify publisher status, enforce access, sanitize server responses before transmission, create a database, implement moderation, or enable a route. The server must authorize and minimize DTOs independently. No new grants or migrations were added. Real-user pilot remains NO-GO. See `PROMPT2_FEED_SAFETY_HANDOFF.md`.
+
+## Prompt 1 isolated blocked-shell foundation
+
+`apps/mobile/src/release/entry.ts` is an explicitly selected, standalone Android JS-bundle inspection entry. It displays only an unavailable screen and does not load account, backend, storage, configuration or demo repositories. It is **not** selected by the existing `package.json` Expo Router entry, EAS profiles or APK workflow; those remain synthetic-preview paths and can contain fixtures. No production build configuration, hosted endpoint, real sign-in or feed has been implemented. The shell must not be represented as a production APK. See `PROMPT1_RELEASE_FOUNDATION_HANDOFF.md` for actual Metro graph results, limitations and outstanding approvals.
+
 ## Day 3 release readiness audit
 
 No production release artifact or hosted real-user feed was verified. Current source and preview build still include demo repositories/fixtures; explicit demo preview remains labeled and missing configuration fails closed. Local mobile checks and the deliberately disabled verification-handler tests passed, but device QA, current native database tests, staged two-account tests, real moderation/report delivery and complete deletion remain unverified. See `DAY3_RELEASE_READINESS_HANDOFF.md`; real-user rollout remains blocked.
