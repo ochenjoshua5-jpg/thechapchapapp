@@ -155,14 +155,6 @@ export function resolveAuthConfiguration(environment: AuthEnvironment): AuthConf
 
   if (requestedMode && requestedMode !== 'local-supabase') {
     const notice = `Unknown backend mode "${requestedMode}". Choose demo or local-supabase.`;
-    if (fixtureEnabled) {
-      return {
-        mode: 'demo',
-        demoLoginAvailable: true,
-        canSignUp: false,
-        configurationNotice: notice,
-      };
-    }
     return {
       mode: 'unavailable',
       demoLoginAvailable: false,
@@ -185,24 +177,15 @@ export function resolveAuthConfiguration(environment: AuthEnvironment): AuthConf
   }
 
   const localModeNotice = requestedMode === 'local-supabase'
-    ? 'Local Supabase was requested but is not configured with a reachable local URL and public key. Falling back to offline synthetic demo data.'
+    ? 'Local Supabase was requested but is not configured with a reachable local URL and public key. No demo data was loaded.'
     : rejectedSupabaseNotice;
-
-  if (fixtureEnabled) {
-    return {
-      mode: 'demo',
-      demoLoginAvailable: true,
-      canSignUp: false,
-      configurationNotice: localModeNotice,
-    };
-  }
 
   return {
     mode: 'unavailable',
     demoLoginAvailable: false,
     canSignUp: false,
     configurationNotice: localModeNotice
-      ?? 'Local sign-in is not configured. Start local Supabase or enable the development-only demo fixture.',
+      ?? 'Local sign-in is not configured. Start local Supabase or explicitly select the synthetic demo for development.',
   };
 }
 

@@ -8,7 +8,21 @@ See [ADR-001](ADR-001-audience-and-gates.md) for the proposed teen-safe, non-rom
 
 The existing mobile tab shell and shared token module are UI-only and add no API authorization. Typography family names in the token module are design targets, not bundled fonts. A verified badge remains deferred: the current server workflow cannot approve verification, and no client-provided value can establish it.
 
-## Day 2 proposed onboarding boundary — not implemented for real users
+## Day 1 owner decisions and deletion-copy correction
+
+The owner confirmed a single community with no student-selected campus and wants student-authored posts as the eventual first real-user experience. These are **not implemented**: onboarding, feed and discovery still depend on campus in the prototype, and posts are not approved for real users. Do not remove backend scope checks or enable posts before an approved replacement, moderation operations and safeguards exist. See `DAY1_STUDENT_JOURNEY_HANDOFF.md`.
+
+The local deletion screen now acknowledges that posts and safety records exist and that their deletion/retention and backups have not been fully reviewed or tested. This is a copy correction, not an implementation or legal approval of deletion. The Edge Function deletes the authenticated Auth user; success does not establish complete erasure of other data.
+
+## Runtime selection update — explicit synthetic mode only
+
+An explicitly selected `demo` remains an honest synthetic preview (development, or the separately opted-in synthetic preview build). Missing, invalid, unknown or rejected backend configuration now returns unavailable rather than falling back to demo, including development. A valid local Supabase configuration remains local-only; hosted real-user access is still rejected. Demo modules and fixtures remain in the source/bundle; this is not yet a demo-free production artifact. No signup, access or safeguarding gate has been opened. Historical fallback descriptions below and in older handoffs are superseded.
+
+## Current owner direction — ages 17–20 without verification
+
+The owner now requests ages 17–20 and no school or identity verification. The previous 13–19 school-challenge design below is historical and superseded as product direction. This does not enable real signup, establish age eligibility, authorize age-specific features or waive safeguards for 17-year-olds. The demo does not collect or check age. A legally reviewed, privacy-preserving access and safeguarding model remains unresolved; student-selected campus and profile fields are not proof of identity, school affiliation or age. Existing pending-only fields, the 503 endpoint, demo/local-only runtime and disabled real-user chat remain unchanged until a deliberate, tested migration and release review. See `FOUR_HOUR_17_20_ANDROID_PLAYBOOK.md`.
+
+## Historical Day 2 proposed onboarding boundary — superseded; not implemented
 
 The supplied Day 2 specification is a proposed product design pending legal and operational approval; draft `consent_v1.0` has unresolved controller, contact, effective date and hosting disclosures and is not approved legal copy. Real student signup and community access must remain closed until those approvals and server-side safeguards exist. The current demo notice `chapchap-onboarding-notice-v1` is not parental permission or the proposed consent document.
 
@@ -169,7 +183,7 @@ The Day 1 `SessionProfile` shape above remains provisional; PRD-dependent onboar
 
 ## Day 3 runtime implementation note
 
-`apps/mobile/src/backend/types.ts` now implements a compact `BackendRepository` for campus options, interests, groups, fictional member examples, and the local campus-filter preference. `DemoBackendRepository` reads deterministic in-app fixtures and uses the existing local key-value storage abstraction; it performs no network calls. `LocalSupabaseBackendRepository` reads only the read-only synthetic catalog tables, shares the same Supabase client as local Auth, and stores the campus filter locally rather than on a user profile. `EXPO_PUBLIC_BACKEND_MODE=demo` is the explicit offline mode; `local-supabase` is optional and falls back to demo in a development build when local settings are unavailable. The backend mode banner distinguishes the fixture from local database mode. See `docs/DAY3_BACKEND.md` for the attempted local-stack startup commands, fallback decision, lifecycle instructions, and reference guide.
+`apps/mobile/src/backend/types.ts` implements a compact `BackendRepository` for campus options, interests, groups, fictional member examples, and the local campus-filter preference. `DemoBackendRepository` reads deterministic in-app fixtures and uses the existing local key-value storage abstraction; it performs no network calls. `LocalSupabaseBackendRepository` reads the synthetic catalog tables, shares the same Supabase client as local Auth, and stores the campus filter locally rather than on a user profile. `EXPO_PUBLIC_BACKEND_MODE=demo` explicitly selects the offline fixture; missing or invalid local settings now fail closed instead of falling back. The backend mode banner distinguishes the fixture from local database mode. `docs/DAY3_BACKEND.md` describes historical setup; its fallback statements are superseded by the runtime selection update above.
 
 ## Day 6 private profile/settings implementation note
 
@@ -289,7 +303,7 @@ The focused suite is `supabase/tests/database/day11_community_connections_author
 
 ## Day 5 chat decision
 
-The product owner requested eventual real-user one-to-one chat for accepted connections, retained the 13–19 audience, and chose to separate minors from adults in future one-to-one chat until safeguarding review decides otherwise. Trusted age eligibility and this separation are not implemented. This is a product direction, **not** school, legal or safeguarding approval of a staffed safety model. Real-user chat remains OFF; stranger messaging is never permitted. `real_user_chat_enabled` is a reserved default-off server gate name, **not an implemented feature flag**. Non-demo runtime uses the disabled adapter; no server messaging or private Realtime implementation exists. Before any real-user activation, implement and test current membership, accepted-connection and bidirectional block authorization for every operation and subscription, immediate revocation, rate limits, idempotency and a reviewed staffed safeguarding model. Client checks cannot provide these guarantees.
+The product owner requested eventual real-user one-to-one chat for accepted connections, now targets ages 17–20 with no verification, and previously chose to separate minors from adults in future one-to-one chat until safeguarding review decides otherwise. Trusted age eligibility and this separation are not implemented. This is a product direction, **not** school, legal or safeguarding approval of a staffed safety model. Real-user chat remains OFF; stranger messaging is never permitted. `real_user_chat_enabled` is a reserved default-off server gate name, **not an implemented feature flag**. Non-demo runtime uses the disabled adapter; no server messaging or private Realtime implementation exists. Before any real-user activation, implement and test current membership, accepted-connection and bidirectional block authorization for every operation and subscription, immediate revocation, rate limits, idempotency and a reviewed staffed safeguarding model. Client checks cannot provide these guarantees.
 
 The synthetic repository's block/re-read/send/mark-read and console-output tests exercise only local fixtures. They do not establish real-time revocation, non-member database denial, private channel policies, or a general absence of sensitive logging in future infrastructure.
 
