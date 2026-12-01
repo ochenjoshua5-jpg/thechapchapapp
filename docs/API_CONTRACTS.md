@@ -277,6 +277,10 @@ The product owner requested eventual real-user one-to-one chat for accepted conn
 
 The synthetic repository's block/re-read/send/mark-read and console-output tests exercise only local fixtures. They do not establish real-time revocation, non-member database denial, private channel policies, or a general absence of sensitive logging in future infrastructure.
 
+## Day 6 safety operations boundary
+
+The product owner supplied Ochen Joshua and `ochenjoshua5@gmail.com` as the designated safety contact. The app displays the supplied contact without claiming independent verification or response coverage. Synthetic reports remain on-device and are not delivered to that contact. Staffing, legal review of evidence handling, and school safeguarding operations remain release prerequisites. Proposed five-minute alerts, review targets, appeals, retention automation and queue-read audit coverage are not implemented or tested; see [Day 6 handoff](DAY6_SAFETY_HANDOFF.md). The existing server report categories are the seven listed there. This documentation and UI do not create an operational moderation service.
+
 ## Day 13 — local synthetic chat and in-app notices
 
 The Day 13 adapters are intentionally separate from the earlier Supabase API sketches. There is no Day 13 SQL table, RPC, or Realtime channel. The environment had no local Supabase/Postgres/container runtime; `createRuntimeRepositories` selects the device-local fixture adapters only for `mode = 'demo'`. Local-Supabase and unavailable modes select fail-closed chat and notification adapters. A local Supabase URL alone never enables messaging.
