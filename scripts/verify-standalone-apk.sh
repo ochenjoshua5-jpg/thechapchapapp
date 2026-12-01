@@ -24,18 +24,51 @@ fi
 # Patterns that must never appear in a client-shipped preview build.
 # (EXPO_PUBLIC_* values are public by design; anything matching these is a leak.)
 # NOTE: the app's own key-rejection validation code embeds the bare literal
-# `sb_secret_` (see apps/mobile/src/auth/config.ts, `key.startsWith('sb_secret_')`).
-# That is a prefix check, not a credential, so secret keys are matched with a
-# realistic token length after the prefix instead of the bare prefix itself.
+# `sb_secret_` (see apps/mobile/src/auth/config.ts, `key.startsWith('sb_secret_')`),
+# and Hermes stores it adjacent to an RN-internal string in the string table.
+# That is validation code, not a credential; known-safe adjacencies are
+# allow-listed below and every other match fails the build.
 FORBIDDEN_PATTERNS=(
   'sb_secret_[A-Za-z0-9_-]{8,}' # Supabase secret API keys (prefix + token)
-  'service_role'                # Supabase service-role JWT claim / key segment
+  'service_role'                # Supabase service-role JWT claim / key value
   'SUPABASE_SERVICE_ROLE_KEY'   # any unversioned service-role env name
   'sb_service_[A-Za-z0-9_-]{8,}' # alternative service key prefix + token
   'PRIVATE KEY'                 # PEM private key material
   'postgres://'                 # connection strings with embedded credentials
   'postgresql://'
 )
+
+# Known-safe bytecode adjacencies. Hermes stores the code literal
+# `sb_secret_` (the app's own key-rejection prefix check) directly against the
+# React Native internal string `__fbBatchedBridgeConfig is not set...` in the
+# bundle's string table, producing `sb_secret__fbBatchedBridgeConfig`. That is
+# scanner noise, not a credential. Matches consisting solely of these
+# adjacencies are ignored; any OTHER material fails the build.
+SAFE_BYTECODE_ADJACENCIES=(
+  'sb_secret__fbBatchedBridgeConfig'
+)
+
+# Print exact matches of $1 that are NOT explained by the known-safe adjacencies.
+# $2 = path to scan (directory or file). Uses -o so each token is evaluated in
+# isolation, meaning a real key cannot hide inside a safe-adjacency line.
+collect_forbidden_matches() {
+  local pattern="$1" target="$2"
+  local match stripped safe
+  while IFS= read -r match; do
+    [[ -z "$match" ]] && continue
+    stripped="$match"
+    for safe in "${SAFE_BYTECODE_ADJACENCIES[@]}"; do
+      stripped="${stripped//$safe/}"
+    done
+    if [[ "$stripped" == "$match" ]]; then
+      printf '%s\n' "$match"
+      continue
+    fi
+    if printf '%s' "$stripped" | grep -qE -e "$pattern"; then
+      printf '%s\n' "$match"
+    fi
+  done < <(grep -iaRhoE -e "$pattern" "$target" 2>/dev/null || true)
+}
 
 echo "==> APK: $(du -h "$APK_PATH" | cut -f1)  ($APK_PATH)"
 
@@ -67,28 +100,27 @@ fi
 
 echo "==> Scanning extracted APK for leaked credentials"
 for pattern in "${FORBIDDEN_PATTERNS[@]}"; do
-  if grep -aRiE -e "$pattern" "$WORK_DIR" >/tmp/verify-apk-matches.$$ 2>/dev/null; then
-    if [[ -s /tmp/verify-apk-matches.$$ ]]; then
-      echo "::error::Forbidden pattern '${pattern}' found in the APK:"
-      cut -c1-200 /tmp/verify-apk-matches.$$
-      fail=1
-    fi
+  matches="$(collect_forbidden_matches "$pattern" "$WORK_DIR")"
+  if [[ -n "$matches" ]]; then
+    echo "$matches" | cut -c1-200
+    echo "::error::Forbidden pattern '${pattern}' found in the APK:"
+    fail=1
   fi
-  rm -f /tmp/verify-apk-matches.$$
 done
 
 echo "==> Scanning raw APK byte ranges for leaked credentials (covers compressed edge cases)"
 if command -v strings >/dev/null 2>&1; then
+  STRINGS_TMP="$(mktemp)"
+  strings "$APK_PATH" > "$STRINGS_TMP" || true
   for pattern in "${FORBIDDEN_PATTERNS[@]}"; do
-    if strings "$APK_PATH" | grep -iE -- "$pattern" >/tmp/verify-apk-strings.$$ 2>/dev/null; then
-      if [[ -s /tmp/verify-apk-strings.$$ ]]; then
-        echo "::error::Forbidden pattern '${pattern}' visible in raw APK strings:"
-        cut -c1-200 /tmp/verify-apk-strings.$$
-        fail=1
-      fi
+    matches="$(collect_forbidden_matches "$pattern" "$STRINGS_TMP")"
+    if [[ -n "$matches" ]]; then
+      echo "$matches" | cut -c1-200
+      echo "::error::Forbidden pattern '${pattern}' visible in raw APK strings:"
+      fail=1
     fi
-    rm -f /tmp/verify-apk-strings.$$
   done
+  rm -f "$STRINGS_TMP"
 else
   echo "warning: 'strings' not available; relying on extraction scan only"
 fi
