@@ -28,3 +28,7 @@ supabase/seed.private.*
 /apps/mobile/android/.gradle/
 /apps/mobile/android/app/build/
 /apps/mobile/android/build/
+
+# Prepared image exports staged for manual upload. These are working copies, not
+# app assets — the real files live in apps/mobile/assets/images/.
+/assets-ready/

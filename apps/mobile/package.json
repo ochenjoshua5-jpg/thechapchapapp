@@ -41,7 +41,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "jest --runInBand",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check:assets": "node ../../scripts/check-assets.mjs",
+    "check": "npm run check:assets && npm run typecheck && npm run lint && npm test"
   },
   "private": true
 }
