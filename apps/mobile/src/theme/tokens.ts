@@ -4,6 +4,15 @@
  * until PRD v3 or a source token file confirms them.
  */
 export const designTokens = {
+  // Named font families are design targets only. Native system fonts remain in use
+  // until licensed font assets are bundled and their loading behavior is tested.
+  typography: {
+    displayFamilyTarget: 'Manrope',
+    uiFamilyTarget: 'Inter',
+    size: { caption: 12, body: 16, title: 20, display: 28 },
+  },
+  spacing: { none: 0, xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
+  radius: { control: 12, pill: 999 },
   verified: {
     colors: {
       primary: '#7957FF',

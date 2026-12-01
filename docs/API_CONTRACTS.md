@@ -2,6 +2,12 @@
 
 Status: the broad product API remains provisional because the actual ChapChap PRD v3 has not been located. The Day 9 text/poll UGC subset is now implemented in migration `20261129000600_day9_safe_ugc.sql` with a typed client adapter; see the Day 9 contract below. Do not infer unreviewed PRD-dependent fields or features from this slice.
 
+## Day 1 audience and gates decision
+
+See [ADR-001](ADR-001-audience-and-gates.md) for the proposed teen-safe, non-romantic audience policy, reserved gate names, and pending human sign-off. The listed gate names are **not implemented flags**: prohibited real-user features are absent, and non-demo chat uses a disabled adapter. Future server endpoints must enforce default-deny and minor hard-off policy independently of client visibility, with authorization tests. Synthetic person-card swipe prototypes require a server-side false-by-default gate and synthetic-only access before they can exist.
+
+The existing mobile tab shell and shared token module are UI-only and add no API authorization. Typography family names in the token module are design targets, not bundled fonts. A verified badge remains deferred: the current server workflow cannot approve verification, and no client-provided value can establish it.
+
 ## Boundary rule
 
 UI screens depend on typed repositories, not on Supabase tables or client calls directly. The implemented group-discovery boundary is a data-only `BackendRepository`, with `DemoBackendRepository` (deterministic fixture/local persistence) and `LocalSupabaseBackendRepository` (catalogue plus filtered discovery RPC). `AuthRepository` remains separate; `createRuntimeRepositories` selects them from the same `EXPO_PUBLIC_BACKEND_MODE` configuration and shares one client in local Supabase mode. Day 9 adds `LocalSupabaseUgcRepository` as a separate text/poll API adapter; it does not add feed UI or change the Day 8 screen runtime. Other broad product API sketches remain provisional until PRD v3 is reviewed.
