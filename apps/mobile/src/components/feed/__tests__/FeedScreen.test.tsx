@@ -128,6 +128,27 @@ describe('FeedScreen', () => {
     expect(getAllByText(pollPost.body)).toHaveLength(1);
   });
 
+  it('hides unapproved items on a later page and offers a fresh reload', async () => {
+    const unapproved = { ...pollPost, id: '00000000-0000-4000-8000-000000000412', body: 'Pending post on page two.', moderationState: 'pending' };
+    const repository = makeRepository();
+    (repository.getCampusFeed as jest.Mock)
+      .mockResolvedValueOnce({ items: [textPost], nextCursor: 'page-two' })
+      .mockResolvedValueOnce({ items: [unapproved as unknown as CampusFeedItem], nextCursor: null });
+    const { findByText, queryByText, getByRole } = await renderFeed(repository);
+
+    await findByText(textPost.body);
+    const loadMore = await getByRole('button', { name: 'Load more posts' });
+    await fireEvent.press(loadMore);
+
+    // Unapproved content from page two must not appear.
+    expect(await findByText('Unapproved content was hidden. Refresh the feed to try again.')).toBeTruthy();
+    expect(queryByText('Pending post on page two.')).toBeNull();
+
+    // Fresh reload should recover and show page one again.
+    await fireEvent.press(getByRole('button', { name: 'Retry loading more' }));
+    await findByText(textPost.body);
+  });
+
   it('shows an offline banner and retries the feed successfully', async () => {
     const repository = makeRepository();
     (repository.getCampusFeed as jest.Mock)
