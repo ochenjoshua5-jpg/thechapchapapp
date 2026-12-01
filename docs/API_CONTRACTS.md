@@ -185,7 +185,7 @@ The DTO is deliberately group-only. It does not contain a user/profile/author ID
 
 ### Day 3 scope and release limitations
 
-The synthetic UI suppresses duplicate IDs both on the first page and on subsequent pages, ignores stale requests, prevents concurrent requests for the same page and retries a failed page with its original cursor. This is defensive presentation behavior, not server authorization or a guarantee of snapshot-consistent pages when data changes between requests.
+The synthetic UI suppresses duplicate IDs both on the first page and on subsequent pages, ignores stale requests, prevents concurrent requests for the same page and retries a failed page with its original cursor. A component regression test covers repeated load-more taps while the next page is unresolved; it is not an Android device test. This is defensive presentation behavior, not server authorization or a guarantee of snapshot-consistent pages when data changes between requests.
 
 The implemented DTO deliberately omits membership counts, remote preview media and moderation metadata. Artwork is bundled and has an error fallback; there are no signed media reads in this slice. Results are approved groups only; campus and interest are filters and the existing sort is alphabetical with an ID tie-break, **not** a campus-diversity/shared-interest ranking. No person recommendations are made. Do not infer a student’s age from the absence of person recommendations.
 
@@ -212,6 +212,12 @@ Real-user eligibility and permission controls described in the Day 2 boundary re
 | `BACKEND_UNAVAILABLE` | Network or generic backend failure, without provider detail. | Yes. |
 
 The original PRD v3 itself is still not present in the accessible workspace; implementation follows the reviewed Day 7 requirements in the build playbooks and the teen-safe boundary. See `docs/DAY7_DISCOVERY.md` for reviewed image notes, repository research, the exact schema/RLS choices, and validation limitations.
+
+## Day 4 feed safety and scope
+
+The agreed prototype content scope is text and polls; photos remain unavailable until private Storage, signed reads, moderation and their authorization tests are implemented. Video, music, disappearing media, stories and story replies are not enabled. The existing feed UI fails closed on a page containing unapproved content and deduplicates IDs on initial, refreshed and subsequent pages; this defensive client behavior is not a substitute for server visibility authorization or snapshot-consistent pagination.
+
+**Real-user release gate:** the current UGC RPCs rely on prototype onboarding consent and a user-selectable campus, not authoritative school approval, guardian permission or the required staffed safeguarding model. Do not deploy or enable freeform student content until those controls and server-side authorization are implemented and tested. Owner post edit/delete, private media, and Storage policies are not implemented by this slice. See `DAY2_ONBOARDING_HANDOFF.md` and `DAY4_FEED_HANDOFF.md`.
 
 ## Day 9 — minimum safe UGC data and API
 
