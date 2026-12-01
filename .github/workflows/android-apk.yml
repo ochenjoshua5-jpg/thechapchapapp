@@ -119,12 +119,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      # ubuntu-24.04 runners ship with a preinstalled Android SDK
-      # (command-line tools + one platform/build-tools generation). Expo
-      # SDK 58 / RN 0.88 defaults to compileSdk 37, targetSdk 36,
-      # build-tools 37.0.0 and NDK 27.1.12297006, which AGP would otherwise
-      # download silently mid-build (~2.5 GB). Pre-install them here.
-      - name: Accept Android SDK licenses and ensure SDK 37 + NDK 27
+      - name: Accept Android SDK licenses and pre-install SDK components (best effort)
         run: |
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           sdkmanager_bin="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -133,9 +128,21 @@ jobs:
             echo "::error::sdkmanager not found; runner image changed unexpectedly"; exit 1
           fi
           run_sdkmanager() { "$sdkmanager_bin" "$@" || sudo -E "$sdkmanager_bin" "$@"; }
+          # Newer command-line tools know about newer platforms (API 37).
+          run_sdkmanager --install "cmdline-tools;latest" || echo "::warning::could not update cmdline-tools; continuing with image defaults"
+          # Licenses must be accepted so AGP can auto-provision anything we cannot pre-install.
           yes | run_sdkmanager --licenses >/dev/null || true
-          run_sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006"
-          run_sdkmanager --list_installed
+          # Expo SDK 58 / RN 0.88: compileSdk 37, targetSdk 36, build-tools 37.0.0, NDK 27.1.12297006.
+          # Pre-installing avoids a silent ~2.5 GB AGP download during the gradle build;
+          # every component here is optional for correctness because AGP auto-provisions with licenses accepted.
+          for pkg in "platforms;android-37" "platforms;android-36" "build-tools;37.0.0" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1"; do
+            if run_sdkmanager "$pkg"; then
+              echo "pre-installed $pkg"
+            else
+              echo "::warning::could not pre-install $pkg (AGP will auto-provision it during the build)"
+            fi
+          done
+          run_sdkmanager --list_installed || true
 
       - name: Set up Gradle caching
         uses: gradle/actions/setup-gradle@v4
