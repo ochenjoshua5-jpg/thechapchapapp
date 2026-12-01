@@ -71,6 +71,11 @@ jobs:
         working-directory: apps/mobile
         run: npm run check
 
+      - name: Test fail-closed verification handler
+        run: |
+          npx --yes deno@2.5.6 check supabase/functions/verify-school-membership/index.ts
+          npx --yes deno@2.5.6 test --allow-net=127.0.0.1 supabase/functions/verify-school-membership/handler_test.ts
+
       # ubuntu-24.04 runners ship with Docker; the Supabase CLI starts the full
       # local stack (Postgres 17 + Auth + Storage) in containers.
       - name: Start local Supabase stack
