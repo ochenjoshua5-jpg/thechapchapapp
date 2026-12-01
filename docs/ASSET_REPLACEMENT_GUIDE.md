@@ -160,18 +160,27 @@ you actually need remote swaps.
 
 ## 3. Two things that catch people out
 
-**Accessibility labels describe the picture.** `DiscoverVisuals.tsx` currently says
-`"Illustrated school courtyard with trees, books, and a football"`. If you swap the
-drawing for a photograph, change the label to match what is actually there — and update
-the matching expectation in
-`src/components/__tests__/DiscoverScreen.test.tsx`, which asserts that exact string:
+**Accessibility labels describe the picture.** Every bundled image carries a label that
+says what is actually in it — for example the hero reads *"Students and a teacher in school
+uniform standing in front of the Naalya S.S. Egyogere Campus crest"*. If you swap an image,
+change its label to match, otherwise the app tells screen-reader users a story about a
+picture that is no longer there.
+
+Follow the W3C/WCAG 1.1.1 conventions the labels already use: describe the content, not
+the medium (no "image of", no "illustrated" unless it genuinely is a drawing), keep it to
+one short sentence, and mark purely decorative artwork as inaccessible instead of labelling
+it.
+
+Two labels are asserted in tests, so a rename there breaks the suite:
 
 ```ts
-expect(getByRole('image', { name: 'Illustrated school courtyard with trees, books, and a football' })).toBeTruthy();
+// src/components/__tests__/DiscoverScreen.test.tsx
+expect(getByRole('image', { name: 'Students and a teacher in school uniform … crest' })).toBeTruthy();
+expect(getByText('Sample ideas only — not live posts or event listings.')).toBeTruthy();
 ```
 
-`npm run check:assets` prints a reminder whenever it spots an `"Illustrated ..."` label,
-so you do not forget.
+`npm run check:assets` also prints a reminder if a label still starts with `"Illustrated …"`
+while you are swapping artwork.
 
 **Icons do not hot-reload.** `icon.png`, `splash-icon.png`, the Android adaptive layers and
 `favicon.png` are baked in at build time. On the web preview, restart the dev server; for

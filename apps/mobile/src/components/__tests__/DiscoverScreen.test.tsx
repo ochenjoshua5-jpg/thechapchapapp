@@ -83,7 +83,11 @@ describe('Discover safe community groups', () => {
     expect(getByText('DEMO MODE · SYNTHETIC FIXTURES')).toBeTruthy();
     expect(await findByText('Study Sprint Circle')).toBeTruthy();
     expect(getByRole('header', { name: 'Find your campus community.' })).toBeTruthy();
-    expect(getByRole('image', { name: 'Illustrated school courtyard with trees, books, and a football' })).toBeTruthy();
+    expect(
+      getByRole('image', {
+        name: 'Students and a teacher in school uniform standing in front of the Naalya S.S. Bweyogerere campus crest',
+      }),
+    ).toBeTruthy();
     expect(getByTestId('discover-group-grid-2-column')).toBeTruthy();
     expect(getByText('Choose a campus')).toBeTruthy();
     expect(getByRole('button', { name: 'All campuses' })).toBeTruthy();
@@ -93,7 +97,7 @@ describe('Discover safe community groups', () => {
     expect(getByRole('checkbox', { name: 'All interests' })).toBeTruthy();
     expect(getByRole('header', { name: 'Interest groups' })).toBeTruthy();
     expect(getByRole('header', { name: 'Campus moments' })).toBeTruthy();
-    expect(getByText('Illustrated ideas only — not live posts or event listings.')).toBeTruthy();
+    expect(getByText('Sample ideas only — not live posts or event listings.')).toBeTruthy();
     expect(getByText('Groups are listed A–Z by title. No popularity or profile scores are used.')).toBeTruthy();
     expect(queryByText('Ari Example')).toBeNull();
     expect(queryByText('Fictional sample members')).toBeNull();
