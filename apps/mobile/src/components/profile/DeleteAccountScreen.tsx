@@ -73,7 +73,7 @@ export function DeleteAccountScreen({ mode, repository, onBack, onDeleted }: Del
         <Text style={styles.warningText}>
           {mode === 'demo'
             ? 'This clears the local demo account from this device. It does not delete or change a Supabase account.'
-            : 'This permanently deletes the signed-in account and the profile data currently stored for it.'}
+            : 'This requests deletion of the signed-in account. The handling of related content, safety records and backups has not been fully reviewed or tested.'}
         </Text>
       </View>
 
@@ -88,7 +88,7 @@ export function DeleteAccountScreen({ mode, repository, onBack, onDeleted }: Del
         <Text style={styles.scopeFootnote}>
           {mode === 'demo'
             ? 'The sample catalogue itself stays in the app; it is not personal account data.'
-            : 'This prototype has no user photo storage, posts, matches, or chat tables. This contract does not claim to delete data in future systems or other services.'}
+            : 'Posts and safety records exist in the prototype. Their deletion or retention, including backups, is not yet confirmed; this is not ready for real accounts.'}
         </Text>
       </View>
 

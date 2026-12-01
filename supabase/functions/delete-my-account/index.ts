@@ -73,7 +73,8 @@ Deno.serve(async (request: Request) => {
     }
 
     // This Admin client exists only in the trusted function process. Auth deletion cascades to
-    // public.profiles; the current prototype has no user-owned Storage objects or other user tables.
+    // public.profiles, but related posts, safety records and backups require a separate deletion
+    // and retention review. Do not interpret successful Auth deletion as proof of full erasure.
     const adminClient = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });

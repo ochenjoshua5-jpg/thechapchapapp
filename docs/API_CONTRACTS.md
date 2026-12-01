@@ -8,6 +8,12 @@ See [ADR-001](ADR-001-audience-and-gates.md) for the proposed teen-safe, non-rom
 
 The existing mobile tab shell and shared token module are UI-only and add no API authorization. Typography family names in the token module are design targets, not bundled fonts. A verified badge remains deferred: the current server workflow cannot approve verification, and no client-provided value can establish it.
 
+## Day 1 owner decisions and deletion-copy correction
+
+The owner confirmed a single community with no student-selected campus and wants student-authored posts as the eventual first real-user experience. These are **not implemented**: onboarding, feed and discovery still depend on campus in the prototype, and posts are not approved for real users. Do not remove backend scope checks or enable posts before an approved replacement, moderation operations and safeguards exist. See `DAY1_STUDENT_JOURNEY_HANDOFF.md`.
+
+The local deletion screen now acknowledges that posts and safety records exist and that their deletion/retention and backups have not been fully reviewed or tested. This is a copy correction, not an implementation or legal approval of deletion. The Edge Function deletes the authenticated Auth user; success does not establish complete erasure of other data.
+
 ## Runtime selection update — explicit synthetic mode only
 
 An explicitly selected `demo` remains an honest synthetic preview (development, or the separately opted-in synthetic preview build). Missing, invalid, unknown or rejected backend configuration now returns unavailable rather than falling back to demo, including development. A valid local Supabase configuration remains local-only; hosted real-user access is still rejected. Demo modules and fixtures remain in the source/bundle; this is not yet a demo-free production artifact. No signup, access or safeguarding gate has been opened. Historical fallback descriptions below and in older handoffs are superseded.
