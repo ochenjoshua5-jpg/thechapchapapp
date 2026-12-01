@@ -83,7 +83,7 @@ function describeFailure(error: unknown, scope: FeedFailure['scope'], fallback: 
 function requireApprovedPage(page: { items: CampusFeedItem[]; nextCursor: string | null }): CampusFeedItem[] {
   const approvedItems = page.items.filter((item) => item.moderationState === 'approved');
   if (approvedItems.length !== page.items.length) {
-    throw new UgcFailure('INVALID_DATA', 'Unapproved content was hidden. Refresh the feed to try again.', true);
+    throw new UgcFailure('INVALID_DATA', 'Unapproved content was hidden. Refresh the feed to try again.');
   }
   return appendUnique([], approvedItems);
 }
@@ -486,13 +486,19 @@ export function FeedScreen({
       const safeItems = requireApprovedPage(page);
       if (!isMounted.current || feedRequestSequence.current !== requestId) return;
       if (page.nextCursor === cursor) {
-        // Stuck cursor: the backend returned the same cursor, so retrying this
-        // page would loop forever. Abandon the poisoned cursor and reload the
-        // feed fresh from the beginning so the user gets working content again.
         setFeedState((current) => current.repository === repository
-          ? { ...initialFeedState(repository), repository }
+          ? {
+            ...current,
+            nextCursor: null,
+            isLoadingMore: false,
+            failure: {
+              message: 'The next page did not advance. Refresh the feed to try again.',
+              retryable: true,
+              offline: false,
+              scope: 'feed',
+            },
+          }
           : current);
-        void refreshFeed();
         return;
       }
       setFeedState((current) => current.repository === repository
@@ -519,10 +525,8 @@ export function FeedScreen({
   }, [feed.isLoadingMore, feed.nextCursor, feed.repository, repository]);
 
   const retryFeed = useCallback(() => {
-    if (feed.failure?.scope === 'page') {
-      // A page failed (stuck cursor or unapproved content). Don't retry the
-      // same cursor — reload the feed fresh from the beginning.
-      void refreshFeed();
+    if (feed.failure?.scope === 'page' && feed.nextCursor) {
+      void loadMore();
       return;
     }
     if (feed.items.length > 0) {
