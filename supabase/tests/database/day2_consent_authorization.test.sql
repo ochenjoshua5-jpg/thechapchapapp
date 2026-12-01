@@ -2,10 +2,15 @@
 -- Synthetic identities only. Consent UI is not proof of guardian permission.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(6);
+select plan(8);
 
-select hasnt_table('public', 'verification_challenges',
-  'no unreviewed challenge issuance or consumption table exists');
+select has_table('public', 'verification_challenges',
+  'existing challenge table is retained without data deletion');
+select ok(not has_table_privilege('anon', 'public.verification_challenges', 'SELECT'),
+  'anonymous clients cannot read challenges');
+select ok(not has_table_privilege('authenticated', 'public.verification_challenges', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.verification_challenges', 'INSERT'),
+  'authenticated clients cannot read or issue challenges');
 
 insert into auth.users (id, aud, role, email, encrypted_password, raw_app_meta_data, raw_user_meta_data)
 values
