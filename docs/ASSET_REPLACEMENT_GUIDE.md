@@ -17,10 +17,10 @@ imports it.
 
 | File | Where it is used | Displayed at | Source spec to supply | Budget |
 | --- | --- | --- | --- | --- |
-| `discover-campus-hero.jpg` | Hero card on the Discover screen (`src/components/DiscoverVisuals.tsx`) | ~112 × 142 portrait slot (88 × 128 compact) | Landscape ~3:2, **min 800 px wide** (`954×640` today) | ≤ 400 KB |
-| `discover-moment-study.jpg` | "Study, side by side" card | 188 × 116 | **Square**, 640×640 or 1000×1000 | ≤ 300 KB |
-| `discover-moment-sport.jpg` | "Pitch-side energy" card | 188 × 116 | **Square**, 640×640 or 1000×1000 | ≤ 300 KB |
-| `discover-moment-garden.jpg` | "Grow something together" card | 188 × 116 | **Square**, 640×640 or 1000×1000 | ≤ 300 KB |
+| `discover-campus-hero.jpg` | Hero card on the Discover screen (`src/components/DiscoverVisuals.tsx`) | ~112 × 142 portrait slot (88 × 128 compact) | **Portrait ~4:5 (0.8) so nothing is cropped**, min 640 px wide (720 × 900 is ideal). A landscape 3:2 photo also works if the subject sits in the middle third. | ≤ 400 KB |
+| `discover-moment-study.jpg` | "Study, side by side" card | 188 × 116 landscape | **~1.6:1 landscape** (e.g. 1200 × 741) to match the slot; a square file works if the subject sits in the middle band | ≤ 300 KB |
+| `discover-moment-sport.jpg` | "Pitch-side energy" card | 188 × 116 landscape | **~1.6:1 landscape** (e.g. 1200 × 741) to match the slot; a square file works if the subject sits in the middle band | ≤ 300 KB |
+| `discover-moment-garden.jpg` | "Grow something together" card | 188 × 116 landscape | **~1.6:1 landscape** or a square with the subject centred | ≤ 300 KB |
 | `icon.png` | Installed app icon (iOS + Android fallback) | OS-managed | **Exactly 1024 × 1024** PNG, no transparency | ≤ 1 MB |
 | `splash-icon.png` | Splash screen | Centred, `contain` | **Exactly 1024 × 1024** PNG, transparent background, mark inside the middle ~70 % | ≤ 512 KB |
 | `android-icon-foreground.png` | Android adaptive icon (front layer) | Cropped to circle/squircle | **Exactly 512 × 512** transparent PNG, mark inside the middle ~66 % | ≤ 512 KB |
@@ -28,16 +28,23 @@ imports it.
 | `android-icon-monochrome.png` | Android themed icon | Recoloured by the OS | **Exactly 432 × 432** PNG, single-colour silhouette on transparency | ≤ 256 KB |
 | `favicon.png` | Browser tab icon on web | 16–32 px | **Exactly 48 × 48** PNG | ≤ 64 KB |
 
-### Two crop traps worth knowing
+### Match the file shape to the slot and nothing gets cropped
 
 The images are drawn with `resizeMode="cover"` (`src/components/SafeArtworkImage.tsx`),
-so the picture **fills** its slot and the overflow is cut off:
+so the picture **fills** its slot and whatever overflows is cut off. The slot decides the
+crop, so:
 
-- The **hero** file is landscape (3:2) but the slot is **portrait**. A photo with the
-  subject dead centre survives the crop; a photo with the subject on the left edge gets
-  thrown away. Keep the interesting thing in the middle third.
-- The **moment** cards are square files shown in a **1.6:1 landscape** slot, so roughly
-  the top and bottom quarter of each square is trimmed.
+- **Hero:** the slot is **portrait** (~112 × 142, ratio 0.79). Export the artwork as
+  portrait ~4:5 and the whole frame shows. A landscape 3:2 photo still works, but roughly
+  the outer quarter on each side is discarded at render time — pointless on a group photo,
+  where it throws away the people at the ends.
+- **Moment cards:** the slot is **landscape** (~188 × 116, ratio 1.62). Export at ~1.6:1
+  and nothing is trimmed. A square file loses its top and bottom quarters, which is fine
+  for centred artwork (the garden illustration) and risky for photos with faces near the
+  top edge.
+
+Aspect ratios inside these ranges are accepted by `npm run check:assets`; the ratios above
+are simply the ones that display pixel-for-pixel.
 
 ---
 

@@ -21,12 +21,14 @@ backgrounds sit best and nothing fights the text.
   daylight. Ideally a wide sense of place — buildings, paths, benches, shade.
 - **Optional, nice:** two or three students in the middle distance, seen from behind or
   side-on, not facing the camera and not recognisable.
-- **Composition:** landscape ~3:2. **Subject in the middle third**, because the picture is
-  displayed in a narrow portrait slot and the sides get cropped away. Avoid wide empty
-  skies at the top and bare tarmac at the bottom.
+- **Composition:** **portrait ~4:5**, framing people from head to mid-thigh, with a little
+  headroom. The display slot is portrait, so a 4:5 file shows in full and you control the
+  framing instead of leaving it to the crop. Avoid wide empty skies and bare tarmac.
+  If you only have a landscape frame, keep the subject in the middle third.
 - **Also avoid:** busy signage or readable school names, harsh midday shadows, a single
   person filling the frame (they get cropped oddly), heavy HDR.
-- **Spec:** ≥ 1400 × 933 px, JPEG, ≤ 400 KB.
+- **Spec:** 720 × 900 px, JPEG, ≤ 400 KB. (3:2 landscape at 1400 × 933 px also works if the
+group is centred, but a portrait crop looks better in the slot.)
 - **Search terms:** `school courtyard`, `campus quad trees`, `university walkway africa`,
   `school garden path`, `african school campus`.
 
@@ -35,10 +37,11 @@ backgrounds sit best and nothing fights the text.
 - **What it is about:** calm shared focus. Copy reads "A calm corner for shared focus."
 - **Must show:** a study surface — open books, notebooks, a library desk, or a quiet
   reading corner. Could be a still life (books and pens on a desk) rather than people.
-- **Composition:** **square 1:1**, but it renders inside a 1.6:1 landscape slot, so the top
-  and bottom quarters are trimmed. Keep the books/table in the middle band.
+- **Composition:** **~1.6:1 landscape** to match the card slot exactly, so nothing is
+  trimmed. If your only frame is square, keep the books and faces in the middle band —
+  the top and bottom quarters will be cut.
 - **Also avoid:** exam-hall anxiety vibes, laptops with readable screens, brand logos.
-- **Spec:** 1000 × 1000 px, JPEG, ≤ 300 KB.
+- **Spec:** 1200 × 741 px, JPEG, ≤ 300 KB.
 - **Search terms:** `open books desk`, `library study table`, `notebooks pens flatlay`,
   `quiet reading corner`.
 
@@ -49,11 +52,12 @@ backgrounds sit best and nothing fights the text.
 - **Must show:** a school football pitch, a ball on grass, or a goal net. Pitch-side rather
   than mid-match action.
 - **Optional, nice:** legs and feet in motion, or a group huddle from a distance.
-- **Composition:** **square 1:1**, middle band matters (same 1.6:1 crop). Ball or goal
-  centred. Don't crop so the horizon sits dead-centre.
+- **Composition:** **~1.6:1 landscape** (whole team, trophy, goalkeeper). Leave a little
+  headroom above the tallest head and don't let the ball or the trophy fall outside the
+  middle two-thirds.
 - **Also avoid:** professional stadiums and floodlights, club kits or crests, close-ups of
   sweaty faces, anything that reads as a specific real school team.
-- **Spec:** 1000 × 1000 px, JPEG, ≤ 300 KB.
+- **Spec:** 1200 × 741 px, JPEG, ≤ 300 KB.
 - **Search terms:** `football pitch grass goal`, `soccer ball on grass`, `school field
   football`, `kids playing football field` (choose a frame with no identifiable faces).
 
@@ -63,11 +67,11 @@ backgrounds sit best and nothing fights the text.
   greener campus."
 - **Must show:** seedlings, a school garden bed, a watering can, hands in soil, or potted
   plants on a windowsill.
-- **Composition:** **square 1:1**, middle band matters. The green should dominate slightly
-  so the card reads as "environment" at thumbnail size.
+- **Composition:** **~1.6:1 landscape** or square with the subject centred. The green should
+  dominate slightly so the card reads as "environment" at thumbnail size.
 - **Also avoid:** manicured golf-course lawns or botanical-garden exotica that doesn't look
   like a school project; no pesticide/agrichemical branding.
-- **Spec:** 1000 × 1000 px, JPEG, ≤ 300 KB.
+- **Spec:** 1200 × 741 px, JPEG, ≤ 300 KB.
 - **Search terms:** `seedlings garden bed`, `watering can plants`, `hands planting soil`,
   `school vegetable garden`, `greenhouse seedlings`.
 
@@ -117,10 +121,10 @@ it will turn to mush at 48 px and on the splash screen. Test by squinting at the
 ## 4. Quick checklist to hand to whoever is downloading
 
 ```
-[ ] 1 landscape campus courtyard, ~3:2, subject centred   -> discover-campus-hero.jpg    (≥1400px wide, ≤400KB)
-[ ] 1 square study/books still life                        -> discover-moment-study.jpg   (1000x1000, ≤300KB)
-[ ] 1 square football pitch / ball / goal                  -> discover-moment-sport.jpg   (1000x1000, ≤300KB)
-[ ] 1 square seedlings / garden / watering can             -> discover-moment-garden.jpg  (1000x1000, ≤300KB)
+[ ] 1 portrait campus/group shot, ~4:5                       -> discover-campus-hero.jpg    (720x900,   <=400KB)
+[ ] 1 landscape study/books still life, ~1.6:1              -> discover-moment-study.jpg   (1200x741,  <=300KB)
+[ ] 1 landscape football pitch / ball / goal, ~1.6:1        -> discover-moment-sport.jpg   (1200x741,  <=300KB)
+[ ] 1 landscape seedlings / garden / watering can, ~1.6:1   -> discover-moment-garden.jpg  (1200x741,  <=300KB)
 [ ] logo mark, exported at 1024, 512, 432 and 48 px        -> icon / splash / adaptive / favicon
 [ ] no identifiable faces, no readable school names, no brand logos
 [ ] credits table updated

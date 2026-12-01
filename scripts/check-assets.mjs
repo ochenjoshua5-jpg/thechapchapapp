@@ -81,41 +81,37 @@ const RULES = [
     name: 'discover-campus-hero.jpg',
     role: 'Discover screen hero artwork',
     format: 'jpeg',
-    minW: 800,
-    ratio: 1.49,
-    ratioTolerance: 0.06,
+    minW: 640,
+    ratioRange: [0.65, 1.6],
     maxKB: 400,
-    hint: 'Landscape ~3:2 (the current file is 954x640). It is displayed in a narrow portrait slot, so keep the subject near the horizontal centre.',
+    hint: 'Rendered in a ~112x142 portrait slot, so a portrait file (~0.8) shows uncropped. A landscape 3:2 photo also works if the subject sits in the middle third, because cover-cropping will trim the sides.',
   },
   {
     name: 'discover-moment-study.jpg',
     role: 'Campus moment: study',
     format: 'jpeg',
-    minW: 640,
-    ratio: 1,
-    ratioTolerance: 0.02,
+    minW: 600,
+    ratioRange: [0.95, 1.75],
     maxKB: 300,
-    hint: 'Square 640x640 or 1000x1000. Crop is ~1.6:1 landscape at render time.',
+    hint: 'Rendered in a 188x116 landscape slot (~1.62). A matching landscape file shows uncropped; a square file works if the subject sits in the middle band.',
   },
   {
     name: 'discover-moment-sport.jpg',
     role: 'Campus moment: sport',
     format: 'jpeg',
-    minW: 640,
-    ratio: 1,
-    ratioTolerance: 0.02,
+    minW: 600,
+    ratioRange: [0.95, 1.75],
     maxKB: 300,
-    hint: 'Square 640x640 or 1000x1000. Crop is ~1.6:1 landscape at render time.',
+    hint: 'Rendered in a 188x116 landscape slot (~1.62). A matching landscape file shows uncropped; a square file works if the subject sits in the middle band.',
   },
   {
     name: 'discover-moment-garden.jpg',
     role: 'Campus moment: garden',
     format: 'jpeg',
-    minW: 640,
-    ratio: 1,
-    ratioTolerance: 0.02,
+    minW: 600,
+    ratioRange: [0.95, 1.75],
     maxKB: 300,
-    hint: 'Square 640x640 or 1000x1000. Crop is ~1.6:1 landscape at render time.',
+    hint: 'Rendered in a 188x116 landscape slot (~1.62). A matching landscape file shows uncropped; a square file works if the subject sits in the middle band.',
   },
 ];
 
@@ -226,13 +222,13 @@ for (const rule of RULES) {
     if (rule.minW && width < rule.minW) {
       warn(`${rule.name} is only ${width}px wide (recommended >= ${rule.minW}px) — it may look soft on high-density screens.`);
     }
-    if (rule.ratio) {
+    if (rule.ratioRange) {
       const ratio = width / height;
-      const delta = Math.abs(ratio - rule.ratio);
-      if (delta > (rule.ratioTolerance ?? 0.05)) {
+      const [minRatio, maxRatio] = rule.ratioRange;
+      if (ratio < minRatio || ratio > maxRatio) {
         fail(
-          `${rule.name} has aspect ratio ${ratio.toFixed(2)}:1, expected ~${rule.ratio}:1. ` +
-            `Wrong shape means the card crops badly. ${rule.hint}`,
+          `${rule.name} has aspect ratio ${ratio.toFixed(2)}:1, outside the usable ${minRatio}-${maxRatio} range. ` +
+            `Wrong shape means the plate crops badly. ${rule.hint}`,
         );
       }
     }
