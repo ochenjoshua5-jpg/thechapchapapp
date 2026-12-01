@@ -8,6 +8,14 @@ See [ADR-001](ADR-001-audience-and-gates.md) for the proposed teen-safe, non-rom
 
 The existing mobile tab shell and shared token module are UI-only and add no API authorization. Typography family names in the token module are design targets, not bundled fonts. A verified badge remains deferred: the current server workflow cannot approve verification, and no client-provided value can establish it.
 
+## Day 3 release readiness audit
+
+No production release artifact or hosted real-user feed was verified. Current source and preview build still include demo repositories/fixtures; explicit demo preview remains labeled and missing configuration fails closed. Local mobile checks and the deliberately disabled verification-handler tests passed, but device QA, current native database tests, staged two-account tests, real moderation/report delivery and complete deletion remain unverified. See `DAY3_RELEASE_READINESS_HANDOFF.md`; real-user rollout remains blocked.
+
+## Day 2 local catalog dependency boundary
+
+The local Supabase catalog adapter imports its existing pagination default and local preference key from fixture-independent `src/backend/catalogConstants.ts` instead of importing the demo repository. Values and stored keys are unchanged; demo mode and local authorization behavior are unchanged. This is **not** a fixture-free release bundle: the shared runtime still imports demo repositories and the feed still imports demo catalog data. No hosted configuration, feed migration, real-user posts or safeguards were enabled. See `DAY2_RELEASE_ISOLATION_HANDOFF.md` for design, test gaps and rollback.
+
 ## Day 1 owner decisions and deletion-copy correction
 
 The owner confirmed a single community with no student-selected campus and wants student-authored posts as the eventual first real-user experience. These are **not implemented**: onboarding, feed and discovery still depend on campus in the prototype, and posts are not approved for real users. Do not remove backend scope checks or enable posts before an approved replacement, moderation operations and safeguards exist. See `DAY1_STUDENT_JOURNEY_HANDOFF.md`.
