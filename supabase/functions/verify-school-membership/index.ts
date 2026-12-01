@@ -90,23 +90,24 @@ Deno.serve(async (request: Request): Promise<Response> => {
   });
 
   // Look up the campus by code; never return the roster or any other student's data.
+  // campuses uses slug as its primary key; code is a unique verification token.
   const { data: campus, error: campusError } = await adminClient
     .from('campuses')
-    .select('id, code, is_active')
+    .select('slug, code, is_active')
     .eq('code', campusCode.trim())
     .single();
 
   if (campusError || !campus || !(campus as { is_active: boolean }).is_active) {
     return json(200, { status: 'rejected' }, origin);
   }
-  const campusId = (campus as { id: string }).id;
+  const campusSlug = (campus as { slug: string }).slug;
 
   // Look up a pending verification challenge for this user + campus.
   const { data: challenge, error: challengeError } = await adminClient
     .from('verification_challenges')
     .select('id, status, expires_at')
     .eq('user_id', userId)
-    .eq('campus_id', campusId)
+    .eq('campus_slug', campusSlug)
     .eq('code', challengeCode.trim())
     .eq('status', 'pending')
     .order('created_at', { ascending: false })
@@ -133,7 +134,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
 
   const { error: profileError } = await adminClient
     .from('profiles')
-    .update({ campus_id: campusId, verification_status: 'verified' })
+    .update({ campus_slug: campusSlug, verification_status: 'verified' })
     .eq('id', userId);
 
   if (profileError) {

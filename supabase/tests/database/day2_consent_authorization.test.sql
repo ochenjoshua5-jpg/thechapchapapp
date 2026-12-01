@@ -30,10 +30,13 @@ select id from auth.users where id in (
   '00000000-0000-4000-4000-000000000083'
 ) on conflict (user_id) do nothing;
 
--- Ensure a campus exists.
-insert into public.campuses (slug, name, code, is_active)
+-- Ensure a campus exists. campuses uses slug as PK; label holds the display name.
+insert into public.campuses (slug, label, code, is_active)
 values ('bweyogerere', 'Bweyogerere Campus', 'BWY', true)
-on conflict (slug) do nothing;
+on conflict (slug) do update set
+  label = excluded.label,
+  code = excluded.code,
+  is_active = excluded.is_active;
 
 -- User 81: consent accepted, current version.
 update public.profiles
