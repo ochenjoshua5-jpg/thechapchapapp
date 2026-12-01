@@ -2,38 +2,34 @@
 -- verification_challenges are issued by designated school staff and validated
 -- server-only by the verify-school-membership Edge Function.
 -- The client never submits a user ID, roster, or admission number here.
+--
+-- Schema note: public.campuses already exists from Day 3 (slug is the PK).
+-- This migration adds the verification columns if absent, then creates
+-- verification_challenges keyed to campuses.slug (not a campuses.id, which
+-- does not exist in this schema).
 
 begin;
 
-create table if not exists public.campuses (
-  slug text primary key check (slug = btrim(slug) and char_length(slug) between 1 and 80),
-  name text not null check (name = btrim(name) and char_length(name) between 1 and 120),
-  code text unique not null check (code = btrim(code) and char_length(code) between 1 and 20),
-  is_active boolean not null default true,
-  created_at timestamptz not null default now()
-);
+-- The campuses catalog already exists from Day 3. Add verification columns
+-- if they are not yet present, without touching the existing slug/label data.
+alter table public.campuses
+  add column if not exists code text unique,
+  add column if not exists is_active boolean not null default true;
 
-alter table public.campuses enable row level security;
-alter table public.campuses force row level security;
-
-revoke all on table public.campuses from public, anon, authenticated;
-grant select on table public.campuses to authenticated;
-
-create policy campuses_active_readable_by_authenticated
-  on public.campuses for select to authenticated
-  using (is_active = true);
-
--- Seed the three in-scope campuses if not already present.
-insert into public.campuses (slug, name, code, is_active) values
-  ('bweyogerere', 'Bweyogerere Campus', 'BWY', true),
-  ('namugongo', 'Namugongo Campus', 'NAM', true),
-  ('lugazi', 'Lugazi Campus', 'LUG', true)
-on conflict (slug) do nothing;
+-- Seed/update the three in-scope campuses with verification metadata.
+insert into public.campuses (slug, label, code, is_active) values
+  ('bweyogerere', 'Bweyogerere', 'BWY', true),
+  ('namugongo', 'Namugongo', 'NAM', true),
+  ('lugazi', 'Lugazi', 'LUG', true)
+on conflict (slug) do update set
+  label = excluded.label,
+  code = excluded.code,
+  is_active = excluded.is_active;
 
 create table if not exists public.verification_challenges (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (user_id) on delete cascade,
-  campus_id uuid references public.campuses (id) on delete cascade,
+  campus_slug text not null references public.campuses (slug) on delete cascade,
   code text not null check (code = btrim(code) and char_length(code) between 1 and 32),
   status text not null default 'pending'
     check (status in ('pending', 'verified', 'rejected')),

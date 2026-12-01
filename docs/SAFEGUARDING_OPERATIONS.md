@@ -178,7 +178,28 @@ These remain deferred until the approvals in Section 4 are complete and a separa
 
 ---
 
-## 6. Review cycle
+## 6. Acknowledged gaps — not yet established
+
+The following controls are **not yet established** in this build. Real-user chat and any
+real-student use remain blocked until these are addressed:
+
+| Gap | Status | Required before real-student use |
+|-----|--------|----------------------------------|
+| P0 alerts for critical safety events | Not established | Alert routing to DSL/deputy for urgent reports (self-harm, abuse, grooming, threats) |
+| Response-time targets | Not established | Documented SLA for report triage and moderator review during staffed hours |
+| Appeals process | Not established | Student/parent path to appeal a moderation decision, removal, or suspension |
+| Retention automation | Not established | Automated retention/deletion schedule for reports, audit logs, and rate events |
+| Complete queue-access auditing | Not established | Full audit of who accessed the moderator queue, when, and what action they took |
+| Evidence handling | Awaits legal review | Defined process for preserving, transferring, and destroying report evidence under Uganda DPOA 2019 |
+| Staffing verification | Needs verification | Confirmed DSL appointment, deputy coverage, and trained moderator roster |
+| School escalation arrangements | Needs verification | Verified contact paths to Uganda Police (CFPU), child-welfare services, and parents/guardians |
+
+Until these gaps are closed, ChapChap remains a **synthetic preview only**. No real student
+data, photos, IDs, phone numbers, or exact birthdates may be collected.
+
+---
+
+## 7. Review cycle
 
 This document must be reviewed at least annually, and immediately after:
 
