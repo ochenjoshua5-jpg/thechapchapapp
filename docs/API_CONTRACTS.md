@@ -16,7 +16,7 @@ The proposed flow uses email and password, not phone or email OTP. A school-cont
 
 Do not collect exact DOB, phone, admission number, guardian contact or raw ID evidence in ChapChap. Email remains private in Auth. Age band, permission references, token hashes and audit data would require restricted server-side storage and approved retention/deletion rules; none is implemented by this Day 2 slice. User-editable metadata is never authoritative. Account withdrawal and deletion must immediately restrict server access, remove ordinary data and handle narrowly justified safety exceptions only after the applicable process is approved and implemented.
 
-**Existing prototype gap:** `profiles.campus_slug` can currently be changed by the owner through allow-listed onboarding/profile RPCs; it is not an approved campus. Existing community RPCs do not enforce the proposed membership and guardian-permission gates. A pending-only verification field and client routing are not sufficient authorization. Do not use this stack with real students or expose it as a live pilot. `consent_receipts`, school challenges and authoritative membership access are not implemented. No live service configuration was changed.
+**Existing prototype gap:** `profiles.campus_slug` can currently be changed by the owner through allow-listed onboarding/profile RPCs; it is not an approved campus. Existing community RPCs do not enforce the proposed membership and guardian-permission gates. A pending-only verification field and client routing are not sufficient authorization. Do not use this stack with real students or expose it as a live pilot. A later school-challenge migration and Edge Function exist on main but have not been validated as an authoritative membership flow: the migration references campus columns absent from the earlier campus schema. Consent receipts and authoritative access enforcement remain outstanding. No live service configuration was changed.
 
 ## Boundary rule
 
@@ -215,7 +215,7 @@ The original PRD v3 itself is still not present in the accessible workspace; imp
 
 ## Day 4 feed safety and scope
 
-The agreed prototype content scope is text and polls; photos remain unavailable until private Storage, signed reads, moderation and their authorization tests are implemented. Video, music, disappearing media, stories and story replies are not enabled. The existing feed UI fails closed on a page containing unapproved content and deduplicates IDs on initial, refreshed and subsequent pages; this defensive client behavior is not a substitute for server visibility authorization or snapshot-consistent pagination.
+The agreed prototype content scope is text and polls; photos remain unavailable until private Storage, signed reads, moderation and their authorization tests are implemented. Video, music, disappearing media, stories and story replies are not enabled. The existing feed UI fails closed on a page containing unapproved content and deduplicates IDs on initial, refreshed and subsequent pages. A non-advancing cursor stops pagination and offers a fresh first-page reload; a failed page does not discard earlier cards. This defensive client behavior is not a substitute for server visibility authorization or snapshot-consistent pagination.
 
 **Real-user release gate:** the current UGC RPCs rely on prototype onboarding consent and a user-selectable campus, not authoritative school approval, guardian permission or the required staffed safeguarding model. Do not deploy or enable freeform student content until those controls and server-side authorization are implemented and tested. Owner post edit/delete, private media, and Storage policies are not implemented by this slice. See `DAY2_ONBOARDING_HANDOFF.md` and `DAY4_FEED_HANDOFF.md`.
 
@@ -270,6 +270,12 @@ For this slice, both parties must have an active profile, completed onboarding, 
 The teen romantic feature flags `dating_swipe`, `dating_like`, `dating_match`, and `super_nkusiimye` are stored privately and constrained to `false`. An internal server guard fails closed for every `teen*` mode; it is not client-executable. **No public romantic action RPC or mobile repository method exists** in this build. The daily two-per-day Super Nkusiimye limit is not implemented; it is only a possible future adult-only rule, pending separate legal/privacy and app-store review.
 
 The focused suite is `supabase/tests/database/day11_community_connections_authorization.test.sql`. See `docs/DAY11_CONNECTIONS.md` for the eligibility decision, reference screenshot/source review, anti-repeat behavior, and validation boundary.
+
+## Day 5 chat decision
+
+The product owner requested eventual real-user one-to-one chat for accepted connections, retained the 13–19 audience, and chose to separate minors from adults in future one-to-one chat until safeguarding review decides otherwise. Trusted age eligibility and this separation are not implemented. This is a product direction, **not** school, legal or safeguarding approval of a staffed safety model. Real-user chat remains OFF; stranger messaging is never permitted. `real_user_chat_enabled` is a reserved default-off server gate name, **not an implemented feature flag**. Non-demo runtime uses the disabled adapter; no server messaging or private Realtime implementation exists. Before any real-user activation, implement and test current membership, accepted-connection and bidirectional block authorization for every operation and subscription, immediate revocation, rate limits, idempotency and a reviewed staffed safeguarding model. Client checks cannot provide these guarantees.
+
+The synthetic repository's block/re-read/send/mark-read and console-output tests exercise only local fixtures. They do not establish real-time revocation, non-member database denial, private channel policies, or a general absence of sensitive logging in future infrastructure.
 
 ## Day 13 — local synthetic chat and in-app notices
 
