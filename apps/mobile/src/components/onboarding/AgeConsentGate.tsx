@@ -48,6 +48,7 @@ export function AgeConsentGate({ previouslyAccepted, onContinue, onBack, loading
       </Text>
 
       <Pressable
+        accessibilityLabel="I have read and agree to this onboarding notice"
         accessibilityRole="checkbox"
         accessibilityState={{ checked: accepted }}
         onPress={() => setAccepted((value) => !value)}
@@ -66,21 +67,21 @@ export function AgeConsentGate({ previouslyAccepted, onContinue, onBack, loading
 
 const styles = StyleSheet.create({
   noticeCard: {
-    backgroundColor: '#F4F1FF',
-    borderRadius: 18,
-    gap: 12,
-    padding: 17,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.card,
+    gap: designTokens.spacing.md,
+    padding: designTokens.spacing.lg,
   },
   noticeHeading: {
     color: designTokens.provisional.colors.foreground,
     fontSize: 16,
     fontWeight: '700',
-    marginBottom: 2,
+    marginBottom: designTokens.spacing.xxs,
   },
   bulletRow: {
     alignItems: 'flex-start',
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
   },
   bullet: {
     color: designTokens.verified.colors.primary,
@@ -101,14 +102,14 @@ const styles = StyleSheet.create({
   },
   consentRow: {
     alignItems: 'center',
-    backgroundColor: '#FBFAFE',
-    borderColor: '#E8E5F0',
-    borderRadius: 15,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 12,
+    gap: designTokens.spacing.md,
     minHeight: 64,
-    padding: 13,
+    padding: designTokens.spacing.md,
   },
   consentRowSelected: {
     borderColor: designTokens.verified.colors.primary,
@@ -118,8 +119,8 @@ const styles = StyleSheet.create({
   },
   checkbox: {
     alignItems: 'center',
-    borderColor: '#A9A4B5',
-    borderRadius: 6,
+    borderColor: designTokens.colors.border,
+    borderRadius: designTokens.radii.small,
     borderWidth: 2,
     height: 24,
     justifyContent: 'center',
@@ -130,7 +131,7 @@ const styles = StyleSheet.create({
     borderColor: designTokens.verified.colors.primary,
   },
   checkmark: {
-    color: '#FFFFFF',
+    color: designTokens.colors.white,
     fontSize: 15,
     fontWeight: '800',
     lineHeight: 17,

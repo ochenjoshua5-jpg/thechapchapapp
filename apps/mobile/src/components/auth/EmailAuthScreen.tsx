@@ -150,7 +150,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
             onChangeText={setPassword}
             placeholder="Enter your password"
             secureTextEntry={!showPassword}
-            style={{ paddingRight: 54 }}
+            style={{ paddingRight: designTokens.spacing.xxxxxl }}
             textContentType={isSignUp ? 'newPassword' : 'password'}
             value={password}
           />
@@ -201,11 +201,11 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
         ) : null}
 
         {isSignUp ? (
-          <Pressable accessibilityRole="button" onPress={() => router.replace('/auth/sign-in')} style={styles.linkButton}>
+          <Pressable accessibilityLabel="Already have an account? Sign in" accessibilityRole="button" onPress={() => router.replace('/auth/sign-in')} style={styles.linkButton}>
             <Text style={styles.linkText}>Already have an account? Sign in</Text>
           </Pressable>
         ) : (
-          <Pressable accessibilityRole="button" onPress={() => router.push('/auth/sign-up')} style={styles.linkButton}>
+          <Pressable accessibilityLabel={auth.canSignUp ? 'Create an account' : 'Sign-up is not available yet'} accessibilityRole="button" onPress={() => router.push('/auth/sign-up')} style={styles.linkButton}>
             <Text style={styles.linkText}>{auth.canSignUp ? 'Create an account' : 'Sign-up is not available yet'}</Text>
           </Pressable>
         )}
@@ -216,11 +216,11 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
 
 const styles = StyleSheet.create({
   form: {
-    gap: 18,
+    gap: designTokens.spacing.lg,
   },
   intro: {
-    gap: 8,
-    marginBottom: 2,
+    gap: designTokens.spacing.sm,
+    marginBottom: designTokens.spacing.xxs,
   },
   heading: {
     color: designTokens.provisional.colors.foreground,
@@ -235,20 +235,20 @@ const styles = StyleSheet.create({
     lineHeight: 23,
   },
   formError: {
-    backgroundColor: '#FFF0F2',
+    backgroundColor: designTokens.colors.dangerSurface,
     borderColor: designTokens.verified.colors.error,
-    borderRadius: 12,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
-    color: '#7B2430',
+    color: designTokens.colors.dangerStrong,
     lineHeight: 21,
-    padding: 12,
+    padding: designTokens.spacing.md,
   },
   infoSuccess: {
-    backgroundColor: '#EAFBF8',
-    borderRadius: 12,
-    color: '#125F56',
+    backgroundColor: designTokens.colors.successSurface,
+    borderRadius: designTokens.radii.control,
+    color: designTokens.colors.success,
     lineHeight: 21,
-    padding: 12,
+    padding: designTokens.spacing.md,
   },
   passwordField: {
     justifyContent: 'center',
@@ -263,9 +263,9 @@ const styles = StyleSheet.create({
     right: 2,
   },
   gateBox: {
-    backgroundColor: '#F5F4F8',
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: designTokens.colors.surfaceSubtle,
+    borderRadius: designTokens.radii.control,
+    padding: designTokens.spacing.md,
   },
   gateText: {
     color: designTokens.provisional.colors.mutedForeground,
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 48,
-    paddingHorizontal: 8,
+    paddingHorizontal: designTokens.spacing.sm,
   },
   linkText: {
     color: designTokens.verified.colors.primary,

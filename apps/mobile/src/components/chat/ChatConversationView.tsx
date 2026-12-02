@@ -1,6 +1,6 @@
 import { ChevronLeft, UserRound } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
 import { DEMO_USER_ID } from '@/src/auth/demoAuthRepository';
 import { ChatFailure } from '@/src/chat/errors';
@@ -10,6 +10,7 @@ import { MessageBubble } from '@/src/components/chat/MessageBubble';
 import { Button } from '@/src/components/Button';
 import { designTokens } from '@/src/theme/tokens';
 import { createIdempotencyKey } from '@/src/ugc/idempotency';
+import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 
 type ChatConversationViewProps = {
   conversationId: string;
@@ -167,7 +168,7 @@ export function ChatConversationView({
           <ChevronLeft color={designTokens.provisional.colors.foreground} size={24} />
         </Pressable>
         <View accessible={false} style={styles.avatar}>
-          {thread ? <Text style={styles.avatarText}>{initials(thread.displayName)}</Text> : <UserRound color="#7049D8" size={19} />}
+          {thread ? <Text style={styles.avatarText}>{initials(thread.displayName)}</Text> : <UserRound color={designTokens.colors.primaryStrong} size={19} />}
         </View>
         <View style={styles.headerCopy}>
           <Text accessibilityRole="header" numberOfLines={1} style={styles.personName}>{thread?.displayName ?? 'Conversation'}</Text>
@@ -177,7 +178,7 @@ export function ChatConversationView({
 
       {loading ? (
         <View accessible accessibilityLabel="Loading conversation" accessibilityRole="progressbar" style={styles.loading}>
-          <ActivityIndicator color={designTokens.verified.colors.primary} />
+          <LoadingIndicator color={designTokens.verified.colors.primary} />
           <Text style={styles.mutedText}>Opening conversation…</Text>
         </View>
       ) : loadFailure ? (
@@ -235,43 +236,43 @@ export function ChatConversationView({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    gap: 9,
+    gap: designTokens.spacing.sm,
   },
   header: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderBottomColor: '#EEEAF4',
+    backgroundColor: designTokens.colors.surface,
+    borderBottomColor: designTokens.colors.borderSubtle,
     borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
     minHeight: 62,
-    paddingHorizontal: 6,
+    paddingHorizontal: designTokens.spacing.xs,
   },
   backButton: {
     alignItems: 'center',
-    borderRadius: 22,
-    height: 44,
+    borderRadius: designTokens.radii.large,
+    height: designTokens.dimensions.iconButtonSize,
     justifyContent: 'center',
-    width: 40,
+    width: designTokens.dimensions.iconButtonSize,
   },
   avatar: {
     alignItems: 'center',
-    backgroundColor: '#EEE8FF',
-    borderColor: '#DCD0FF',
-    borderRadius: 22,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.large,
     borderWidth: 1,
     height: 44,
     justifyContent: 'center',
     width: 44,
   },
   avatarText: {
-    color: '#6944CE',
+    color: designTokens.colors.primaryStrong,
     fontSize: 12,
     fontWeight: '800',
   },
   headerCopy: {
     flex: 1,
-    gap: 2,
+    gap: designTokens.spacing.xxs,
     minWidth: 0,
   },
   personName: {
@@ -286,40 +287,40 @@ const styles = StyleSheet.create({
   loading: {
     alignItems: 'center',
     flex: 1,
-    gap: 10,
+    gap: designTokens.spacing.sm,
     justifyContent: 'center',
   },
   errorState: {
     flex: 1,
-    gap: 12,
+    gap: designTokens.spacing.md,
     justifyContent: 'center',
-    paddingHorizontal: 18,
+    paddingHorizontal: designTokens.spacing.lg,
   },
   messageList: {
     flexGrow: 1,
-    paddingHorizontal: 6,
-    paddingVertical: 12,
+    paddingHorizontal: designTokens.spacing.xs,
+    paddingVertical: designTokens.spacing.md,
   },
   messageListEmpty: {
     justifyContent: 'center',
   },
   privateHint: {
     alignSelf: 'center',
-    backgroundColor: '#F4F0FB',
-    borderRadius: 14,
-    marginBottom: 13,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.control,
+    marginBottom: designTokens.spacing.md,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.sm,
   },
   privateHintText: {
-    color: '#696375',
+    color: designTokens.colors.mutedStrong,
     fontSize: 10,
     textAlign: 'center',
   },
   emptyThread: {
     alignItems: 'center',
-    gap: 7,
-    paddingHorizontal: 22,
+    gap: designTokens.spacing.sm,
+    paddingHorizontal: designTokens.spacing.xxl,
   },
   emptyTitle: {
     color: designTokens.provisional.colors.foreground,
@@ -333,17 +334,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   errorText: {
-    color: '#8D2941',
+    color: designTokens.colors.dangerStrong,
     fontSize: 13,
     fontWeight: '700',
     lineHeight: 19,
   },
   sendFailure: {
-    backgroundColor: '#FFF4F6',
-    borderColor: '#F1D6DE',
-    borderRadius: 14,
+    backgroundColor: designTokens.colors.dangerSurface,
+    borderColor: designTokens.colors.dangerBorder,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
-    gap: 5,
-    padding: 10,
+    gap: designTokens.spacing.xs,
+    padding: designTokens.spacing.sm,
   },
 });

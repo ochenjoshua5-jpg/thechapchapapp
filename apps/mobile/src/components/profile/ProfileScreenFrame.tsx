@@ -59,6 +59,7 @@ export function ProfileScreenFrame({
         </View>
         {headerAction ? (
           <Pressable
+            accessibilityLabel={headerAction.loading ? 'Saving' : headerAction.label}
             accessibilityRole="button"
             accessibilityState={{ disabled: headerAction.disabled || headerAction.loading, busy: headerAction.loading }}
             disabled={headerAction.disabled || headerAction.loading}
@@ -87,28 +88,28 @@ export function ProfileScreenFrame({
 const styles = StyleSheet.create({
   keyboardArea: { flex: 1 },
   safeArea: {
-    backgroundColor: '#FBF9FF',
+    backgroundColor: designTokens.colors.primaryWash,
     flex: 1,
   },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
     minHeight: 66,
-    paddingHorizontal: 18,
-    paddingVertical: 9,
+    paddingHorizontal: designTokens.spacing.lg,
+    paddingVertical: designTokens.spacing.sm,
   },
   backButton: {
     alignItems: 'center',
-    backgroundColor: '#F2EEFF',
-    borderRadius: 24,
-    height: 44,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.large,
+    height: designTokens.dimensions.iconButtonSize,
     justifyContent: 'center',
-    width: 44,
+    width: designTokens.dimensions.iconButtonSize,
   },
   headerCopy: {
     flex: 1,
-    gap: 2,
+    gap: designTokens.spacing.xxs,
   },
   title: {
     color: designTokens.provisional.colors.foreground,
@@ -123,11 +124,11 @@ const styles = StyleSheet.create({
   headerAction: {
     alignItems: 'center',
     backgroundColor: designTokens.verified.colors.primary,
-    borderRadius: 22,
+    borderRadius: designTokens.radii.large,
     justifyContent: 'center',
-    minHeight: 42,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
     minWidth: 72,
-    paddingHorizontal: 15,
+    paddingHorizontal: designTokens.spacing.lg,
   },
   headerActionText: {
     color: designTokens.verified.colors.white,
@@ -142,9 +143,9 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
   },
   scrollContent: {
-    gap: 16,
-    paddingBottom: 38,
-    paddingHorizontal: 18,
-    paddingTop: 18,
+    gap: designTokens.spacing.lg,
+    paddingBottom: designTokens.spacing.xxxxl,
+    paddingHorizontal: designTokens.spacing.lg,
+    paddingTop: designTokens.spacing.lg,
   },
 });

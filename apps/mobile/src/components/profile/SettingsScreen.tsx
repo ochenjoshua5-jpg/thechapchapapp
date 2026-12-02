@@ -1,5 +1,5 @@
 import { Bell, ChevronRight, ShieldCheck, Trash2, UserRound } from 'lucide-react-native';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/src/components/Button';
 import {
@@ -13,6 +13,7 @@ import { ProfileScreenFrame } from '@/src/components/profile/ProfileScreenFrame'
 import { useMyProfile } from '@/src/profile/useMyProfile';
 import type { ProfileRepository } from '@/src/profile/types';
 import { designTokens } from '@/src/theme/tokens';
+import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 
 const visibilityOptions = [
   { value: 'restricted' as const, label: 'Restricted', description: 'Only you can see your account profile here.' },
@@ -57,7 +58,7 @@ export function SettingsScreen({
     >
       {loading ? (
         <View style={styles.loadingRow}>
-          <ActivityIndicator accessibilityLabel="Loading your settings" color={designTokens.verified.colors.primary} />
+          <LoadingIndicator accessibilityLabel="Loading your settings" color={designTokens.verified.colors.primary} />
           <Text style={styles.mutedText}>Loading your settings…</Text>
         </View>
       ) : error && !profile ? (
@@ -67,19 +68,19 @@ export function SettingsScreen({
         </SurfaceCard>
       ) : profile ? (
         <>
-          <Pressable accessibilityRole="button" onPress={onEditProfile} style={styles.accountCard}>
-            <View style={styles.avatarSmall}><UserRound color="#7049D8" size={21} /></View>
+          <Pressable accessibilityLabel={`Edit profile for ${profile.displayName ?? 'your account'}`} accessibilityRole="button" onPress={onEditProfile} style={styles.accountCard}>
+            <View style={styles.avatarSmall}><UserRound color={designTokens.colors.primaryStrong} size={21} /></View>
             <View style={styles.accountCopy}>
               <Text style={styles.accountName}>{profile.displayName ?? 'Your profile'}</Text>
               <Text style={styles.accountDetail}>{profile.campusSlug ? campusLabel(profile.campusSlug) : 'Add your campus in Edit profile'}</Text>
             </View>
-            <ChevronRight color="#8A8493" size={20} />
+            <ChevronRight color={designTokens.colors.mutedStrong} size={20} />
           </Pressable>
 
           <SectionHeading title="Privacy" detail="Your space starts restricted. Choose what you are comfortable sharing." />
           <SurfaceCard style={styles.sectionCard}>
             <View style={styles.sectionIntro}>
-              <View style={styles.sectionIcon}><ShieldCheck color="#6944CE" size={18} /></View>
+              <View style={styles.sectionIcon}><ShieldCheck color={designTokens.colors.primaryStrong} size={18} /></View>
               <View style={styles.sectionCopy}>
                 <Text style={styles.cardTitle}>Profile visibility</Text>
                 <Text style={styles.mutedText}>Public profile browsing is not available yet.</Text>
@@ -116,19 +117,19 @@ export function SettingsScreen({
             </PrivateNote>
           </SurfaceCard>
 
-          <Pressable accessibilityRole="button" onPress={onSafetyCentre} style={styles.safetyRow}>
-            <View style={styles.sectionIcon}><ShieldCheck color="#6944CE" size={18} /></View>
+          <Pressable accessibilityLabel="Open Safety Centre" accessibilityRole="button" onPress={onSafetyCentre} style={styles.safetyRow}>
+            <View style={styles.sectionIcon}><ShieldCheck color={designTokens.colors.primaryStrong} size={18} /></View>
             <View style={styles.sectionCopy}>
               <Text style={styles.cardTitle}>Safety Centre</Text>
               <Text style={styles.mutedText}>Manage report status and blocked people.</Text>
             </View>
-            <ChevronRight color="#8A8493" size={20} />
+            <ChevronRight color={designTokens.colors.mutedStrong} size={20} />
           </Pressable>
 
           <SectionHeading title="In-app notifications" detail="Choose the in-app updates you would like to receive. Background delivery is not available." />
           <SurfaceCard style={styles.sectionCard}>
             <View style={styles.sectionIntro}>
-              <View style={[styles.sectionIcon, styles.bellIcon]}><Bell color="#5B4A92" size={17} /></View>
+              <View style={[styles.sectionIcon, styles.bellIcon]}><Bell color={designTokens.colors.primaryDeep} size={17} /></View>
               <View style={styles.sectionCopy}>
                 <Text style={styles.cardTitle}>Choose what you would like in the app</Text>
                 <Text style={styles.mutedText}>Preferences are saved privately to your account.</Text>
@@ -151,20 +152,20 @@ export function SettingsScreen({
             <Text style={styles.deliveryNote}>These preferences are saved, but push, SMS, and email notifications are not available.</Text>
           </SurfaceCard>
           <Pressable accessibilityRole="button" onPress={onNotifications} style={styles.safetyRow} testID="open-notices">
-            <View style={[styles.sectionIcon, styles.bellIcon]}><Bell color="#5B4A92" size={17} /></View>
+            <View style={[styles.sectionIcon, styles.bellIcon]}><Bell color={designTokens.colors.primaryDeep} size={17} /></View>
             <View style={styles.sectionCopy}>
               <Text style={styles.cardTitle}>What’s new</Text>
               <Text style={styles.mutedText}>Open your private notices saved on this device.</Text>
             </View>
-            <ChevronRight color="#8A8493" size={20} />
+            <ChevronRight color={designTokens.colors.mutedStrong} size={20} />
           </Pressable>
 
           {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
           <Button onPress={onEditProfile} variant="secondary">Edit profile details</Button>
-          <Pressable accessibilityRole="button" onPress={onDeleteAccount} style={styles.deleteRow}>
-            <Trash2 color="#AA3451" size={19} />
+          <Pressable accessibilityLabel="Delete account" accessibilityRole="button" onPress={onDeleteAccount} style={styles.deleteRow}>
+            <Trash2 color={designTokens.colors.dangerStrong} size={19} />
             <Text style={styles.deleteText}>Delete account</Text>
-            <ChevronRight color="#AA3451" size={19} />
+            <ChevronRight color={designTokens.colors.dangerStrong} size={19} />
           </Pressable>
           <Text style={styles.footer}>Changing a preference updates only your own profile settings.</Text>
         </>
@@ -182,28 +183,28 @@ function campusLabel(slug: 'bweyogerere' | 'namugongo' | 'lugazi'): string {
 const styles = StyleSheet.create({
   loadingRow: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.surface,
+    borderRadius: designTokens.radii.card,
     flexDirection: 'row',
-    gap: 12,
-    padding: 18,
+    gap: designTokens.spacing.md,
+    padding: designTokens.spacing.lg,
   },
   accountCard: {
     alignItems: 'center',
-    backgroundColor: '#F3F0FA',
-    borderColor: '#EAE5F2',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 12,
+    gap: designTokens.spacing.md,
     minHeight: 84,
-    padding: 14,
+    padding: designTokens.spacing.md,
   },
   avatarSmall: {
     alignItems: 'center',
-    backgroundColor: '#EAE0FF',
-    borderColor: '#8C6DE2',
-    borderRadius: 25,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.large,
     borderWidth: 2,
     height: 50,
     justifyContent: 'center',
@@ -211,96 +212,96 @@ const styles = StyleSheet.create({
   },
   accountCopy: {
     flex: 1,
-    gap: 3,
+    gap: designTokens.spacing.xs,
   },
   accountName: {
-    color: '#211D2A',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 15,
     fontWeight: '700',
   },
   accountDetail: {
-    color: '#777280',
+    color: designTokens.colors.mutedStrong,
     fontSize: 12,
   },
   sectionCard: {
-    gap: 12,
+    gap: designTokens.spacing.md,
   },
   safetyRow: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EAE6F3',
-    borderRadius: 17,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 11,
+    gap: designTokens.spacing.md,
     minHeight: 70,
-    paddingHorizontal: 13,
-    paddingVertical: 12,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.md,
   },
   sectionIntro: {
     alignItems: 'flex-start',
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
   },
   sectionIcon: {
     alignItems: 'center',
-    backgroundColor: '#ECE5FF',
-    borderRadius: 17,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.card,
     height: 34,
     justifyContent: 'center',
     width: 34,
   },
   bellIcon: {
-    backgroundColor: '#F0EBFB',
+    backgroundColor: designTokens.colors.primarySoft,
   },
   sectionCopy: {
     flex: 1,
-    gap: 3,
-    paddingTop: 2,
+    gap: designTokens.spacing.xs,
+    paddingTop: designTokens.spacing.xxs,
   },
   cardTitle: {
-    color: '#26222F',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 14,
     fontWeight: '700',
   },
   mutedText: {
-    color: '#716F7B',
+    color: designTokens.colors.mutedStrong,
     fontSize: 12,
     lineHeight: 17,
   },
   choiceList: {
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   deliveryNote: {
-    color: '#706A7B',
+    color: designTokens.colors.mutedStrong,
     fontSize: 11,
     lineHeight: 17,
-    marginTop: 2,
+    marginTop: designTokens.spacing.xxs,
   },
   errorText: {
-    color: '#7B2430',
+    color: designTokens.colors.dangerStrong,
     fontSize: 13,
     lineHeight: 20,
   },
   deleteRow: {
     alignItems: 'center',
-    backgroundColor: '#FBEFF2',
-    borderColor: '#F3DCE2',
-    borderRadius: 15,
+    backgroundColor: designTokens.colors.dangerSurface,
+    borderColor: designTokens.colors.dangerBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
     minHeight: 56,
-    paddingHorizontal: 15,
+    paddingHorizontal: designTokens.spacing.lg,
   },
   deleteText: {
-    color: '#8D2441',
+    color: designTokens.colors.dangerStrong,
     flex: 1,
     fontSize: 14,
     fontWeight: '700',
   },
   footer: {
-    color: '#797582',
+    color: designTokens.colors.mutedStrong,
     fontSize: 12,
     lineHeight: 18,
     textAlign: 'center',

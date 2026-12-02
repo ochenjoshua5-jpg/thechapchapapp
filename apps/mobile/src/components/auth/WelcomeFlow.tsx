@@ -43,7 +43,7 @@ export function WelcomeFlow() {
           {restoreError ? (
             <View accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.restoreNotice}>
               <Text style={styles.restoreText}>{restoreError}</Text>
-              <Pressable accessibilityRole="button" onPress={() => void retryRestore()} style={styles.retryButton}>
+              <Pressable accessibilityLabel="Retry session restore" accessibilityRole="button" onPress={() => void retryRestore()} style={styles.retryButton}>
                 <Text style={styles.retryLabel}>Retry session restore</Text>
               </Pressable>
             </View>
@@ -67,8 +67,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   glowLarge: {
-    backgroundColor: 'rgba(121, 87, 255, 0.18)',
-    borderRadius: 500,
+    backgroundColor: designTokens.colors.primaryGlow,
+    borderRadius: designTokens.radii.pill,
     height: 460,
     left: '4%',
     position: 'absolute',
@@ -76,8 +76,8 @@ const styles = StyleSheet.create({
     width: 460,
   },
   glowSmall: {
-    backgroundColor: 'rgba(44, 228, 206, 0.09)',
-    borderRadius: 240,
+    backgroundColor: designTokens.colors.tealGlow,
+    borderRadius: designTokens.radii.pill,
     height: 200,
     position: 'absolute',
     right: -110,
@@ -87,35 +87,35 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
+    paddingHorizontal: designTokens.spacing.xl,
+    paddingVertical: designTokens.spacing.lg,
   },
   hero: {
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
-    paddingBottom: 12,
+    paddingBottom: designTokens.spacing.md,
   },
   mark: {
     alignItems: 'center',
-    backgroundColor: '#170E25',
-    borderRadius: 22,
+    backgroundColor: designTokens.colors.authCanvas,
+    borderRadius: designTokens.radii.large,
     height: 84,
     justifyContent: 'center',
-    marginBottom: 18,
+    marginBottom: designTokens.spacing.lg,
     position: 'relative',
     width: 84,
   },
   markGlyph: {
-    color: '#B578FF',
+    color: designTokens.colors.accentLavender,
     fontSize: 52,
     fontWeight: '800',
     lineHeight: 60,
     marginTop: -8,
   },
   markPurpleDot: {
-    backgroundColor: '#B578FF',
-    borderRadius: 99,
+    backgroundColor: designTokens.colors.accentLavender,
+    borderRadius: designTokens.radii.pill,
     height: 8,
     position: 'absolute',
     right: 23,
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   },
   markTealDot: {
     backgroundColor: designTokens.provisional.colors.accentTeal,
-    borderRadius: 99,
+    borderRadius: designTokens.radii.pill,
     height: 7,
     position: 'absolute',
     right: 28,
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   },
   markCoralDot: {
     backgroundColor: designTokens.provisional.colors.accentCoral,
-    borderRadius: 99,
+    borderRadius: designTokens.radii.pill,
     height: 5,
     position: 'absolute',
     right: 21,
@@ -147,37 +147,37 @@ const styles = StyleSheet.create({
     letterSpacing: -1.2,
   },
   tagline: {
-    color: '#E3DDF2',
+    color: designTokens.colors.authTextSoft,
     fontSize: 16,
     fontWeight: '600',
-    marginTop: 4,
+    marginTop: designTokens.spacing.xs,
     textAlign: 'center',
   },
   tagPills: {
     alignItems: 'center',
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: designTokens.spacing.sm,
     justifyContent: 'center',
-    marginTop: 26,
+    marginTop: designTokens.spacing.xxl,
     maxWidth: 330,
   },
   tagPill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.11)',
-    borderRadius: 99,
+    backgroundColor: designTokens.colors.authGlass,
+    borderRadius: designTokens.radii.pill,
     color: designTokens.provisional.colors.authForeground,
     fontSize: 12,
     fontWeight: '600',
     overflow: 'hidden',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.sm,
   },
   tealDot: {
     color: designTokens.provisional.colors.accentTeal,
     fontSize: 9,
   },
   purpleDot: {
-    color: '#C7B7FF',
+    color: designTokens.colors.accentLavenderSoft,
     fontSize: 9,
   },
   coralDot: {
@@ -185,16 +185,16 @@ const styles = StyleSheet.create({
     fontSize: 9,
   },
   actions: {
-    gap: 12,
-    paddingBottom: 12,
+    gap: designTokens.spacing.md,
+    paddingBottom: designTokens.spacing.md,
   },
   restoreNotice: {
-    backgroundColor: '#2C203B',
+    backgroundColor: designTokens.colors.authMuted,
     borderColor: designTokens.provisional.colors.accentCoral,
-    borderRadius: 14,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
-    gap: 8,
-    padding: 14,
+    gap: designTokens.spacing.sm,
+    padding: designTokens.spacing.md,
   },
   restoreText: {
     color: designTokens.provisional.colors.authForeground,
@@ -202,11 +202,11 @@ const styles = StyleSheet.create({
   },
   retryButton: {
     alignSelf: 'flex-start',
-    minHeight: 44,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
     justifyContent: 'center',
   },
   retryLabel: {
-    color: '#D3C5FF',
+    color: designTokens.colors.authTextSoft,
     fontWeight: '700',
   },
 });

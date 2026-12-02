@@ -20,7 +20,7 @@ export function ChatComposer({ value, onChangeText, onSend, sending }: ChatCompo
         multiline
         onChangeText={onChangeText}
         placeholder="Write a message…"
-        placeholderTextColor="#868191"
+        placeholderTextColor={designTokens.colors.muted}
         returnKeyType="default"
         style={styles.input}
         testID="chat-composer-input"
@@ -34,7 +34,7 @@ export function ChatComposer({ value, onChangeText, onSend, sending }: ChatCompo
         onPress={onSend}
         style={({ pressed }) => [styles.sendButton, !canSend && styles.sendButtonDisabled, pressed && canSend && styles.pressed]}
       >
-        <ArrowUp color="#FFFFFF" size={20} strokeWidth={2.8} />
+        <ArrowUp color={designTokens.colors.white} size={20} strokeWidth={2.8} />
       </Pressable>
     </View>
   );
@@ -43,37 +43,37 @@ export function ChatComposer({ value, onChangeText, onSend, sending }: ChatCompo
 const styles = StyleSheet.create({
   container: {
     alignItems: 'flex-end',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EAE5F2',
-    borderRadius: 28,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.large,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 8,
-    padding: 7,
+    gap: designTokens.spacing.sm,
+    padding: designTokens.spacing.sm,
   },
   input: {
-    backgroundColor: '#F0EBFF',
-    borderRadius: 22,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.large,
     color: designTokens.provisional.colors.foreground,
     flex: 1,
     fontSize: 14,
     lineHeight: 20,
     maxHeight: 100,
-    minHeight: 44,
-    paddingHorizontal: 15,
-    paddingVertical: 11,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
+    paddingHorizontal: designTokens.spacing.lg,
+    paddingVertical: designTokens.spacing.md,
   },
   sendButton: {
     alignItems: 'center',
     backgroundColor: designTokens.verified.colors.primary,
-    borderRadius: 24,
+    borderRadius: designTokens.radii.large,
     height: 48,
     justifyContent: 'center',
     minHeight: 48,
     width: 48,
   },
   sendButtonDisabled: {
-    backgroundColor: '#C6BEDD',
+    backgroundColor: designTokens.colors.surfaceMuted,
   },
   pressed: {
     opacity: 0.8,

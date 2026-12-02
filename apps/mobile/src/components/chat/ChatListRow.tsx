@@ -30,7 +30,7 @@ export function ChatListRow({ conversation, onPress }: ChatListRowProps) {
       testID={`conversation-${conversation.conversationId}`}
     >
       <View accessible={false} style={styles.avatar}>
-        {conversation.displayName ? <Text style={styles.avatarText}>{initials(conversation.displayName)}</Text> : <UserRound color="#7049D8" size={20} />}
+        {conversation.displayName ? <Text style={styles.avatarText}>{initials(conversation.displayName)}</Text> : <UserRound color={designTokens.colors.primaryStrong} size={20} />}
       </View>
       <View style={styles.copy}>
         <View style={styles.nameRow}>
@@ -43,7 +43,7 @@ export function ChatListRow({ conversation, onPress }: ChatListRowProps) {
       </View>
       <View style={styles.trailing}>
         <Text style={styles.time}>{formatTime(conversation.updatedAt)}</Text>
-        {conversation.hasUnread ? <View accessibilityLabel="Unread conversation" style={styles.unreadDot} /> : <ChevronRight color="#9B96A7" size={17} />}
+        {conversation.hasUnread ? <View accessibilityLabel="Unread conversation" style={styles.unreadDot} /> : <ChevronRight color={designTokens.colors.mutedStrong} size={17} />}
       </View>
     </Pressable>
   );
@@ -52,42 +52,42 @@ export function ChatListRow({ conversation, onPress }: ChatListRowProps) {
 const styles = StyleSheet.create({
   row: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderBottomColor: '#F0EDF5',
+    backgroundColor: designTokens.colors.surface,
+    borderBottomColor: designTokens.colors.borderSubtle,
     borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
-    gap: 11,
+    gap: designTokens.spacing.md,
     minHeight: 84,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.md,
   },
   pressed: {
-    backgroundColor: '#F8F5FF',
+    backgroundColor: designTokens.colors.primaryWash,
   },
   avatar: {
     alignItems: 'center',
-    backgroundColor: '#EEE8FF',
-    borderColor: '#DCD0FF',
-    borderRadius: 25,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.large,
     borderWidth: 1,
     height: 50,
     justifyContent: 'center',
     width: 50,
   },
   avatarText: {
-    color: '#6944CE',
+    color: designTokens.colors.primaryStrong,
     fontSize: 13,
     fontWeight: '800',
   },
   copy: {
     flex: 1,
-    gap: 6,
+    gap: designTokens.spacing.xs,
     minWidth: 0,
   },
   nameRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   name: {
     color: designTokens.provisional.colors.foreground,
@@ -96,13 +96,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   campus: {
-    backgroundColor: '#F2EEFF',
-    borderRadius: 10,
-    color: '#62508E',
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.control,
+    color: designTokens.colors.mutedStrong,
     fontSize: 10,
     overflow: 'hidden',
-    paddingHorizontal: 7,
-    paddingVertical: 3,
+    paddingHorizontal: designTokens.spacing.sm,
+    paddingVertical: designTokens.spacing.xs,
   },
   preview: {
     color: designTokens.provisional.colors.mutedForeground,
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   },
   trailing: {
     alignItems: 'flex-end',
-    gap: 10,
+    gap: designTokens.spacing.sm,
     minWidth: 38,
   },
   time: {
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   },
   unreadDot: {
     backgroundColor: designTokens.verified.colors.primary,
-    borderRadius: 5,
+    borderRadius: designTokens.radii.small,
     height: 9,
     width: 9,
   },

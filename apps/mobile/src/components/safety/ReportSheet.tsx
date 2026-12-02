@@ -1,7 +1,6 @@
 import { Flag, LockKeyhole, ShieldCheck } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Modal,
@@ -15,6 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/src/components/Button';
+import { useReducedMotion } from '@/src/hooks/useReducedMotion';
 import { SafetyFailure } from '@/src/safety/errors';
 import { backendRepository, safetyRepository } from '@/src/backend/runtime';
 import type {
@@ -23,6 +23,8 @@ import type {
   SafetyTarget,
 } from '@/src/safety/types';
 import type { BackendMode } from '@/src/backend/types';
+import { designTokens } from '@/src/theme/tokens';
+import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 
 const reportReasons: { value: SafetyReportCategory; label: string; detail: string }[] = [
   { value: 'harassment', label: 'Harassment', detail: 'Repeated or targeted unwanted behaviour' },
@@ -52,6 +54,7 @@ export function ReportSheet({
   onSubmitted,
 }: ReportSheetProps) {
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   const [category, setCategory] = useState<SafetyReportCategory | null>(null);
   const [details, setDetails] = useState('');
   const [capabilityState, setCapabilityState] = useState<{ key: string; canBlock: boolean } | null>(null);
@@ -115,7 +118,7 @@ export function ReportSheet({
 
   return (
     <Modal
-      animationType="slide"
+      animationType={reduceMotion ? 'none' : 'slide'}
       onRequestClose={resetAndClose}
       presentationStyle="overFullScreen"
       transparent
@@ -128,7 +131,7 @@ export function ReportSheet({
             {outcome ? (
               <ScrollView contentContainerStyle={styles.outcomeContent} showsVerticalScrollIndicator={false}>
                 <View style={styles.outcomeIcon}>
-                  <ShieldCheck color="#287A65" size={26} strokeWidth={2.2} />
+                  <ShieldCheck color={designTokens.colors.success} size={26} strokeWidth={2.2} />
                 </View>
                 <Text style={styles.eyebrow}>SAFETY CENTRE</Text>
                 <Text accessibilityRole="header" style={styles.title}>Report recorded</Text>
@@ -157,7 +160,7 @@ export function ReportSheet({
                 showsVerticalScrollIndicator={false}
               >
                 <View style={styles.headingRow}>
-                  <View style={styles.iconCircle}><Flag color="#A43E62" size={22} strokeWidth={2.2} /></View>
+                  <View style={styles.iconCircle}><Flag color={designTokens.colors.dangerStrong} size={22} strokeWidth={2.2} /></View>
                   <Pressable accessibilityRole="button" accessibilityLabel="Close report sheet" onPress={resetAndClose} style={styles.closeButton}>
                     <Text style={styles.closeText}>×</Text>
                   </Pressable>
@@ -205,7 +208,7 @@ export function ReportSheet({
                   multiline
                   onChangeText={setDetails}
                   placeholder="Share only what is needed to explain the concern."
-                  placeholderTextColor="#888391"
+                  placeholderTextColor={designTokens.colors.muted}
                   style={styles.detailsInput}
                   textAlignVertical="top"
                   value={details}
@@ -213,7 +216,7 @@ export function ReportSheet({
 
                 {checkingCapabilities ? (
                   <View style={styles.capabilityRow}>
-                    <ActivityIndicator color="#7049D8" size="small" />
+                    <LoadingIndicator color={designTokens.colors.primaryStrong} size="small" />
                     <Text style={styles.reasonDetail}>Checking block options…</Text>
                   </View>
                 ) : canBlock ? (
@@ -237,7 +240,7 @@ export function ReportSheet({
                 ) : null}
 
                 <View style={styles.privacyNote}>
-                  <LockKeyhole color="#5F47B9" size={17} />
+                  <LockKeyhole color={designTokens.colors.primaryStrong} size={17} />
                   <Text style={styles.privacyText}>Only you can see your report status. The person you report cannot see your identity or evidence.</Text>
                 </View>
                 <Text style={styles.disclaimer}>Reports may not receive a response, and no response time is guaranteed. This is not an emergency service. For immediate danger, contact local emergency services or a trusted adult.</Text>
@@ -265,36 +268,36 @@ export function ReportSheet({
 const styles = StyleSheet.create({
   keyboardArea: { flex: 1, justifyContent: 'flex-end' },
   backdrop: {
-    backgroundColor: 'rgba(21, 19, 41, 0.48)',
+    backgroundColor: designTokens.colors.scrim,
     flex: 1,
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: '#FBF9FF',
+    backgroundColor: designTokens.colors.primaryWash,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     maxHeight: '94%',
     minHeight: '58%',
-    paddingBottom: 20,
-    paddingHorizontal: 20,
+    paddingBottom: designTokens.spacing.xl,
+    paddingHorizontal: designTokens.spacing.xl,
   },
   handle: {
     alignSelf: 'center',
-    backgroundColor: '#D5D0DD',
-    borderRadius: 99,
+    backgroundColor: designTokens.colors.surfaceMuted,
+    borderRadius: designTokens.radii.pill,
     height: 5,
-    marginBottom: 14,
-    marginTop: 10,
+    marginBottom: designTokens.spacing.md,
+    marginTop: designTokens.spacing.sm,
     width: 46,
   },
   formContent: {
-    gap: 12,
-    paddingBottom: 12,
+    gap: designTokens.spacing.md,
+    paddingBottom: designTokens.spacing.md,
   },
   outcomeContent: {
     alignItems: 'stretch',
-    gap: 13,
-    paddingBottom: 12,
+    gap: designTokens.spacing.md,
+    paddingBottom: designTokens.spacing.md,
   },
   headingRow: {
     alignItems: 'center',
@@ -303,123 +306,123 @@ const styles = StyleSheet.create({
   },
   iconCircle: {
     alignItems: 'center',
-    backgroundColor: '#F9E8EF',
-    borderRadius: 24,
+    backgroundColor: designTokens.colors.dangerSurface,
+    borderRadius: designTokens.radii.large,
     height: 48,
     justifyContent: 'center',
     width: 48,
   },
   closeButton: {
     alignItems: 'center',
-    backgroundColor: '#F0EDF5',
-    borderRadius: 21,
-    height: 42,
+    backgroundColor: designTokens.colors.surfaceSubtle,
+    borderRadius: designTokens.radii.large,
+    height: designTokens.dimensions.iconButtonSize,
     justifyContent: 'center',
-    width: 42,
+    width: designTokens.dimensions.iconButtonSize,
   },
   closeText: {
-    color: '#514B5A',
+    color: designTokens.colors.foreground,
     fontSize: 28,
     lineHeight: 30,
   },
   outcomeIcon: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: '#E2F4EC',
-    borderRadius: 30,
+    backgroundColor: designTokens.colors.successSurface,
+    borderRadius: designTokens.radii.pill,
     height: 60,
     justifyContent: 'center',
     width: 60,
   },
   eyebrow: {
-    color: '#6848C5',
+    color: designTokens.colors.primaryStrong,
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 1,
   },
   title: {
-    color: '#211D2A',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 24,
     fontWeight: '800',
     lineHeight: 30,
   },
   outcomeBlock: {
-    backgroundColor: '#EAF5F0',
-    borderColor: '#BDE2CF',
-    borderRadius: 13,
+    backgroundColor: designTokens.colors.successSurface,
+    borderColor: designTokens.colors.successBorder,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
-    color: '#226B55',
+    color: designTokens.colors.success,
     fontSize: 12,
     lineHeight: 18,
-    padding: 12,
+    padding: designTokens.spacing.md,
   },
   outcomeStatus: {
     alignSelf: 'flex-start',
-    backgroundColor: '#F1EDFF',
-    borderRadius: 999,
-    color: '#5635B5',
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.pill,
+    color: designTokens.colors.primaryDeep,
     fontSize: 12,
     fontWeight: '800',
     overflow: 'hidden',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.sm,
   },
   body: {
-    color: '#686473',
+    color: designTokens.colors.mutedStrong,
     fontSize: 13,
     lineHeight: 20,
   },
   reasonList: {
-    gap: 7,
+    gap: designTokens.spacing.sm,
   },
   reasonRow: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EAE6F1',
-    borderRadius: 14,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 12,
+    gap: designTokens.spacing.md,
     minHeight: 58,
-    paddingHorizontal: 13,
-    paddingVertical: 9,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.sm,
   },
   reasonSelected: {
-    backgroundColor: '#F5F1FF',
-    borderColor: '#987BE8',
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
   },
   reasonCopy: {
     flex: 1,
-    gap: 2,
+    gap: designTokens.spacing.xxs,
   },
   reasonTitle: {
-    color: '#292532',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 13,
     fontWeight: '700',
   },
   reasonTitleSelected: {
-    color: '#5635B5',
+    color: designTokens.colors.primaryDeep,
   },
   reasonDetail: {
-    color: '#75717E',
+    color: designTokens.colors.mutedStrong,
     fontSize: 11,
     lineHeight: 16,
   },
   radio: {
     alignItems: 'center',
-    borderColor: '#A9A4B0',
-    borderRadius: 10,
+    borderColor: designTokens.colors.border,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1.5,
     height: 20,
     justifyContent: 'center',
     width: 20,
   },
   radioSelected: {
-    borderColor: '#7049D8',
+    borderColor: designTokens.colors.primaryBorder,
   },
   radioDot: {
-    backgroundColor: '#7049D8',
-    borderRadius: 5,
+    backgroundColor: designTokens.colors.primaryStrong,
+    borderRadius: designTokens.radii.small,
     height: 10,
     width: 10,
   },
@@ -429,85 +432,85 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   fieldLabel: {
-    color: '#292532',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 13,
     fontWeight: '700',
   },
   characterCount: {
-    color: '#777280',
+    color: designTokens.colors.mutedStrong,
     fontSize: 11,
   },
   detailsInput: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#E4DFEB',
-    borderRadius: 14,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
-    color: '#292532',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 14,
     minHeight: 90,
-    padding: 12,
+    padding: designTokens.spacing.md,
   },
   capabilityRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 9,
+    gap: designTokens.spacing.sm,
     minHeight: 42,
   },
   blockOption: {
     alignItems: 'center',
-    backgroundColor: '#F6F3FB',
-    borderColor: '#E5E0EE',
-    borderRadius: 14,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 11,
-    padding: 12,
+    gap: designTokens.spacing.md,
+    padding: designTokens.spacing.md,
   },
   checkbox: {
     alignItems: 'center',
-    borderColor: '#898391',
-    borderRadius: 5,
+    borderColor: designTokens.colors.borderStrong,
+    borderRadius: designTokens.radii.small,
     borderWidth: 1.5,
     height: 22,
     justifyContent: 'center',
     width: 22,
   },
   checkboxSelected: {
-    backgroundColor: '#7049D8',
-    borderColor: '#7049D8',
+    backgroundColor: designTokens.colors.primaryStrong,
+    borderColor: designTokens.colors.primaryBorder,
   },
   checkboxMark: {
-    color: '#FFFFFF',
+    color: designTokens.colors.white,
     fontSize: 15,
     fontWeight: '800',
   },
   privacyNote: {
     alignItems: 'flex-start',
-    backgroundColor: '#F1EDFF',
-    borderRadius: 13,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.control,
     flexDirection: 'row',
-    gap: 9,
-    padding: 12,
+    gap: designTokens.spacing.sm,
+    padding: designTokens.spacing.md,
   },
   privacyText: {
-    color: '#574688',
+    color: designTokens.colors.primaryDeep,
     flex: 1,
     fontSize: 12,
     lineHeight: 18,
   },
   disclaimer: {
-    color: '#706A7B',
+    color: designTokens.colors.mutedStrong,
     fontSize: 11,
     lineHeight: 17,
   },
   errorText: {
-    backgroundColor: '#FFF0F2',
-    borderColor: '#F2CDD4',
-    borderRadius: 12,
+    backgroundColor: designTokens.colors.dangerSurface,
+    borderColor: designTokens.colors.dangerBorder,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
-    color: '#842A3C',
+    color: designTokens.colors.dangerStrong,
     fontSize: 12,
     lineHeight: 18,
-    padding: 11,
+    padding: designTokens.spacing.md,
   },
 });

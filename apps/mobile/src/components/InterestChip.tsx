@@ -8,13 +8,21 @@ export type InterestChipProps = {
   selected: boolean;
   onPress: () => void;
   disabled?: boolean;
+  accessibilityHint?: string;
 };
 
-export function InterestChip({ label, selected, onPress, disabled = false }: InterestChipProps) {
+export function InterestChip({
+  label,
+  selected,
+  onPress,
+  disabled = false,
+  accessibilityHint,
+}: InterestChipProps) {
   const [focused, setFocused] = useState(false);
 
   return (
     <Pressable
+      accessibilityHint={accessibilityHint}
       accessibilityLabel={label}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected, disabled }}
@@ -48,38 +56,39 @@ export function InterestChip({ label, selected, onPress, disabled = false }: Int
 const styles = StyleSheet.create({
   chip: {
     alignItems: 'center',
-    backgroundColor: designTokens.verified.colors.white,
-    borderColor: designTokens.provisional.colors.border,
-    borderRadius: designTokens.verified.dimensions.pillRadius,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.border,
+    borderRadius: designTokens.radii.pill,
     borderWidth: 1,
     justifyContent: 'center',
-    minHeight: designTokens.verified.dimensions.minimumTouchTarget,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.sm,
   },
   selected: {
-    backgroundColor: designTokens.verified.colors.primary,
-    borderColor: designTokens.verified.colors.primary,
+    backgroundColor: designTokens.colors.primary,
+    borderColor: designTokens.colors.primary,
   },
   disabled: {
-    backgroundColor: designTokens.verified.colors.disabled,
-    borderColor: designTokens.provisional.colors.border,
+    backgroundColor: designTokens.colors.disabledSurface,
+    borderColor: designTokens.colors.border,
   },
   focused: {
-    borderColor: designTokens.provisional.colors.focusOutline,
-    borderWidth: 2.5,
+    borderColor: designTokens.colors.focus,
+    borderWidth: designTokens.state.focusRingWidth,
   },
   pressed: {
-    opacity: 0.82,
+    opacity: designTokens.state.pressedOpacity,
   },
   label: {
-    color: designTokens.provisional.colors.foreground,
+    color: designTokens.colors.foreground,
+    fontSize: designTokens.typography.pill,
   },
   selectedLabel: {
-    color: designTokens.verified.colors.white,
+    color: designTokens.colors.onPrimary,
     fontWeight: '600',
   },
   disabledLabel: {
-    color: designTokens.provisional.colors.mutedForeground,
+    color: designTokens.colors.disabledForeground,
   },
 });

@@ -73,21 +73,21 @@ export function PrivacySetup({ initialVisibility, onContinue, onBack, loading = 
 
 const styles = StyleSheet.create({
   options: {
-    gap: 12,
+    gap: designTokens.spacing.md,
   },
   card: {
     alignItems: 'center',
-    backgroundColor: '#FBFAFE',
-    borderColor: '#E8E5F0',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 14,
+    gap: designTokens.spacing.md,
     minHeight: 104,
-    padding: 16,
+    padding: designTokens.spacing.lg,
   },
   cardSelected: {
-    backgroundColor: '#F4F0FF',
+    backgroundColor: designTokens.colors.primaryWash,
     borderColor: designTokens.verified.colors.primary,
     borderWidth: 2,
   },
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   },
   copy: {
     flex: 1,
-    gap: 7,
+    gap: designTokens.spacing.sm,
   },
   title: {
     color: designTokens.provisional.colors.foreground,
@@ -110,8 +110,8 @@ const styles = StyleSheet.create({
   },
   radio: {
     alignItems: 'center',
-    borderColor: '#C8C4D2',
-    borderRadius: 12,
+    borderColor: designTokens.colors.border,
+    borderRadius: designTokens.radii.control,
     borderWidth: 2,
     height: 24,
     justifyContent: 'center',
@@ -122,26 +122,26 @@ const styles = StyleSheet.create({
     borderColor: designTokens.verified.colors.primary,
   },
   radioDot: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 4,
+    backgroundColor: designTokens.colors.surface,
+    borderRadius: designTokens.radii.small,
     height: 8,
     width: 8,
   },
   safetyNote: {
     alignItems: 'flex-start',
-    backgroundColor: '#F0FBF8',
-    borderRadius: 14,
+    backgroundColor: designTokens.colors.successSurface,
+    borderRadius: designTokens.radii.control,
     flexDirection: 'row',
-    gap: 9,
-    padding: 14,
+    gap: designTokens.spacing.sm,
+    padding: designTokens.spacing.md,
   },
   safetyIcon: {
-    color: '#087F74',
+    color: designTokens.colors.success,
     fontSize: 16,
     fontWeight: '800',
   },
   safetyCopy: {
-    color: '#24675E',
+    color: designTokens.colors.success,
     flex: 1,
     fontSize: 13,
     lineHeight: 19,

@@ -17,9 +17,9 @@ type CampusSelectProps = {
 };
 
 const CAMPUS_ACCENTS: Record<CampusSlug, { background: string; foreground: string; monogram: string }> = {
-  bweyogerere: { background: '#EAE5FF', foreground: '#6748E8', monogram: 'B' },
-  namugongo: { background: '#FCE8EE', foreground: '#B84366', monogram: 'N' },
-  lugazi: { background: '#DDF8F2', foreground: '#087F74', monogram: 'L' },
+  bweyogerere: { ...designTokens.community.campuses.bweyogerere, monogram: 'B' },
+  namugongo: { ...designTokens.community.campuses.namugongo, monogram: 'N' },
+  lugazi: { ...designTokens.community.campuses.lugazi, monogram: 'L' },
 };
 
 export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onRetryCatalog, loading = false, error }: CampusSelectProps) {
@@ -46,6 +46,7 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
           return (
             <Pressable
               key={campus.slug}
+              accessibilityLabel={campus.label}
               accessibilityRole="radio"
               accessibilityState={{ checked: isSelected }}
               onPress={() => setSelected(campus.slug)}
@@ -80,21 +81,21 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
 
 const styles = StyleSheet.create({
   options: {
-    gap: 12,
+    gap: designTokens.spacing.md,
   },
   card: {
     alignItems: 'center',
-    backgroundColor: '#FBFAFE',
-    borderColor: '#E8E5F0',
-    borderRadius: 20,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 14,
+    gap: designTokens.spacing.md,
     minHeight: 94,
-    padding: 14,
+    padding: designTokens.spacing.md,
   },
   cardSelected: {
-    backgroundColor: '#F4F0FF',
+    backgroundColor: designTokens.colors.primaryWash,
     borderColor: designTokens.verified.colors.primary,
     borderWidth: 2,
   },
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
   },
   monogram: {
     alignItems: 'center',
-    borderRadius: 16,
+    borderRadius: designTokens.radii.card,
     height: 58,
     justifyContent: 'center',
     width: 58,
@@ -114,7 +115,7 @@ const styles = StyleSheet.create({
   },
   copy: {
     flex: 1,
-    gap: 5,
+    gap: designTokens.spacing.xs,
   },
   name: {
     color: designTokens.provisional.colors.foreground,
@@ -123,8 +124,8 @@ const styles = StyleSheet.create({
   },
   radio: {
     alignItems: 'center',
-    borderColor: '#C8C4D2',
-    borderRadius: 12,
+    borderColor: designTokens.colors.border,
+    borderRadius: designTokens.radii.control,
     borderWidth: 2,
     height: 24,
     justifyContent: 'center',
@@ -135,15 +136,15 @@ const styles = StyleSheet.create({
     borderColor: designTokens.verified.colors.primary,
   },
   radioDot: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 4,
+    backgroundColor: designTokens.colors.surface,
+    borderRadius: designTokens.radii.small,
     height: 8,
     width: 8,
   },
   verificationNote: {
-    backgroundColor: '#F3F8F7',
-    borderRadius: 14,
-    padding: 14,
+    backgroundColor: designTokens.colors.surfaceSubtle,
+    borderRadius: designTokens.radii.control,
+    padding: designTokens.spacing.md,
   },
   verificationCopy: {
     color: designTokens.provisional.colors.mutedForeground,
@@ -151,7 +152,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   emptyState: {
-    gap: 12,
+    gap: designTokens.spacing.md,
   },
   emptyText: {
     color: designTokens.provisional.colors.mutedForeground,

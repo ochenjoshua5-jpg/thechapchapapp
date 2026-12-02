@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
-/** Reads the system preference and follows live changes; unknown/error defaults to reduced motion. */
+/** Follows the operating-system preference; unknown or unavailable APIs default to reduced motion. */
 export function useReducedMotion(): boolean {
   const [reduceMotion, setReduceMotion] = useState(true);
 
   useEffect(() => {
     let isActive = true;
     let hasReceivedChange = false;
+    let subscription: ReturnType<typeof AccessibilityInfo.addEventListener> | undefined;
 
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', (enabled) => {
-      hasReceivedChange = true;
-      setReduceMotion(enabled);
-    });
+    try {
+      subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', (enabled) => {
+        hasReceivedChange = true;
+        if (isActive) setReduceMotion(enabled);
+      });
+    } catch {
+      // Keep the conservative reduced-motion default if event subscriptions are unavailable.
+    }
 
     try {
       void Promise.resolve(AccessibilityInfo.isReduceMotionEnabled())

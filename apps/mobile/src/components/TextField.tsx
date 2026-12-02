@@ -67,7 +67,7 @@ export function TextField({
 
 const styles = StyleSheet.create({
   container: {
-    gap: 6,
+    gap: designTokens.spacing.xs,
     width: '100%',
   },
   label: {
@@ -80,8 +80,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     color: designTokens.provisional.colors.foreground,
     minHeight: designTokens.verified.dimensions.textFieldHeight,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.sm,
   },
   focused: {
     backgroundColor: designTokens.verified.colors.white,

@@ -38,6 +38,7 @@ export function AuthMethodPicker() {
 
       <Pressable
         accessibilityHint={canUseEmail ? 'Opens email and password sign-in' : 'Email sign-in is not available yet'}
+        accessibilityLabel="Email and password"
         accessibilityRole="button"
         accessibilityState={{ disabled: !canUseEmail }}
         disabled={!canUseEmail}
@@ -51,7 +52,7 @@ export function AuthMethodPicker() {
           <Text style={styles.methodTitle}>Email and password</Text>
           <Text style={styles.methodSubtitle}>{canUseEmail ? 'Sign in securely with email and password' : 'Email sign-in is not available yet'}</Text>
         </View>
-        <ArrowRight color={canUseEmail ? designTokens.verified.colors.primary : '#B8B5C2'} size={20} />
+        <ArrowRight color={canUseEmail ? designTokens.verified.colors.primary : designTokens.colors.muted} size={20} />
       </Pressable>
 
       <View accessible accessibilityLabel="Phone sign-in unavailable" accessibilityRole="text" style={[styles.methodCard, styles.unavailableCard]}>
@@ -86,6 +87,7 @@ export function AuthMethodPicker() {
             : 'New account creation is not available yet.'}
         </Text>
         <Pressable
+          accessibilityLabel="See sign-up options"
           accessibilityRole="button"
           onPress={() => router.push('/auth/sign-up')}
           style={styles.signupLink}
@@ -100,7 +102,7 @@ export function AuthMethodPicker() {
 
 const styles = StyleSheet.create({
   intro: {
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   heading: {
     color: designTokens.provisional.colors.foreground,
@@ -118,37 +120,37 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: designTokens.verified.colors.white,
     borderColor: designTokens.verified.colors.divider,
-    borderRadius: 18,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 14,
+    gap: designTokens.spacing.md,
     minHeight: 86,
-    padding: 14,
+    padding: designTokens.spacing.md,
   },
   disabledCard: {
     opacity: 0.7,
   },
   unavailableCard: {
-    backgroundColor: '#FBFAFD',
+    backgroundColor: designTokens.colors.primaryWash,
     borderStyle: 'dashed',
   },
   pressed: {
-    backgroundColor: '#F8F6FF',
+    backgroundColor: designTokens.colors.primaryWash,
   },
   methodIcon: {
     alignItems: 'center',
     backgroundColor: designTokens.verified.colors.inputDefault,
-    borderRadius: 14,
+    borderRadius: designTokens.radii.control,
     height: 48,
     justifyContent: 'center',
     width: 48,
   },
   mutedIcon: {
-    backgroundColor: '#F1F0F4',
+    backgroundColor: designTokens.colors.surfaceSubtle,
   },
   methodCopy: {
     flex: 1,
-    gap: 4,
+    gap: designTokens.spacing.xs,
   },
   methodTitle: {
     color: designTokens.provisional.colors.foreground,
@@ -169,16 +171,16 @@ const styles = StyleSheet.create({
   },
   guestBlock: {
     backgroundColor: designTokens.provisional.colors.authSurface,
-    borderColor: '#41365D',
-    borderRadius: 18,
+    borderColor: designTokens.colors.borderStrong,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 12,
-    padding: 16,
+    gap: designTokens.spacing.md,
+    padding: designTokens.spacing.lg,
   },
   guestHeading: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   guestTitle: {
     color: designTokens.provisional.colors.authForeground,
@@ -191,13 +193,13 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   errorText: {
-    color: '#A3293A',
+    color: designTokens.colors.dangerStrong,
     lineHeight: 20,
   },
   signupArea: {
     alignItems: 'center',
-    gap: 8,
-    paddingBottom: 4,
+    gap: designTokens.spacing.sm,
+    paddingBottom: designTokens.spacing.xs,
   },
   signupCopy: {
     color: designTokens.provisional.colors.mutedForeground,
@@ -208,9 +210,9 @@ const styles = StyleSheet.create({
   signupLink: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 6,
+    gap: designTokens.spacing.xs,
     justifyContent: 'center',
-    minHeight: 44,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
   },
   signupLinkText: {
     color: designTokens.verified.colors.primary,
