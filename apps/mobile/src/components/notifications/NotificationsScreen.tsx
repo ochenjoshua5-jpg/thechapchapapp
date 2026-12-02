@@ -1,6 +1,6 @@
 import { Bell, MessageCircle, ShieldCheck, Sparkles, UsersRound } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { AuthMode } from '@/src/auth/types';
 import { NotificationFailure } from '@/src/notifications/errors';
@@ -9,6 +9,7 @@ import { Button } from '@/src/components/Button';
 import { ProfileScreenFrame } from '@/src/components/profile/ProfileScreenFrame';
 import { PrivateNote } from '@/src/components/profile/ProfilePrimitives';
 import { designTokens } from '@/src/theme/tokens';
+import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 
 const FILTERS: { key: 'all' | NotificationKind; label: string }[] = [
   { key: 'all', label: 'All' },
@@ -39,7 +40,7 @@ function NotificationRow({
   item: SafeNotification;
   onPress: () => void;
 }) {
-  const iconColor = item.kind === 'safety' ? '#6A4B9E' : designTokens.verified.colors.primary;
+  const iconColor = item.kind === 'safety' ? designTokens.colors.primaryDeep : designTokens.verified.colors.primary;
   return (
     <Pressable
       accessibilityHint="Marks this general, non-sensitive notice as read."
@@ -173,7 +174,6 @@ export function NotificationsScreen({
         onPress: () => void markAllRead(),
         disabled: saving || loading,
       } : undefined}
-      mode={mode}
       onBack={onBack}
       subtitle={enabled ? (repository.mode === 'demo' ? 'Private, on-device demo notices' : 'Private in-app notices') : 'No real-account delivery is configured'}
       title="What’s new"
@@ -181,13 +181,13 @@ export function NotificationsScreen({
     >
       {!enabled ? (
         <View style={styles.disabledCard}>
-          <Bell color="#6D51B4" size={25} />
-          <Text accessibilityRole="header" style={styles.emptyTitle}>In-app notices are off</Text>
-          <Text style={styles.bodyText}>This build does not deliver notifications to real accounts. Synthetic notices are available only in the local demo.</Text>
+          <Bell color={designTokens.colors.primaryStrong} size={25} />
+          <Text accessibilityRole="header" style={styles.emptyTitle}>In-app notices unavailable</Text>
+          <Text style={styles.bodyText}>In-app notices are not available for this account yet.</Text>
         </View>
       ) : loading ? (
         <View accessible accessibilityLabel="Loading in-app notices" accessibilityRole="progressbar" style={styles.loading}>
-          <ActivityIndicator color={designTokens.verified.colors.primary} />
+          <LoadingIndicator color={designTokens.verified.colors.primary} />
           <Text style={styles.bodyText}>Opening private notices…</Text>
         </View>
       ) : failure && notifications.length === 0 ? (
@@ -233,34 +233,34 @@ export function NotificationsScreen({
 const styles = StyleSheet.create({
   disabledCard: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EAE6F3',
-    borderRadius: 20,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 12,
-    padding: 22,
+    gap: designTokens.spacing.md,
+    padding: designTokens.spacing.xxl,
   },
   loading: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.surface,
+    borderRadius: designTokens.radii.card,
     flexDirection: 'row',
-    gap: 12,
+    gap: designTokens.spacing.md,
     minHeight: 80,
-    padding: 18,
+    padding: designTokens.spacing.lg,
   },
   filterRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 7,
+    gap: designTokens.spacing.sm,
   },
   filterChip: {
     alignItems: 'center',
-    backgroundColor: '#F3F0F8',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.card,
     justifyContent: 'center',
-    minHeight: 36,
-    paddingHorizontal: 12,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
+    paddingHorizontal: designTokens.spacing.md,
   },
   filterChipSelected: {
     backgroundColor: designTokens.verified.colors.primary,
@@ -271,51 +271,51 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   filterTextSelected: {
-    color: '#FFFFFF',
+    color: designTokens.colors.white,
   },
   sectionLabel: {
-    color: '#7D7788',
+    color: designTokens.colors.mutedStrong,
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 1.1,
     marginBottom: -8,
   },
   noticeList: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EBE7F1',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     overflow: 'hidden',
   },
   noticeRow: {
     alignItems: 'center',
-    borderBottomColor: '#EEEAF4',
+    borderBottomColor: designTokens.colors.borderSubtle,
     borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
-    gap: 11,
+    gap: designTokens.spacing.md,
     minHeight: 92,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.md,
   },
   noticeUnread: {
-    backgroundColor: '#F8F5FF',
+    backgroundColor: designTokens.colors.primaryWash,
     borderLeftColor: designTokens.verified.colors.primary,
     borderLeftWidth: 3,
   },
   noticeIcon: {
     alignItems: 'center',
-    backgroundColor: '#EEE8FF',
-    borderRadius: 21,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.large,
     height: 42,
     justifyContent: 'center',
     width: 42,
   },
   safetyIcon: {
-    backgroundColor: '#F3ECFA',
+    backgroundColor: designTokens.colors.primarySoft,
   },
   noticeCopy: {
     flex: 1,
-    gap: 4,
+    gap: designTokens.spacing.xs,
     minWidth: 0,
   },
   noticeTitle: {
@@ -329,36 +329,36 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   noticeDate: {
-    color: '#85808F',
+    color: designTokens.colors.mutedStrong,
     fontSize: 10,
   },
   unreadDot: {
     backgroundColor: designTokens.verified.colors.primary,
-    borderRadius: 4,
+    borderRadius: designTokens.radii.small,
     height: 8,
     width: 8,
   },
   errorCard: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#F1D6DE',
-    borderRadius: 16,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.dangerBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 11,
-    padding: 15,
+    gap: designTokens.spacing.md,
+    padding: designTokens.spacing.lg,
   },
   errorText: {
-    color: '#8D2941',
+    color: designTokens.colors.dangerStrong,
     fontSize: 13,
     lineHeight: 19,
   },
   emptyCard: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EAE6F3',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 8,
-    padding: 21,
+    gap: designTokens.spacing.sm,
+    padding: designTokens.spacing.xl,
   },
   emptyTitle: {
     color: designTokens.provisional.colors.foreground,

@@ -9,7 +9,7 @@ import { SurfaceCard } from '@/src/components/profile/ProfilePrimitives';
 import type { ModerationRepository, ReviewDecision, ReviewReport } from '@/src/moderation/repository';
 
 type Props = { mode: BackendMode; repository: ModerationRepository | null; onBack: () => void };
-export function ModerationQueue({ mode, repository, onBack }: Props) {
+export function ModerationQueue({ repository, onBack }: Props) {
   const [authorized, setAuthorized] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export function ModerationQueue({ mode, repository, onBack }: Props) {
     finally { if (generation.current === current) setBusy(false); }
   };
   return (
-    <ProfileScreenFrame mode={mode} onBack={onBack} title="Moderation queue" subtitle="Private, authorized access only">
+    <ProfileScreenFrame onBack={onBack} title="Moderation queue" subtitle="Private, authorized access only">
       {loading ? <Text>Checking moderator access…</Text> : null}
       {error ? <><Text accessibilityRole="alert">{error}</Text><Button onPress={() => void load()} variant="secondary">Refresh</Button></> : null}
       {!loading && !authorized && !error ? <Text>Moderation is not available for this account.</Text> : null}

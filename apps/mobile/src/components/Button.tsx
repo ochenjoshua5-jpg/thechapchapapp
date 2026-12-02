@@ -1,6 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { isValidElement, useState, type ReactNode } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   StyleSheet,
   Text,
@@ -10,6 +9,7 @@ import {
 } from 'react-native';
 
 import { designTokens } from '@/src/theme/tokens';
+import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dark';
 
@@ -20,6 +20,19 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 };
+
+function textLabelFromChildren(children: ReactNode): string {
+  if (typeof children === 'string' || typeof children === 'number') {
+    return String(children).trim();
+  }
+  if (Array.isArray(children)) {
+    return children.map(textLabelFromChildren).filter(Boolean).join(' ').trim();
+  }
+  if (isValidElement<{ children?: ReactNode }>(children)) {
+    return textLabelFromChildren(children.props.children);
+  }
+  return '';
+}
 
 export function Button({
   children,
@@ -36,17 +49,18 @@ export function Button({
 }: ButtonProps) {
   const [focused, setFocused] = useState(false);
   const isDisabled = disabled || loading;
+  const resolvedAccessibilityLabel = accessibilityLabel?.trim() || textLabelFromChildren(children);
   const textColor = isDisabled
-    ? designTokens.provisional.colors.mutedForeground
+    ? designTokens.colors.disabledForeground
     : buttonTextColors[variant];
-  const spinnerColor = variant === 'primary' || variant === 'danger'
-    ? designTokens.verified.colors.white
-    : designTokens.verified.colors.primary;
+  const spinnerColor = isDisabled
+    ? designTokens.colors.primary
+    : buttonTextColors[variant];
 
   return (
     <Pressable
       {...pressableProps}
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={resolvedAccessibilityLabel || undefined}
       accessibilityRole="button"
       accessibilityState={{ ...accessibilityState, disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
@@ -64,12 +78,12 @@ export function Button({
         styles.base,
         styles[variant],
         isDisabled && styles.disabled,
-        focused && styles.focused,
+        focused && !isDisabled && styles.focused,
         pressed && !isDisabled && styles.pressed,
         style,
       ]}
     >
-      {loading ? <ActivityIndicator accessibilityLabel="Loading" color={spinnerColor} size="small" /> : null}
+      {loading ? <LoadingIndicator accessibilityLabel="Loading" color={spinnerColor} size="small" /> : null}
       <Text allowFontScaling style={[styles.label, { color: textColor }]}>
         {children}
       </Text>
@@ -78,59 +92,59 @@ export function Button({
 }
 
 const buttonTextColors: Record<ButtonVariant, string> = {
-  primary: designTokens.verified.colors.white,
-  secondary: designTokens.verified.colors.primary,
-  ghost: designTokens.verified.colors.primary,
-  // Dark text preserves contrast on the reference coral error surface.
-  danger: designTokens.provisional.colors.foreground,
-  dark: designTokens.provisional.colors.authForeground,
+  primary: designTokens.colors.onPrimary,
+  secondary: designTokens.colors.primary,
+  ghost: designTokens.colors.primary,
+  danger: designTokens.colors.onDanger,
+  dark: designTokens.colors.authForeground,
 };
 
 const styles = StyleSheet.create({
   base: {
     alignItems: 'center',
-    borderRadius: designTokens.provisional.dimensions.controlRadius,
-    borderWidth: 1.5,
+    borderRadius: designTokens.radii.control,
+    borderWidth: 1,
     flexDirection: 'row',
-    gap: 8,
+    gap: designTokens.spacing.sm,
     justifyContent: 'center',
-    minHeight: designTokens.verified.dimensions.controlHeight,
-    paddingHorizontal: 16,
+    minHeight: designTokens.verified.dimensions.minimumTouchTarget,
+    paddingHorizontal: designTokens.spacing.lg,
     width: '100%',
   },
   primary: {
-    backgroundColor: designTokens.verified.colors.primary,
-    borderColor: designTokens.verified.colors.primary,
+    backgroundColor: designTokens.colors.primary,
+    borderColor: designTokens.colors.primary,
     minHeight: designTokens.verified.dimensions.primaryButtonHeight,
   },
   secondary: {
-    backgroundColor: designTokens.verified.colors.white,
-    borderColor: designTokens.verified.colors.primary,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.primaryBorder,
   },
   ghost: {
     backgroundColor: 'transparent',
     borderColor: 'transparent',
   },
   danger: {
-    backgroundColor: designTokens.verified.colors.error,
-    borderColor: designTokens.verified.colors.error,
+    backgroundColor: designTokens.colors.danger,
+    borderColor: designTokens.colors.danger,
   },
   dark: {
-    backgroundColor: designTokens.provisional.colors.authSurfaceRaised,
-    borderColor: designTokens.provisional.colors.authSurfaceRaised,
+    backgroundColor: designTokens.colors.authSurfaceRaised,
+    borderColor: designTokens.colors.authSurfaceRaised,
   },
   disabled: {
-    backgroundColor: designTokens.verified.colors.disabled,
-    borderColor: designTokens.provisional.colors.border,
+    backgroundColor: designTokens.colors.disabledSurface,
+    borderColor: designTokens.colors.border,
   },
   focused: {
-    borderColor: designTokens.provisional.colors.focusOutline,
-    borderWidth: 2.5,
+    borderColor: designTokens.colors.focus,
+    borderWidth: designTokens.state.focusRingWidth,
   },
   pressed: {
-    opacity: 0.82,
+    opacity: designTokens.state.pressedOpacity,
   },
   label: {
+    fontSize: 16,
     fontWeight: '600',
     textAlign: 'center',
   },

@@ -138,12 +138,6 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           </Text>
         </View>
 
-        {auth.configurationNotice ? (
-          <View accessibilityLiveRegion="polite" style={styles.infoBox}>
-            <Text style={styles.infoText}>{auth.configurationNotice}</Text>
-          </View>
-        ) : null}
-
         {authError?.code === 'OFFLINE' ? <OfflineBanner isOffline message={authError.message} /> : null}
         {formError ? <Text accessibilityLiveRegion="assertive" accessibilityRole="alert" style={styles.formError}>{formError}</Text> : null}
         {authError && authError.code !== 'OFFLINE' ? (
@@ -161,7 +155,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           keyboardType="email-address"
           label="Email address"
           onChangeText={setEmail}
-          placeholder="you@example.test"
+          placeholder="you@example.com"
           returnKeyType="next"
           textContentType="emailAddress"
           value={email}
@@ -176,7 +170,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
             onChangeText={setPassword}
             placeholder="Enter your password"
             secureTextEntry={!showPassword}
-            style={{ paddingRight: 54 }}
+            style={{ paddingRight: designTokens.spacing.xxxxxl }}
             textContentType={isSignUp ? 'newPassword' : 'password'}
             value={password}
           />
@@ -248,11 +242,11 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
 
 const styles = StyleSheet.create({
   form: {
-    gap: 18,
+    gap: designTokens.spacing.lg,
   },
   intro: {
-    gap: 8,
-    marginBottom: 2,
+    gap: designTokens.spacing.sm,
+    marginBottom: designTokens.spacing.xxs,
   },
   heading: {
     color: designTokens.provisional.colors.foreground,
@@ -266,31 +260,21 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 23,
   },
-  infoBox: {
-    backgroundColor: '#F4F1FF',
-    borderRadius: 12,
-    padding: 12,
-  },
-  infoText: {
-    color: designTokens.provisional.colors.foreground,
-    fontSize: 13,
-    lineHeight: 19,
-  },
   formError: {
-    backgroundColor: '#FFF0F2',
+    backgroundColor: designTokens.colors.dangerSurface,
     borderColor: designTokens.verified.colors.error,
-    borderRadius: 12,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
-    color: '#7B2430',
+    color: designTokens.colors.dangerStrong,
     lineHeight: 21,
-    padding: 12,
+    padding: designTokens.spacing.md,
   },
   infoSuccess: {
-    backgroundColor: '#EAFBF8',
-    borderRadius: 12,
-    color: '#125F56',
+    backgroundColor: designTokens.colors.successSurface,
+    borderRadius: designTokens.radii.control,
+    color: designTokens.colors.success,
     lineHeight: 21,
-    padding: 12,
+    padding: designTokens.spacing.md,
   },
   passwordField: {
     justifyContent: 'center',
@@ -305,9 +289,9 @@ const styles = StyleSheet.create({
     right: 2,
   },
   gateBox: {
-    backgroundColor: '#F5F4F8',
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: designTokens.colors.surfaceSubtle,
+    borderRadius: designTokens.radii.control,
+    padding: designTokens.spacing.md,
   },
   gateText: {
     color: designTokens.provisional.colors.mutedForeground,
@@ -318,7 +302,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 48,
-    paddingHorizontal: 8,
+    paddingHorizontal: designTokens.spacing.sm,
   },
   linkText: {
     color: designTokens.verified.colors.primary,

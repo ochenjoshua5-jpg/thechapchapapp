@@ -7,7 +7,7 @@ export type ToastProps = {
   testID?: string;
 };
 
-/** Presentational only: callers decide when this notice is rendered or removed. */
+/** Presentational only: callers decide when this polite, non-blocking notice is shown. */
 export function Toast({ message, testID }: ToastProps) {
   return (
     <View
@@ -15,6 +15,7 @@ export function Toast({ message, testID }: ToastProps) {
       accessibilityLabel={message}
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
+      pointerEvents="none"
       style={styles.toast}
       testID={testID}
     >
@@ -28,14 +29,22 @@ export function Toast({ message, testID }: ToastProps) {
 const styles = StyleSheet.create({
   toast: {
     alignSelf: 'center',
-    backgroundColor: designTokens.verified.colors.toastBackground,
-    borderRadius: designTokens.verified.dimensions.pillRadius,
+    backgroundColor: designTokens.colors.toastBackground,
+    borderColor: designTokens.colors.toastBorder,
+    borderRadius: designTokens.radii.control,
+    borderWidth: 1,
+    elevation: designTokens.elevation.toast,
     maxWidth: '100%',
-    paddingHorizontal: 18,
-    paddingVertical: 12,
+    paddingHorizontal: designTokens.spacing.lg,
+    paddingVertical: designTokens.spacing.sm,
+    shadowColor: designTokens.colors.foreground,
+    shadowOffset: { width: 0, height: designTokens.spacing.xs / 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: designTokens.spacing.sm,
   },
   message: {
-    color: designTokens.verified.colors.white,
+    color: designTokens.colors.toastForeground,
+    lineHeight: 20,
     textAlign: 'center',
   },
 });

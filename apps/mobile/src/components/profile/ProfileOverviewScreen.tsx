@@ -1,13 +1,14 @@
 import { Bell, ChevronRight, Heart, ShieldCheck, Sparkles, UserRound } from 'lucide-react-native';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { BackendMode, CampusSlug, InterestSlug } from '@/src/backend/types';
+import type { CampusSlug, InterestSlug } from '@/src/backend/types';
 import { Button } from '@/src/components/Button';
 import { ProfileScreenFrame } from '@/src/components/profile/ProfileScreenFrame';
 import { PrivateNote, SectionHeading, SurfaceCard } from '@/src/components/profile/ProfilePrimitives';
 import { useMyProfile } from '@/src/profile/useMyProfile';
 import type { ProfileRepository } from '@/src/profile/types';
 import { designTokens } from '@/src/theme/tokens';
+import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 
 const campusLabels: Record<CampusSlug, string> = {
   bweyogerere: 'Bweyogerere',
@@ -27,7 +28,6 @@ const interestLabels: Record<InterestSlug, string> = {
 };
 
 type ProfileOverviewScreenProps = {
-  mode: BackendMode;
   hasSession: boolean;
   repository: ProfileRepository;
   onEdit: () => void;
@@ -41,7 +41,6 @@ type ProfileOverviewScreenProps = {
 };
 
 export function ProfileOverviewScreen({
-  mode,
   hasSession,
   repository,
   onEdit,
@@ -57,14 +56,13 @@ export function ProfileOverviewScreen({
 
   return (
     <ProfileScreenFrame
-      mode={mode}
       subtitle="A space that belongs to you"
       title="My Space"
       testID="profile-overview-scroll"
     >
       {loading ? (
         <View accessibilityLiveRegion="polite" style={styles.loadingCard}>
-          <ActivityIndicator accessibilityLabel="Loading your private profile" color={designTokens.verified.colors.primary} />
+          <LoadingIndicator accessibilityLabel="Loading your private profile" color={designTokens.verified.colors.primary} />
           <Text style={styles.loadingText}>Opening your private space…</Text>
         </View>
       ) : error ? (
@@ -87,7 +85,7 @@ export function ProfileOverviewScreen({
                 <Text style={styles.displayName}>{profile.displayName ?? 'Your name'}</Text>
                 <Text style={styles.handle}>{profile.campusSlug ? campusLabels[profile.campusSlug] : 'Your ChapChap space'}</Text>
                 <View style={[styles.visibilityPill, profile.profileVisibility === 'campus' && styles.campusPill]}>
-                  <ShieldCheck color={profile.profileVisibility === 'campus' ? '#117760' : '#5C45A3'} size={14} />
+                  <ShieldCheck color={profile.profileVisibility === 'campus' ? designTokens.colors.success : designTokens.colors.primaryDeep} size={14} />
                   <Text style={[styles.visibilityText, profile.profileVisibility === 'campus' && styles.campusVisibilityText]}>
                     {profile.profileVisibility === 'restricted' ? 'Only you' : 'Campus only'}
                   </Text>
@@ -109,12 +107,12 @@ export function ProfileOverviewScreen({
             testID="private-notifications-entry"
           >
             <View style={styles.notificationsIcon}>
-              <Bell color="#6048A7" size={20} />
+              <Bell color={designTokens.colors.primaryDeep} size={20} />
             </View>
             <View style={styles.notificationsCopy}>
               <Text style={styles.notificationsTitle}>What’s new</Text>
               <Text style={styles.notificationsDescription}>
-                {isDemoSession ? 'Private, on-device demo notices.' : 'In-app notices are off for real accounts.'}
+                {isDemoSession ? 'Private notices saved on this device.' : 'In-app notices are not available for this account yet.'}
               </Text>
             </View>
             {isDemoSession && unreadNotificationCount > 0 ? (
@@ -122,7 +120,7 @@ export function ProfileOverviewScreen({
                 <Text style={styles.notificationsCountText}>{unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}</Text>
               </View>
             ) : null}
-            <ChevronRight color="#8B8594" size={19} />
+            <ChevronRight color={designTokens.colors.mutedStrong} size={19} />
           </Pressable>
 
           <SurfaceCard style={styles.introCard}>
@@ -151,8 +149,8 @@ export function ProfileOverviewScreen({
                 <SurfaceCard key={badge.key} style={[styles.badgeCard, index % 2 === 1 && styles.badgeCardMint]}>
                   <View style={[styles.badgeIcon, index % 2 === 1 && styles.badgeIconMint]}>
                     {index % 2 === 0
-                      ? <Sparkles color="#7049D8" size={19} />
-                      : <Heart color="#287A65" size={18} />}
+                      ? <Sparkles color={designTokens.colors.primaryStrong} size={19} />
+                      : <Heart color={designTokens.colors.success} size={18} />}
                   </View>
                   <Text style={styles.badgeTitle}>{badge.title}</Text>
                   <Text style={styles.badgeDescription}>{badge.description}</Text>
@@ -161,17 +159,18 @@ export function ProfileOverviewScreen({
             </View>
           ) : (
             <SurfaceCard style={styles.badgeEmpty}>
-              <Sparkles color="#7049D8" size={19} />
+              <Sparkles color={designTokens.colors.primaryStrong} size={19} />
               <Text style={styles.mutedText}>Your personal milestones will appear as you fill in your space.</Text>
             </SurfaceCard>
           )}
 
           <PrivateNote>
-            This prototype has no public profile browsing, visitor list, or online-status indicator. Your campus visibility choice is saved as a preference only.
+            Public profile browsing, visitor lists, and online status are not available. Your campus visibility choice is saved as a preference only.
           </PrivateNote>
 
           {signOutError ? <Text accessibilityRole="alert" style={styles.errorText}>{signOutError}</Text> : null}
           <Pressable
+            accessibilityLabel={signingOut ? 'Signing out' : 'Sign out'}
             accessibilityRole="button"
             accessibilityState={{ busy: signingOut, disabled: signingOut }}
             disabled={signingOut}
@@ -199,82 +198,82 @@ function formatPronouns(pronouns: 'he-him' | 'she-her' | 'they-them'): string {
 const styles = StyleSheet.create({
   loadingCard: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EAE6F3',
-    borderRadius: 20,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 12,
+    gap: designTokens.spacing.md,
     minHeight: 100,
-    padding: 18,
+    padding: designTokens.spacing.lg,
   },
   loadingText: {
-    color: '#5D5968',
+    color: designTokens.colors.foreground,
     fontSize: 14,
   },
   heroCard: {
-    backgroundColor: '#F3EEFF',
-    borderColor: '#E8DEFF',
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
   },
   notificationsCard: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EAE6F3',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 11,
+    gap: designTokens.spacing.md,
     minHeight: 72,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.md,
   },
   notificationsIcon: {
     alignItems: 'center',
-    backgroundColor: '#F0EBFB',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.card,
     height: 36,
     justifyContent: 'center',
     width: 36,
   },
   notificationsCopy: {
     flex: 1,
-    gap: 3,
+    gap: designTokens.spacing.xs,
     minWidth: 0,
   },
   notificationsTitle: {
-    color: '#26222F',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 14,
     fontWeight: '700',
   },
   notificationsDescription: {
-    color: '#716F7B',
+    color: designTokens.colors.mutedStrong,
     fontSize: 11,
     lineHeight: 16,
   },
   notificationsCount: {
     alignItems: 'center',
-    backgroundColor: '#6944CE',
-    borderRadius: 12,
+    backgroundColor: designTokens.colors.primaryStrong,
+    borderRadius: designTokens.radii.control,
     justifyContent: 'center',
     minHeight: 24,
     minWidth: 24,
-    paddingHorizontal: 6,
+    paddingHorizontal: designTokens.spacing.xs,
   },
   notificationsCountText: {
-    color: '#FFFFFF',
+    color: designTokens.colors.white,
     fontSize: 11,
     fontWeight: '800',
   },
   identityRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 14,
+    gap: designTokens.spacing.md,
   },
   avatar: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#8B6DF6',
-    borderRadius: 37,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.pill,
     borderWidth: 2.5,
     height: 74,
     justifyContent: 'center',
@@ -282,84 +281,84 @@ const styles = StyleSheet.create({
     width: 74,
   },
   avatarInitials: {
-    color: '#6943D2',
+    color: designTokens.colors.primaryStrong,
     fontSize: 26,
     fontWeight: '800',
   },
   identityCopy: {
     flex: 1,
-    gap: 4,
+    gap: designTokens.spacing.xs,
   },
   displayName: {
-    color: '#151329',
+    color: designTokens.colors.primaryInk,
     fontSize: 22,
     fontWeight: '800',
   },
   handle: {
-    color: '#655E75',
+    color: designTokens.colors.foreground,
     fontSize: 13,
   },
   visibilityPill: {
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: '#E9E1FF',
-    borderRadius: 13,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.control,
     flexDirection: 'row',
-    gap: 5,
-    marginTop: 3,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    gap: designTokens.spacing.xs,
+    marginTop: designTokens.spacing.xs,
+    paddingHorizontal: designTokens.spacing.sm,
+    paddingVertical: designTokens.spacing.xs,
   },
   campusPill: {
-    backgroundColor: '#E1F7EF',
+    backgroundColor: designTokens.colors.successSurface,
   },
   visibilityText: {
-    color: '#5C45A3',
+    color: designTokens.colors.primaryDeep,
     fontSize: 11,
     fontWeight: '700',
   },
   campusVisibilityText: {
-    color: '#117760',
+    color: designTokens.colors.success,
   },
   actionRow: {
     flexDirection: 'row',
-    gap: 9,
-    marginTop: 2,
+    gap: designTokens.spacing.sm,
+    marginTop: designTokens.spacing.xxs,
   },
   actionButton: {
     flex: 1,
-    paddingHorizontal: 8,
+    paddingHorizontal: designTokens.spacing.sm,
   },
   introCard: {
-    gap: 12,
+    gap: designTokens.spacing.md,
   },
   bioText: {
-    color: '#33303C',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 15,
     lineHeight: 23,
   },
   pronounText: {
-    color: '#756C88',
+    color: designTokens.colors.mutedStrong,
     fontSize: 13,
   },
   chipWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   interestChip: {
-    backgroundColor: '#E9F7F3',
-    borderRadius: 16,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
+    backgroundColor: designTokens.colors.successSurface,
+    borderRadius: designTokens.radii.card,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.sm,
   },
   interestChipText: {
-    color: '#286D5D',
+    color: designTokens.colors.success,
     fontSize: 12,
     fontWeight: '600',
   },
   mutedText: {
-    color: '#716F7B',
+    color: designTokens.colors.mutedStrong,
     fontSize: 13,
     lineHeight: 19,
   },
@@ -369,51 +368,51 @@ const styles = StyleSheet.create({
   badgeWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: designTokens.spacing.sm,
   },
   badgeCard: {
     alignItems: 'flex-start',
-    backgroundColor: '#FAF7FF',
-    borderColor: '#E9E0FF',
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
     flexBasis: '48%',
     flexGrow: 1,
-    gap: 8,
+    gap: designTokens.spacing.sm,
     minWidth: 145,
-    padding: 13,
+    padding: designTokens.spacing.md,
   },
   badgeCardMint: {
-    backgroundColor: '#F0FAF7',
-    borderColor: '#D7EEE7',
+    backgroundColor: designTokens.colors.successSurface,
+    borderColor: designTokens.colors.successBorder,
   },
   badgeIcon: {
     alignItems: 'center',
-    backgroundColor: '#E8DEFF',
-    borderRadius: 15,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.card,
     height: 36,
     justifyContent: 'center',
     width: 36,
   },
   badgeIconMint: {
-    backgroundColor: '#DDF4EC',
+    backgroundColor: designTokens.colors.successSurface,
   },
   badgeTitle: {
-    color: '#2C2441',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 13,
     fontWeight: '700',
   },
   badgeDescription: {
-    color: '#6F6A78',
+    color: designTokens.colors.mutedStrong,
     fontSize: 11,
     lineHeight: 16,
   },
   badgeEmpty: {
     alignItems: 'center',
-    backgroundColor: '#FAF7FF',
+    backgroundColor: designTokens.colors.primaryWash,
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
   },
   errorText: {
-    color: '#7B2430',
+    color: designTokens.colors.dangerStrong,
     fontSize: 14,
     lineHeight: 21,
   },
@@ -421,11 +420,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
-    minHeight: 46,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
     minWidth: 120,
   },
   signOutText: {
-    color: '#645A79',
+    color: designTokens.colors.foreground,
     fontSize: 14,
     fontWeight: '600',
   },

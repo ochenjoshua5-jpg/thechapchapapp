@@ -54,7 +54,7 @@ export function DiscoverHero({ compact = false }: { compact?: boolean }) {
       </View>
       <SafeArtworkImage
         accessibilityLabel="Students and a teacher in school uniform standing in front of the Naalya S.S. Bweyogerere campus crest"
-        fallbackColor="#DED6FF"
+        fallbackColor={designTokens.colors.artwork.heroFallback}
         source={heroArtwork}
         style={[styles.heroImage, compact && styles.heroImageCompact]}
         testID="discover-campus-hero-image"
@@ -105,22 +105,9 @@ type GroupPalette = {
   iconSurface: string;
 };
 
-const defaultPalette: GroupPalette = {
-  surface: '#F1EEFF',
-  accent: '#6745D7',
-  iconSurface: '#E0D8FF',
-};
+const defaultPalette: GroupPalette = designTokens.community.interests.reading;
 
-const interestPalettes: Record<InterestSlug, GroupPalette> = {
-  reading: { surface: '#F1EEFF', accent: '#6745D7', iconSurface: '#E0D8FF' },
-  music: { surface: '#E8F7F1', accent: '#187968', iconSurface: '#CDEEE2' },
-  football: { surface: '#FFF3E5', accent: '#A85A1B', iconSurface: '#FFE3C5' },
-  art: { surface: '#FCECF1', accent: '#A43E62', iconSurface: '#F7D8E2' },
-  coding: { surface: '#EAF0FF', accent: '#3A5DAF', iconSurface: '#D7E2FF' },
-  environment: { surface: '#EAF6E8', accent: '#34714B', iconSurface: '#D4ECD3' },
-  'study-skills': { surface: '#EAF5FA', accent: '#326D89', iconSurface: '#D3EAF3' },
-  'board-games': { surface: '#FFF7E1', accent: '#8A6A1C', iconSurface: '#F7E8B7' },
-};
+const interestPalettes: Record<InterestSlug, GroupPalette> = designTokens.community.interests;
 
 const interestIcons: Record<InterestSlug, LucideIcon> = {
   reading: BookOpen,
@@ -205,7 +192,7 @@ const campusMomentIdeas: readonly Moment[] = [
     category: 'READ & LEARN',
     accessibilityLabel: 'Three students in school uniform reading together at a library bookshelf',
     source: studyMomentArtwork,
-    fallbackColor: '#E8DEFF',
+    fallbackColor: designTokens.colors.artwork.studyFallback,
   },
   {
     id: 'sport',
@@ -214,7 +201,7 @@ const campusMomentIdeas: readonly Moment[] = [
     category: 'MOVE TOGETHER',
     accessibilityLabel: 'School hockey team in black kit posing with their trophy and medals',
     source: sportMomentArtwork,
-    fallbackColor: '#DCEFE0',
+    fallbackColor: designTokens.colors.artwork.sportFallback,
   },
   {
     id: 'garden',
@@ -223,7 +210,7 @@ const campusMomentIdeas: readonly Moment[] = [
     category: 'CARE FOR CAMPUS',
     accessibilityLabel: 'Illustrated campus garden with seedlings and a watering can',
     source: gardenMomentArtwork,
-    fallbackColor: '#E5F3E6',
+    fallbackColor: designTokens.colors.artwork.gardenFallback,
   },
 ];
 
@@ -327,18 +314,18 @@ export function ReportInfoModal({ group, reduceMotion, onClose }: ReportInfoModa
           style={styles.modalCard}
         >
           <View style={styles.modalIcon}>
-            <Flag color="#A43E62" size={22} strokeWidth={2} />
+            <Flag color={designTokens.colors.dangerStrong} size={22} strokeWidth={2} />
           </View>
           <Text style={styles.modalEyebrow}>COMMUNITY SAFETY</Text>
           <Text accessibilityRole="header" style={styles.modalTitle}>Report this group</Text>
           {group ? <Text style={styles.modalGroupName}>{group.title}</Text> : null}
           <Text style={styles.modalDescription}>
             {group
-              ? 'These are sample community listings. Reports cannot be submitted from this preview, and nothing has been sent.'
-              : 'Reports cannot be submitted from this preview, and nothing has been sent.'}
+              ? 'Reporting this group is not available yet. Nothing has been sent.'
+              : 'Reporting is not available yet. Nothing has been sent.'}
           </Text>
           <Text style={styles.modalSupport}>
-            If you have an immediate safety concern in a real community, speak with a trusted school safeguarding lead.
+            For immediate danger, contact local emergency services or a trusted adult.
           </Text>
           <Button onPress={onClose} variant="secondary">Close</Button>
         </View>
@@ -362,34 +349,34 @@ export function FilterLabel({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   heroCard: {
     alignItems: 'center',
-    backgroundColor: '#F2EEFF',
-    borderColor: '#E6DEFF',
-    borderRadius: 24,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.large,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 12,
+    gap: designTokens.spacing.md,
     minHeight: 194,
     overflow: 'hidden',
-    padding: 15,
+    padding: designTokens.spacing.lg,
     position: 'relative',
   },
   heroCardCompact: {
     minHeight: 188,
-    padding: 13,
+    padding: designTokens.spacing.md,
   },
   heroCopy: {
     flex: 1,
-    gap: 8,
+    gap: designTokens.spacing.sm,
     justifyContent: 'center',
     zIndex: 1,
   },
   heroEyebrow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 5,
+    gap: designTokens.spacing.xs,
   },
   heroEyebrowText: {
-    color: '#5F47B9',
+    color: designTokens.colors.primaryStrong,
     fontSize: 9,
     fontWeight: '800',
     letterSpacing: 0.75,
@@ -407,7 +394,7 @@ const styles = StyleSheet.create({
     lineHeight: 25,
   },
   heroDescription: {
-    color: '#625E71',
+    color: designTokens.colors.foreground,
     fontSize: 12,
     lineHeight: 17,
     maxWidth: 250,
@@ -415,24 +402,24 @@ const styles = StyleSheet.create({
   heroCue: {
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255,255,255,0.76)',
-    borderColor: '#DED5FF',
-    borderRadius: 999,
+    backgroundColor: designTokens.colors.glassSurface,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.pill,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 6,
-    marginTop: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    gap: designTokens.spacing.xs,
+    marginTop: designTokens.spacing.xxs,
+    paddingHorizontal: designTokens.spacing.sm,
+    paddingVertical: designTokens.spacing.xs,
   },
   heroCueText: {
-    color: '#4F398E',
+    color: designTokens.colors.primaryDeep,
     fontSize: 11,
     fontWeight: '700',
   },
   heroImage: {
-    borderColor: 'rgba(255,255,255,0.72)',
-    borderRadius: 18,
+    borderColor: designTokens.colors.glassBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 2,
     flexShrink: 0,
     height: 142,
@@ -444,8 +431,8 @@ const styles = StyleSheet.create({
     width: 88,
   },
   heroAccent: {
-    backgroundColor: 'rgba(255,255,255,0.28)',
-    borderRadius: 999,
+    backgroundColor: designTokens.colors.glassMuted,
+    borderRadius: designTokens.radii.pill,
     height: 120,
     position: 'absolute',
     right: -52,
@@ -455,23 +442,23 @@ const styles = StyleSheet.create({
   campusChip: {
     alignItems: 'center',
     backgroundColor: designTokens.verified.colors.white,
-    borderColor: '#E4E0EB',
-    borderRadius: 999,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.pill,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 6,
+    gap: designTokens.spacing.xs,
     justifyContent: 'center',
     minHeight: designTokens.verified.dimensions.minimumTouchTarget,
-    paddingHorizontal: 14,
+    paddingHorizontal: designTokens.spacing.md,
   },
   campusChipSelected: {
     backgroundColor: designTokens.verified.colors.primary,
     borderColor: designTokens.verified.colors.primary,
     shadowColor: designTokens.verified.colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.16,
-    shadowRadius: 9,
-    elevation: 2,
+    shadowOffset: designTokens.elevation.offsetMedium,
+    shadowOpacity: designTokens.elevation.shadowOpacityRaised,
+    shadowRadius: designTokens.elevation.shadowRadiusMedium,
+    elevation: designTokens.elevation.card,
   },
   campusChipFocused: {
     borderColor: designTokens.provisional.colors.focusOutline,
@@ -479,7 +466,7 @@ const styles = StyleSheet.create({
   },
   campusChipDisabled: {
     backgroundColor: designTokens.verified.colors.disabled,
-    borderColor: '#E8E5ED',
+    borderColor: designTokens.colors.borderSubtle,
     opacity: 0.72,
   },
   chipPressed: {
@@ -498,44 +485,44 @@ const styles = StyleSheet.create({
   },
   groupCard: {
     backgroundColor: designTokens.verified.colors.white,
-    borderColor: '#ECE9F1',
-    borderRadius: 22,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.large,
     borderWidth: 1,
     flex: 1,
-    gap: 10,
+    gap: designTokens.spacing.sm,
     minWidth: 0,
     overflow: 'hidden',
-    padding: 10,
-    shadowColor: '#271C4C',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.055,
-    shadowRadius: 12,
-    elevation: 1,
+    padding: designTokens.spacing.sm,
+    shadowColor: designTokens.colors.shadow,
+    shadowOffset: designTokens.elevation.offsetMedium,
+    shadowOpacity: designTokens.elevation.shadowOpacitySubtle,
+    shadowRadius: designTokens.elevation.shadowRadiusCard,
+    elevation: designTokens.elevation.subtle,
   },
   groupArtwork: {
     alignItems: 'flex-start',
-    borderRadius: 15,
+    borderRadius: designTokens.radii.card,
     flexDirection: 'row',
     justifyContent: 'space-between',
     minHeight: 92,
     overflow: 'hidden',
-    padding: 10,
+    padding: designTokens.spacing.sm,
     position: 'relative',
   },
   groupIconBubble: {
     alignItems: 'center',
-    borderRadius: 15,
+    borderRadius: designTokens.radii.card,
     height: 46,
     justifyContent: 'center',
     width: 46,
     zIndex: 1,
   },
   groupArtworkBadge: {
-    borderRadius: 999,
+    borderRadius: designTokens.radii.pill,
     bottom: 9,
     left: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: designTokens.spacing.sm,
+    paddingVertical: designTokens.spacing.xs,
     position: 'absolute',
     zIndex: 1,
   },
@@ -546,9 +533,9 @@ const styles = StyleSheet.create({
   },
   reportButton: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.78)',
-    borderColor: 'rgba(21,19,41,0.07)',
-    borderRadius: 999,
+    backgroundColor: designTokens.colors.glassSurface,
+    borderColor: designTokens.colors.shadowTint,
+    borderRadius: designTokens.radii.pill,
     borderWidth: 1,
     height: designTokens.verified.dimensions.minimumTouchTarget,
     justifyContent: 'center',
@@ -556,7 +543,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   groupArtworkOrb: {
-    borderRadius: 999,
+    borderRadius: designTokens.radii.pill,
     borderWidth: 14,
     height: 94,
     opacity: 0.46,
@@ -567,9 +554,9 @@ const styles = StyleSheet.create({
   },
   groupCardBody: {
     flexGrow: 1,
-    gap: 7,
-    paddingHorizontal: 3,
-    paddingBottom: 3,
+    gap: designTokens.spacing.sm,
+    paddingHorizontal: designTokens.spacing.xs,
+    paddingBottom: designTokens.spacing.xs,
   },
   groupTitle: {
     color: designTokens.provisional.colors.foreground,
@@ -585,26 +572,26 @@ const styles = StyleSheet.create({
   groupCampus: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 5,
-    marginTop: 1,
+    gap: designTokens.spacing.xs,
+    marginTop: designTokens.spacing.xxs,
   },
   groupTagRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 5,
-    marginTop: 1,
+    gap: designTokens.spacing.xs,
+    marginTop: designTokens.spacing.xxs,
   },
   groupTag: {
-    borderRadius: 999,
+    borderRadius: designTokens.radii.pill,
     fontSize: 10,
     fontWeight: '700',
     overflow: 'hidden',
-    paddingHorizontal: 8,
-    paddingVertical: 5,
+    paddingHorizontal: designTokens.spacing.sm,
+    paddingVertical: designTokens.spacing.xs,
   },
   momentsSection: {
-    gap: 8,
-    marginTop: 4,
+    gap: designTokens.spacing.sm,
+    marginTop: designTokens.spacing.xs,
   },
   momentsHeading: {
     alignItems: 'center',
@@ -612,7 +599,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   momentsTitleGroup: {
-    gap: 2,
+    gap: designTokens.spacing.xxs,
   },
   sectionTitle: {
     color: designTokens.provisional.colors.foreground,
@@ -626,25 +613,25 @@ const styles = StyleSheet.create({
   },
   momentsIcon: {
     alignItems: 'center',
-    backgroundColor: '#F1EDFF',
-    borderRadius: 14,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.control,
     height: 36,
     justifyContent: 'center',
     width: 36,
   },
   momentsDisclaimer: {
-    color: '#767181',
+    color: designTokens.colors.mutedStrong,
     fontSize: 11,
     lineHeight: 16,
   },
   momentRow: {
-    gap: 12,
-    paddingRight: 2,
+    gap: designTokens.spacing.md,
+    paddingRight: designTokens.spacing.xxs,
   },
   momentCard: {
     backgroundColor: designTokens.verified.colors.white,
-    borderColor: '#ECE9F1',
-    borderRadius: 20,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     overflow: 'hidden',
     width: 188,
@@ -654,11 +641,11 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   momentCardBody: {
-    gap: 5,
-    padding: 12,
+    gap: designTokens.spacing.xs,
+    padding: designTokens.spacing.md,
   },
   momentCategory: {
-    color: '#6C4CC6',
+    color: designTokens.colors.primaryStrong,
     fontSize: 9,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -675,57 +662,57 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   skeletonGroup: {
-    gap: 12,
+    gap: designTokens.spacing.md,
   },
   skeletonGridRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: designTokens.spacing.md,
   },
   skeletonCard: {
     backgroundColor: designTokens.verified.colors.white,
-    borderColor: '#ECE9F1',
-    borderRadius: 20,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flex: 1,
-    gap: 10,
+    gap: designTokens.spacing.sm,
     minHeight: 192,
-    padding: 10,
+    padding: designTokens.spacing.sm,
   },
   skeletonArtwork: {
-    backgroundColor: '#EEEAF6',
-    borderRadius: 15,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.card,
     height: 78,
   },
   skeletonLineLong: {
-    backgroundColor: '#EEEAF6',
-    borderRadius: 8,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.small,
     height: 13,
     width: '78%',
   },
   skeletonLineShort: {
-    backgroundColor: '#F2F0F6',
-    borderRadius: 8,
+    backgroundColor: designTokens.colors.surfaceSubtle,
+    borderRadius: designTokens.radii.small,
     height: 11,
     width: '95%',
   },
   skeletonPill: {
-    backgroundColor: '#F2F0F6',
-    borderRadius: 999,
+    backgroundColor: designTokens.colors.surfaceSubtle,
+    borderRadius: designTokens.radii.pill,
     height: 24,
-    marginTop: 3,
+    marginTop: designTokens.spacing.xs,
     width: '58%',
   },
   countPill: {
     alignItems: 'center',
-    backgroundColor: '#F1EDFF',
-    borderRadius: 999,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.pill,
     justifyContent: 'center',
     minHeight: 30,
     minWidth: 36,
-    paddingHorizontal: 9,
+    paddingHorizontal: designTokens.spacing.sm,
   },
   countText: {
-    color: '#5F47B9',
+    color: designTokens.colors.primaryStrong,
     fontSize: 12,
     fontWeight: '800',
   },
@@ -736,31 +723,31 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     alignItems: 'center',
-    backgroundColor: 'rgba(21,19,41,0.55)',
+    backgroundColor: designTokens.colors.scrim,
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: designTokens.spacing.xl,
   },
   modalCard: {
     backgroundColor: designTokens.verified.colors.white,
-    borderColor: '#E7E1F1',
-    borderRadius: 26,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.large,
     borderWidth: 1,
-    gap: 12,
+    gap: designTokens.spacing.md,
     maxWidth: 440,
-    padding: 22,
+    padding: designTokens.spacing.xxl,
     width: '100%',
   },
   modalIcon: {
     alignItems: 'center',
-    backgroundColor: '#FCECF1',
-    borderRadius: 16,
+    backgroundColor: designTokens.colors.dangerSurface,
+    borderRadius: designTokens.radii.card,
     height: 48,
     justifyContent: 'center',
     width: 48,
   },
   modalEyebrow: {
-    color: '#A43E62',
+    color: designTokens.colors.dangerStrong,
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.8,
@@ -772,7 +759,7 @@ const styles = StyleSheet.create({
     lineHeight: 30,
   },
   modalGroupName: {
-    color: '#5F47B9',
+    color: designTokens.colors.primaryStrong,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -781,11 +768,11 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   modalSupport: {
-    backgroundColor: '#F7F5FB',
-    borderRadius: 14,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.control,
     color: designTokens.provisional.colors.mutedForeground,
     lineHeight: 19,
     overflow: 'hidden',
-    padding: 12,
+    padding: designTokens.spacing.md,
   },
 });

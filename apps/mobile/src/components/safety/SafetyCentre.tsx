@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { BackendMode } from '@/src/backend/types';
 import { Button } from '@/src/components/Button';
@@ -10,6 +10,8 @@ import { SafetyFailure } from '@/src/safety/errors';
 import { moderationRepository, safetyRepository } from '@/src/backend/runtime';
 import type { ModerationRepository } from '@/src/moderation/repository';
 import type { SafetyCentreSnapshot, SafetyRepository, SafetyReportStatus } from '@/src/safety/types';
+import { designTokens } from '@/src/theme/tokens';
+import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 
 const configuredEmail = process.env.EXPO_PUBLIC_SAFETY_EMAIL?.trim() ?? '';
 const SAFETY_EMAIL = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(configuredEmail) ? configuredEmail : null;
@@ -94,7 +96,6 @@ export function SafetyCentre({ mode, repository = safetyRepository, onBack, onMo
 
   return (
     <ProfileScreenFrame
-      mode={mode}
       onBack={onBack}
       subtitle="Your private reports and blocks"
       title="Safety Centre"
@@ -115,12 +116,12 @@ export function SafetyCentre({ mode, repository = safetyRepository, onBack, onMo
       {isModerator && onModeration ? <Button onPress={onModeration} variant="secondary">Open moderation queue</Button> : null}
 
       {mode === 'demo' ? (
-        <PrivateNote>Demo reports and blocks are stored on this device only. They are not sent to a moderator or shared with another user.</PrivateNote>
+        <PrivateNote>Your reports and blocks are saved only on this device. They are not sent to a moderator or shared with anyone.</PrivateNote>
       ) : null}
 
       {loading && snapshot === null ? (
         <View style={styles.loadingRow}>
-          <ActivityIndicator accessibilityLabel="Loading Safety Centre" color="#7957FF" />
+          <LoadingIndicator accessibilityLabel="Loading Safety Centre" color={designTokens.colors.primaryStrong} />
           <Text style={styles.muted}>Loading your safety details…</Text>
         </View>
       ) : null}
@@ -151,7 +152,7 @@ export function SafetyCentre({ mode, repository = safetyRepository, onBack, onMo
             </SurfaceCard>
           ))}
 
-          <SectionHeading title="Blocked people" detail="Blocked pairs are filtered from Discover, Feed, and Connections. Chat is not enabled in this build." />
+          <SectionHeading title="Blocked people" detail="Blocked pairs are filtered from Discover, Feed, and Connections. Messaging is not available yet." />
           {snapshot.blockedUsers.length === 0 ? (
             <SurfaceCard><Text style={styles.muted}>Your block list is empty.</Text></SurfaceCard>
           ) : snapshot.blockedUsers.map((person) => (
@@ -186,122 +187,122 @@ function formatDate(value: string): string {
 
 const styles = StyleSheet.create({
   introCard: {
-    backgroundColor: '#F2EEFF',
-    borderColor: '#E4DBFF',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 7,
-    padding: 16,
+    gap: designTokens.spacing.sm,
+    padding: designTokens.spacing.lg,
   },
   introTitle: {
-    color: '#241F31',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 17,
     fontWeight: '800',
   },
   introBody: {
-    color: '#625E71',
+    color: designTokens.colors.foreground,
     fontSize: 13,
     lineHeight: 20,
   },
   releaseGate: {
-    backgroundColor: '#FFF8E8',
-    borderColor: '#E6C66A',
-    borderRadius: 15,
+    backgroundColor: designTokens.colors.warningSurface,
+    borderColor: designTokens.colors.warningBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 5,
-    padding: 13,
+    gap: designTokens.spacing.xs,
+    padding: designTokens.spacing.md,
   },
   releaseTitle: {
-    color: '#5A4616',
+    color: designTokens.colors.warning,
     fontSize: 13,
     fontWeight: '800',
   },
   releaseBody: {
-    color: '#5D4B23',
+    color: designTokens.colors.warning,
     fontSize: 12,
     lineHeight: 18,
   },
   loadingRow: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 15,
+    backgroundColor: designTokens.colors.surface,
+    borderRadius: designTokens.radii.card,
     flexDirection: 'row',
-    gap: 10,
-    padding: 16,
+    gap: designTokens.spacing.sm,
+    padding: designTokens.spacing.lg,
   },
   muted: {
-    color: '#716F7B',
+    color: designTokens.colors.mutedStrong,
     fontSize: 12,
     lineHeight: 18,
   },
   errorCard: {
-    gap: 10,
+    gap: designTokens.spacing.sm,
   },
   errorText: {
-    color: '#842A3C',
+    color: designTokens.colors.dangerStrong,
     fontSize: 13,
     lineHeight: 19,
   },
   feedback: {
-    color: '#287A65',
+    color: designTokens.colors.success,
     fontSize: 13,
     fontWeight: '700',
   },
   reportCard: {
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   statusRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
     justifyContent: 'space-between',
   },
   reportTitle: {
-    color: '#292532',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 14,
     fontWeight: '700',
   },
   statusBadge: {
-    borderRadius: 999,
+    borderRadius: designTokens.radii.pill,
     fontSize: 11,
     fontWeight: '800',
     overflow: 'hidden',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: designTokens.spacing.sm,
+    paddingVertical: designTokens.spacing.xs,
   },
   statusOpen: {
-    backgroundColor: '#F2ECFF',
-    color: '#5635B5',
+    backgroundColor: designTokens.colors.primaryWash,
+    color: designTokens.colors.primaryDeep,
   },
   statusClosed: {
-    backgroundColor: '#EAF5F0',
-    color: '#226B55',
+    backgroundColor: designTokens.colors.successSurface,
+    color: designTokens.colors.success,
   },
   blockedCard: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
   },
   blockedCopy: {
     flex: 1,
-    gap: 3,
+    gap: designTokens.spacing.xs,
   },
   blockedName: {
-    color: '#292532',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 14,
     fontWeight: '700',
   },
   unblockButton: {
     alignItems: 'center',
-    borderColor: '#D5CEE4',
-    borderRadius: 999,
+    borderColor: designTokens.colors.border,
+    borderRadius: designTokens.radii.pill,
     borderWidth: 1,
     justifyContent: 'center',
-    minHeight: 42,
-    paddingHorizontal: 14,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
+    paddingHorizontal: designTokens.spacing.md,
   },
   unblockText: {
-    color: '#5237A4',
+    color: designTokens.colors.primaryDeep,
     fontSize: 12,
     fontWeight: '700',
   },

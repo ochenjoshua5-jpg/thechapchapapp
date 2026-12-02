@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { Redirect } from 'expo-router';
 
 import { Button } from '@/src/components/Button';
 import { useOnboardingProgress } from '@/src/onboarding/useOnboardingProgress';
 import type { OnboardingRepository } from '@/src/onboarding/types';
 import { designTokens } from '@/src/theme/tokens';
+import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 
 type OnboardingAccessGateProps = {
   userId: string;
@@ -21,7 +22,7 @@ export function OnboardingAccessGate({ userId, children, repository }: Onboardin
   if (progress.loading) {
     return (
       <SafeAreaView style={styles.statusScreen}>
-        <ActivityIndicator accessibilityLabel="Loading saved onboarding" color={designTokens.verified.colors.primary} size="large" />
+        <LoadingIndicator accessibilityLabel="Loading saved onboarding" color={designTokens.verified.colors.primary} size="large" />
         <Text style={styles.message}>Checking your saved onboarding progress…</Text>
       </SafeAreaView>
     );
@@ -52,9 +53,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: designTokens.provisional.colors.canvas,
     flex: 1,
-    gap: 16,
+    gap: designTokens.spacing.lg,
     justifyContent: 'center',
-    padding: 24,
+    padding: designTokens.spacing.xxl,
   },
   heading: {
     color: designTokens.provisional.colors.foreground,

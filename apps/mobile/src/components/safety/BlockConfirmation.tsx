@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/src/components/Button';
+import { useReducedMotion } from '@/src/hooks/useReducedMotion';
 import { safetyRepository } from '@/src/backend/runtime';
 import { SafetyFailure } from '@/src/safety/errors';
 import type { SafetyRepository, SafetyTarget } from '@/src/safety/types';
+import { designTokens } from '@/src/theme/tokens';
 
 type BlockConfirmationProps = {
   visible: boolean;
@@ -24,6 +26,7 @@ export function BlockConfirmation({
   onCancel,
   onBlocked,
 }: BlockConfirmationProps) {
+  const reduceMotion = useReducedMotion();
   const [isBlocking, setIsBlocking] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -53,16 +56,16 @@ export function BlockConfirmation({
   };
 
   return (
-    <Modal animationType="fade" onRequestClose={close} transparent visible={visible}>
+    <Modal animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={close} transparent visible={visible}>
       <View style={styles.backdrop}>
         <View accessibilityViewIsModal style={styles.dialog} testID="block-confirmation">
           <Pressable accessibilityLabel="Close block dialog" accessibilityRole="button" onPress={close} style={styles.closeButton}>
-            <X color="#716B79" size={20} />
+            <X color={designTokens.colors.mutedStrong} size={20} />
           </Pressable>
           <View style={[styles.icon, blocked && styles.iconSuccess]}>
             {blocked
-              ? <ShieldCheck color="#287A65" size={25} />
-              : <UserRound color="#7049D8" size={25} />}
+              ? <ShieldCheck color={designTokens.colors.success} size={25} />
+              : <UserRound color={designTokens.colors.primaryStrong} size={25} />}
           </View>
           <Text accessibilityRole="header" style={styles.title}>
             {blocked ? 'Person blocked' : `Block ${displayName || 'this person'}?`}
@@ -70,7 +73,7 @@ export function BlockConfirmation({
           {blocked ? (
             <>
               <Text style={styles.body}>Their content is filtered from Discover and Feed, and blocked connections are unavailable.</Text>
-              <Text style={styles.note}>Chats are not enabled in this build. The app is not an emergency service.</Text>
+              <Text style={styles.note}>Messaging is not available yet. For urgent help, contact local emergency services or a trusted adult.</Text>
               <Button onPress={close} variant="primary">Done</Button>
             </>
           ) : (
@@ -91,64 +94,64 @@ export function BlockConfirmation({
 const styles = StyleSheet.create({
   backdrop: {
     alignItems: 'center',
-    backgroundColor: 'rgba(21, 19, 41, 0.52)',
+    backgroundColor: designTokens.colors.scrim,
     flex: 1,
     justifyContent: 'center',
-    padding: 22,
+    padding: designTokens.spacing.xxl,
   },
   dialog: {
     alignItems: 'stretch',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#E8E3EE',
-    borderRadius: 24,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.large,
     borderWidth: 1,
-    gap: 13,
+    gap: designTokens.spacing.md,
     maxWidth: 460,
-    padding: 22,
+    padding: designTokens.spacing.xxl,
     width: '100%',
   },
   closeButton: {
     alignItems: 'center',
     alignSelf: 'flex-end',
-    backgroundColor: '#F4F1F7',
-    borderRadius: 20,
-    height: 40,
+    backgroundColor: designTokens.colors.surfaceSubtle,
+    borderRadius: designTokens.radii.card,
+    height: designTokens.dimensions.iconButtonSize,
     justifyContent: 'center',
     marginBottom: -9,
-    width: 40,
+    width: designTokens.dimensions.iconButtonSize,
   },
   icon: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: '#F0EBFB',
-    borderRadius: 28,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.large,
     height: 56,
     justifyContent: 'center',
     width: 56,
   },
   iconSuccess: {
-    backgroundColor: '#E2F4EC',
+    backgroundColor: designTokens.colors.successSurface,
   },
   title: {
-    color: '#211D2A',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 21,
     fontWeight: '800',
     textAlign: 'center',
   },
   body: {
-    color: '#686473',
+    color: designTokens.colors.mutedStrong,
     fontSize: 13,
     lineHeight: 20,
     textAlign: 'center',
   },
   note: {
-    color: '#777280',
+    color: designTokens.colors.mutedStrong,
     fontSize: 11,
     lineHeight: 17,
     textAlign: 'center',
   },
   error: {
-    color: '#8A273B',
+    color: designTokens.colors.dangerStrong,
     fontSize: 12,
     lineHeight: 18,
     textAlign: 'center',

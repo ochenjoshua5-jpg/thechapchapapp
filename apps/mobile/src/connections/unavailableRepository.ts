@@ -8,18 +8,18 @@ import type {
 /** Connection routes remain fail-closed when neither demo nor local Supabase mode is selected. */
 export class UnavailableConnectionsRepository implements CommunityConnectionsRepository {
   async getConnections(): Promise<CommunityConnectionSnapshot> {
-    throw new ConnectionFailure('BACKEND_UNAVAILABLE', 'Community connections are unavailable in this build.');
+    throw new ConnectionFailure('BACKEND_UNAVAILABLE', 'Community connections are not available right now.');
   }
 
   async requestConnection(_input: { targetUserId: string; idempotencyKey: string }): Promise<CommunityConnectionResult> {
-    throw new ConnectionFailure('BACKEND_UNAVAILABLE', 'Community connections are unavailable in this build.');
+    throw new ConnectionFailure('BACKEND_UNAVAILABLE', 'Community connections are not available right now.');
   }
 
   async acceptRequest(_input: { requestId: string; idempotencyKey: string }): Promise<CommunityConnectionResult> {
-    throw new ConnectionFailure('BACKEND_UNAVAILABLE', 'Community connections are unavailable in this build.');
+    throw new ConnectionFailure('BACKEND_UNAVAILABLE', 'Community connections are not available right now.');
   }
 
   async rejectRequest(_input: { requestId: string; idempotencyKey: string }): Promise<CommunityConnectionResult> {
-    throw new ConnectionFailure('BACKEND_UNAVAILABLE', 'Community connections are unavailable in this build.');
+    throw new ConnectionFailure('BACKEND_UNAVAILABLE', 'Community connections are not available right now.');
   }
 }

@@ -4,7 +4,7 @@ import { ProfileFailure } from '@/src/profile/errors';
 import { LocalSupabaseProfileRepository } from '@/src/profile/localSupabaseRepository';
 
 const serverProfile = {
-  displayName: 'Ayo Demo',
+  displayName: 'Ayo',
   campusSlug: 'namugongo',
   pronouns: 'they-them',
   bio: 'Synthetic profile.',
@@ -28,7 +28,7 @@ describe('local Supabase profile boundary', () => {
     const repository = new LocalSupabaseProfileRepository(client);
 
     await expect(repository.getMyProfile()).resolves.toMatchObject({
-      displayName: 'Ayo Demo',
+      displayName: 'Ayo',
       campusSlug: 'namugongo',
       profileVisibility: 'restricted',
       inAppNotifications: { campusUpdates: false, profileTips: false },

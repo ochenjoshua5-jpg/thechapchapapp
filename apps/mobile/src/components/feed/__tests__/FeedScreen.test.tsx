@@ -28,7 +28,7 @@ const composerDraftKey = getUgcComposerDraftKey('demo-user')!;
 const textPost: CampusFeedItem = {
   id: '00000000-0000-4000-8000-000000000401',
   kind: 'text',
-  body: 'A sample text post for campus.',
+  body: 'A post about campus life.',
   createdAt: '2026-11-29T09:15:00.000Z',
   moderationState: 'approved',
   options: [],
@@ -101,7 +101,7 @@ describe('FeedScreen', () => {
 
     expect(await findByText('Unapproved content was hidden. Refresh the feed to try again.')).toBeTruthy();
     expect(queryByText('This must stay private.')).toBeNull();
-    expect(queryByText('A sample text post for campus.')).toBeNull();
+    expect(queryByText('A post about campus life.')).toBeNull();
   });
 
   it('renders each approved ID once when the initial page repeats a post', async () => {
@@ -184,7 +184,7 @@ describe('FeedScreen', () => {
     const { findByRole, findByText, getByRole, queryByText } = await renderFeed(repository);
 
     expect(await findByRole('alert', { name: 'Your post was not approved. It is not shown in the public feed.' })).toBeTruthy();
-    expect(await findByText('A sample text post for campus.')).toBeTruthy();
+    expect(await findByText('A post about campus life.')).toBeTruthy();
     expect(queryByText('A post not approved for the feed.')).toBeNull();
     await fireEvent.press(getByRole('button', { name: 'Check status' }));
     await waitFor(() => expect(repository.getMySubmissions).toHaveBeenCalledTimes(2));
@@ -194,9 +194,10 @@ describe('FeedScreen', () => {
     const repository = makeRepository();
     const { findByRole, getByRole, queryByText, findByText, getByText } = await renderFeed(repository);
 
-    await findByText('A sample text post for campus.');
+    await findByText('A post about campus life.');
+    expect(queryByText('Text and polls appear in your local demo.')).toBeTruthy();
     await fireEvent.press(getByRole('button', { name: 'Polls' }));
-    expect(queryByText('A sample text post for campus.')).toBeNull();
+    expect(queryByText('A post about campus life.')).toBeNull();
     expect(getByRole('radio', { name: 'Vote for Mathematics' })).toBeTruthy();
 
     await fireEvent.press(getByRole('radio', { name: 'Vote for Mathematics' }));
@@ -211,7 +212,9 @@ describe('FeedScreen', () => {
     expect(await findByText('Report this campus post')).toBeTruthy();
     expect(getByRole('radio', { name: /Spam/i })).toBeTruthy();
     expect(getByText(/only you can see your report status/i)).toBeTruthy();
-    expect(getByText(/no staffed review schedule is configured/i)).toBeTruthy();
+    expect(getByText(/no response time is guaranteed/i)).toBeTruthy();
+    expect(getByText(/for immediate danger, contact local emergency services or a trusted adult/i)).toBeTruthy();
+    expect(getByText(/your report is saved only on this device and is not sent to a moderator/i)).toBeTruthy();
   });
 
   it('creates a text post with a retry key and shows its private pending author state', async () => {
@@ -219,7 +222,7 @@ describe('FeedScreen', () => {
     const storage = new MemoryStorage();
     const { findByText, getByRole, getByLabelText, queryByText, getByText } = await renderFeed(repository, storage);
 
-    await findByText('A sample text post for campus.');
+    await findByText('A post about campus life.');
     await fireEvent.press(getByRole('button', { name: 'Create a text post or poll' }));
     await fireEvent.press(getByRole('button', { name: 'Text post' }));
     await fireEvent.changeText(getByLabelText('Post text'), 'A new post that stays pending.');
@@ -243,7 +246,7 @@ describe('FeedScreen', () => {
     }));
     const { findByText, getByRole, getByLabelText, getByTestId } = await renderFeed(repository);
 
-    await findByText('A sample text post for campus.');
+    await findByText('A post about campus life.');
     await fireEvent.press(getByRole('button', { name: 'Create a text post or poll' }));
     await fireEvent.press(getByRole('button', { name: 'Text post' }));
     await fireEvent.changeText(getByLabelText('Post text'), 'Only send this once.');
@@ -279,7 +282,7 @@ describe('FeedScreen', () => {
     const storage = new MemoryStorage();
     const { findByRole, findByText, getByRole, getByLabelText } = await renderFeed(repository, storage);
 
-    await findByText('A sample text post for campus.');
+    await findByText('A post about campus life.');
     await fireEvent.press(getByRole('button', { name: 'Create a text post or poll' }));
     await fireEvent.press(getByRole('button', { name: 'Text post' }));
     await fireEvent.changeText(getByLabelText('Post text'), 'Retry this exact draft.');
@@ -298,7 +301,7 @@ describe('FeedScreen', () => {
 
   it('explains that the campus filter is profile-bound and does not show other campuses', async () => {
     const { findByText, getByRole } = await renderFeed(makeRepository());
-    await findByText('A sample text post for campus.');
+    await findByText('A post about campus life.');
 
     await fireEvent.press(getByRole('button', { name: 'Campus filter: Namugongo' }));
     expect(await findByText('Your feed is limited to approved content from Namugongo. The campus is set by your account and cannot be switched to another campus here.')).toBeTruthy();

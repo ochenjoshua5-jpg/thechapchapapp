@@ -82,7 +82,7 @@ describe('auth/onboarding screens', () => {
     await fireEvent.changeText(getByLabelText('Password'), 'not-the-password');
     await fireEvent.press(getByTestId('email-auth-submit'));
 
-    expect(await findByLabelText("Can't reach local sign-in right now. Check your connection and retry.")).toBeTruthy();
+    expect(await findByLabelText("Can't reach sign-in right now. Check your connection and retry.")).toBeTruthy();
   });
 
   it('shows only the development demo entry and no phone card', async () => {

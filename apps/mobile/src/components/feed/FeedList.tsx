@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import {
-  ActivityIndicator,
   RefreshControl,
   StyleSheet,
   Text,
@@ -14,6 +13,7 @@ import { EmptyState } from '@/src/components/EmptyState';
 import { OfflineBanner } from '@/src/components/OfflineBanner';
 import { designTokens } from '@/src/theme/tokens';
 import type { FeedFailure } from '@/src/components/feed/types';
+import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 
 type FeedListProps = {
   items: CampusFeedItem[];
@@ -35,7 +35,7 @@ type FeedListProps = {
 function FeedLoadingState() {
   return (
     <View accessible accessibilityLabel="Loading campus feed" accessibilityLiveRegion="polite" accessibilityRole="progressbar" style={styles.loadingState}>
-      <ActivityIndicator color={designTokens.verified.colors.primary} size="small" />
+      <LoadingIndicator color={designTokens.verified.colors.primary} size="small" />
       <Text style={styles.loadingText}>Loading approved posts…</Text>
       {[0, 1].map((item) => (
         <View key={item} accessible={false} style={styles.skeletonCard}>
@@ -170,13 +170,13 @@ export function FeedList({
 const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
-    gap: 14,
-    paddingBottom: 30,
+    gap: designTokens.spacing.md,
+    paddingBottom: designTokens.spacing.xxxl,
   },
   loadingState: {
     alignItems: 'center',
-    gap: 14,
-    paddingTop: 12,
+    gap: designTokens.spacing.md,
+    paddingTop: designTokens.spacing.md,
   },
   loadingText: {
     color: designTokens.provisional.colors.mutedForeground,
@@ -184,30 +184,30 @@ const styles = StyleSheet.create({
   },
   skeletonCard: {
     backgroundColor: designTokens.verified.colors.white,
-    borderRadius: 20,
-    gap: 12,
-    padding: 18,
+    borderRadius: designTokens.radii.card,
+    gap: designTokens.spacing.md,
+    padding: designTokens.spacing.lg,
     width: '100%',
   },
   skeletonLine: {
-    backgroundColor: '#EEEAF8',
-    borderRadius: 8,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.small,
     height: 13,
     width: '100%',
   },
   skeletonLineShort: {
-    backgroundColor: '#E5DFFF',
-    borderRadius: 8,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.small,
     height: 13,
     width: '42%',
   },
   errorState: {
     backgroundColor: designTokens.verified.colors.white,
-    borderColor: '#EAE5FF',
-    borderRadius: 18,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 12,
-    padding: 18,
+    gap: designTokens.spacing.md,
+    padding: designTokens.spacing.lg,
   },
   errorTitle: {
     color: designTokens.provisional.colors.foreground,
@@ -221,23 +221,23 @@ const styles = StyleSheet.create({
   },
   inlineError: {
     alignItems: 'center',
-    backgroundColor: '#FFF8E8',
-    borderColor: '#E6C66A',
-    borderRadius: 14,
+    backgroundColor: designTokens.colors.warningSurface,
+    borderColor: designTokens.colors.warningBorder,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
-    gap: 6,
-    padding: 12,
+    gap: designTokens.spacing.xs,
+    padding: designTokens.spacing.md,
   },
   inlineRetry: {
-    minHeight: 44,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
   },
   footer: {
-    paddingVertical: 12,
+    paddingVertical: designTokens.spacing.md,
   },
   endNote: {
     color: designTokens.provisional.colors.mutedForeground,
     fontSize: 12,
-    paddingBottom: 6,
+    paddingBottom: designTokens.spacing.xs,
     textAlign: 'center',
   },
 });

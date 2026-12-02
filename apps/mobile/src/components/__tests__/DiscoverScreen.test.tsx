@@ -105,8 +105,7 @@ describe('Discover safe community groups', () => {
     expect(getByRole('header', { name: 'Campus moments' })).toBeTruthy();
     expect(getByText('Sample ideas only — not live posts or event listings.')).toBeTruthy();
     expect(getByText('Groups are listed A–Z by title. No popularity or profile scores are used.')).toBeTruthy();
-    expect(queryByText('Ari Example')).toBeNull();
-    expect(queryByText('Fictional sample members')).toBeNull();
+    expect(queryByText('Ari')).toBeNull();
   });
 
   it('filters groups by campus and interest', async () => {
@@ -380,7 +379,8 @@ describe('Discover safe community groups', () => {
     expect(await findByRole('header', { name: 'Report this group' })).toBeTruthy();
     expect(await findByRole('radio', { name: /Harassment/i })).toBeTruthy();
     expect(await findByText(/only you can see your report status/i)).toBeTruthy();
-    expect(await findByText(/no staffed review schedule is configured/i)).toBeTruthy();
+    expect(await findByText(/no response time is guaranteed/i)).toBeTruthy();
+    expect(await findByText(/for immediate danger, contact local emergency services or a trusted adult/i)).toBeTruthy();
     expect(await findByRole('button', { name: 'Close report sheet' })).toBeTruthy();
   });
 

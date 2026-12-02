@@ -78,7 +78,7 @@ export function PollCard({ post, voteState, onVote }: PollCardProps) {
 
 const styles = StyleSheet.create({
   container: {
-    gap: 12,
+    gap: designTokens.spacing.md,
   },
   question: {
     color: designTokens.provisional.colors.foreground,
@@ -87,22 +87,22 @@ const styles = StyleSheet.create({
     lineHeight: 25,
   },
   options: {
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   option: {
     alignItems: 'center',
-    backgroundColor: '#F5F2FF',
-    borderColor: '#E6DFFF',
-    borderRadius: 14,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 11,
+    gap: designTokens.spacing.md,
     minHeight: 50,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.sm,
   },
   optionSelected: {
-    backgroundColor: '#E9E3FF',
+    backgroundColor: designTokens.colors.primarySoft,
     borderColor: designTokens.verified.colors.primary,
   },
   optionDisabled: {
@@ -113,8 +113,8 @@ const styles = StyleSheet.create({
   },
   radio: {
     alignItems: 'center',
-    borderColor: '#8B7BC2',
-    borderRadius: 12,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1.5,
     height: 22,
     justifyContent: 'center',
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   },
   radioDot: {
     backgroundColor: designTokens.verified.colors.primary,
-    borderRadius: 6,
+    borderRadius: designTokens.radii.small,
     height: 11,
     width: 11,
   },
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   error: {
-    color: '#A22E45',
+    color: designTokens.colors.dangerStrong,
     fontSize: 13,
     lineHeight: 19,
   },

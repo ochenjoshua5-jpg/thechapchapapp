@@ -17,7 +17,7 @@ describe('safe auth error mapping', () => {
 
     expect(error.code).toBe('OFFLINE');
     expect(error.retryable).toBe(true);
-    expect(error.message).toBe("Can't reach local sign-in right now. Check your connection and retry.");
+    expect(error.message).toBe("Can't reach sign-in right now. Check your connection and retry.");
     expect(error.message).not.toContain('local-key-service');
   });
 

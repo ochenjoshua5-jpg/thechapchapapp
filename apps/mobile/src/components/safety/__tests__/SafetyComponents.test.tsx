@@ -86,7 +86,7 @@ describe('Safety Centre components', () => {
     const onBlocked = jest.fn();
     const { findByRole, findByText, getByRole, queryByText } = await renderWithSafeArea(
       <BlockConfirmation
-        displayName="Ari Example"
+        displayName="Ari"
         onBlocked={onBlocked}
         onCancel={jest.fn()}
         repository={repository}
@@ -104,7 +104,7 @@ describe('Safety Centre components', () => {
       .mockRejectedValueOnce(new Error('untrusted database detail'))
       .mockResolvedValueOnce({ blocked: true });
     await fireEvent.press(getByRole('button', { name: 'Done' }));
-    await waitFor(() => expect(getByRole('header', { name: 'Block Ari Example?' })).toBeTruthy());
+    await waitFor(() => expect(getByRole('header', { name: 'Block Ari?' })).toBeTruthy());
     await fireEvent.press(getByRole('button', { name: 'Block person' }));
     expect(await findByText('This person could not be blocked. Check your connection and try again.')).toBeTruthy();
     expect(queryByText('untrusted database detail')).toBeNull();
@@ -125,7 +125,7 @@ describe('Safety Centre components', () => {
           updatedAt: '2026-11-29T12:00:00.000Z',
           details: 'secret evidence must not render',
         }],
-        blockedUsers: [{ userId: '00000000-0000-4000-8000-000000000005', displayName: 'Ari Example' }],
+        blockedUsers: [{ userId: '00000000-0000-4000-8000-000000000005', displayName: 'Ari' }],
       })
       .mockResolvedValueOnce({ reports: [], blockedUsers: [] });
     const { findByRole, findByText, getByRole, queryByText } = await renderWithSafeArea(
@@ -134,14 +134,14 @@ describe('Safety Centre components', () => {
 
     expect(await findByRole('header', { name: 'Safety Centre' })).toBeTruthy();
     expect(await findByText('Open')).toBeTruthy();
-    expect(await findByText('Ari Example')).toBeTruthy();
+    expect(await findByText('Ari')).toBeTruthy();
     expect(queryByText('secret evidence must not render')).toBeNull();
     expect(await findByText(/We cannot promise a response time/i)).toBeTruthy();
     expect(queryByText('ochenjoshua5@gmail.com')).toBeNull();
     expect(await findByText(/A support email has not been configured/)).toBeTruthy();
-    expect(await findByText(/Demo reports and blocks are stored on this device only/)).toBeTruthy();
+    expect(await findByText(/Your reports and blocks are saved only on this device/)).toBeTruthy();
 
-    await fireEvent.press(getByRole('button', { name: 'Unblock Ari Example' }));
+    await fireEvent.press(getByRole('button', { name: 'Unblock Ari' }));
     expect(await findByText('This person has been unblocked.')).toBeTruthy();
     expect(await findByText('Your block list is empty.')).toBeTruthy();
     expect(repository.unblockUser).toHaveBeenCalledWith('00000000-0000-4000-8000-000000000005');

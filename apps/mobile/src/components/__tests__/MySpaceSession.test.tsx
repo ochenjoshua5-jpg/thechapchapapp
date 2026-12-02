@@ -32,14 +32,13 @@ function AuthStatusLabel() {
 }
 
 function ProfileWithSession({ repository }: { repository: ProfileRepository }) {
-  const { mode, session, signOut } = useAuth();
+  const { session, signOut } = useAuth();
   return (
     <>
       <AuthStatusLabel />
       <ProfileOverviewScreen
         hasSession={Boolean(session)}
         isDemoSession={session?.isDemo === true}
-        mode={mode}
         onEdit={() => undefined}
         onNotifications={() => undefined}
         onSettings={() => undefined}

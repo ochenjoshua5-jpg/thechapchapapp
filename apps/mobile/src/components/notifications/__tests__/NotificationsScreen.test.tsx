@@ -74,7 +74,7 @@ describe('private in-app notification screen', () => {
     );
 
     expect(await findByRole('header', { name: 'What’s new' })).toBeTruthy();
-    expect(await findByText('In-app notices are off')).toBeTruthy();
+    expect(await findByText('In-app notices unavailable')).toBeTruthy();
     expect(repository.listNotifications).not.toHaveBeenCalled();
     expect(repository.markRead).not.toHaveBeenCalled();
     expect(repository.markAllRead).not.toHaveBeenCalled();

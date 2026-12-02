@@ -6,6 +6,7 @@ import type { InterestOption } from '@/src/backend/types';
 import { Button } from '@/src/components/Button';
 import { CampusPill } from '@/src/components/CampusPill';
 import { InterestChip } from '@/src/components/InterestChip';
+import { useReducedMotion } from '@/src/hooks/useReducedMotion';
 import { designTokens } from '@/src/theme/tokens';
 import { validatePostComposerDraft, type PostComposerDraft, type PostComposerKind } from '@/src/components/feed/types';
 
@@ -57,7 +58,7 @@ function ContentTile({ label, description, color, textColor, disabled = false, o
         pressed && !disabled && styles.contentTilePressed,
       ]}
     >
-      <View accessible={false} style={[styles.tileIcon, { backgroundColor: '#FFFFFF' }]}>
+      <View accessible={false} style={[styles.tileIcon, { backgroundColor: designTokens.colors.surface }]}>
         <Text style={[styles.tileIconText, { color: textColor }]}>{disabled ? 'Ⅱ' : label === 'Poll' ? '◉' : 'Aa'}</Text>
       </View>
       <Text style={[styles.tileTitle, { color: textColor }, disabled && styles.disabledTileText]}>{label}</Text>
@@ -80,6 +81,7 @@ export function PostComposerSheet({
   onSubmit,
 }: PostComposerSheetProps) {
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   const validationMessage = useMemo(() => validatePostComposerDraft(draft), [draft]);
   const bodyLimit = draft.kind === 'poll' ? 500 : 1000;
   const bodyCount = Array.from(draft.body).length;
@@ -136,7 +138,7 @@ export function PostComposerSheet({
 
   return (
     <Modal
-      animationType="slide"
+      animationType={reduceMotion ? 'none' : 'slide'}
       onRequestClose={handleClose}
       statusBarTranslucent
       transparent
@@ -188,18 +190,18 @@ export function PostComposerSheet({
                 <>
                   <View style={styles.tileGrid}>
                     <ContentTile
-                      color="#EAE4FF"
+                      color={designTokens.colors.primary}
                       description="Text only"
                       label="Text post"
                       onPress={() => chooseKind('text')}
-                      textColor="#5B3BD2"
+                      textColor={designTokens.colors.primaryStrong}
                     />
                     <ContentTile
-                      color="#EAE4FF"
+                      color={designTokens.colors.primary}
                       description="Two to six choices"
                       label="Poll"
                       onPress={() => chooseKind('poll')}
-                      textColor="#5B3BD2"
+                      textColor={designTokens.colors.primaryStrong}
                     />
                     <ContentTile color="#F1F0F6" description="Paused" disabled label="Photo" textColor="#777482" />
                     <ContentTile color="#F1F0F6" description="Open replies paused" disabled label="Daily question" textColor="#777482" />
@@ -309,7 +311,7 @@ export function PostComposerSheet({
                         />
                       ))}
                     </View>
-                    <Text style={styles.helperText}>Interest tags are a local preview only; this post service does not publish tags yet.</Text>
+                    <Text style={styles.helperText}>Interest tags are not published with this post yet.</Text>
                   </View>
 
                   <Pressable
@@ -383,7 +385,7 @@ export function PostComposerSheet({
 
 const styles = StyleSheet.create({
   overlay: {
-    backgroundColor: 'rgba(18, 13, 36, 0.38)',
+    backgroundColor: designTokens.colors.scrim,
     flex: 1,
     justifyContent: 'flex-end',
   },
@@ -399,27 +401,27 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     maxHeight: '94%',
-    paddingHorizontal: 20,
-    paddingTop: 10,
+    paddingHorizontal: designTokens.spacing.xl,
+    paddingTop: designTokens.spacing.sm,
   },
   handle: {
     alignSelf: 'center',
-    backgroundColor: '#DED9E8',
-    borderRadius: 999,
+    backgroundColor: designTokens.colors.surfaceMuted,
+    borderRadius: designTokens.radii.pill,
     height: 5,
-    marginBottom: 14,
+    marginBottom: designTokens.spacing.md,
     width: 48,
   },
   sheetHeader: {
     alignItems: 'flex-start',
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: designTokens.spacing.md,
   },
   sheetHeaderCopy: {
     flex: 1,
-    gap: 4,
+    gap: designTokens.spacing.xs,
   },
   title: {
     color: designTokens.provisional.colors.foreground,
@@ -434,11 +436,11 @@ const styles = StyleSheet.create({
   },
   closeButton: {
     alignItems: 'center',
-    backgroundColor: '#F2EEFF',
-    borderRadius: 22,
-    height: 44,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.large,
+    height: designTokens.dimensions.iconButtonSize,
     justifyContent: 'center',
-    width: 44,
+    width: designTokens.dimensions.iconButtonSize,
   },
   closeGlyph: {
     color: designTokens.provisional.colors.foreground,
@@ -446,25 +448,25 @@ const styles = StyleSheet.create({
     lineHeight: 31,
   },
   scrollContent: {
-    gap: 12,
-    paddingBottom: 8,
+    gap: designTokens.spacing.md,
+    paddingBottom: designTokens.spacing.sm,
   },
   tileGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: designTokens.spacing.md,
     justifyContent: 'space-between',
   },
   contentTile: {
     alignItems: 'center',
-    borderRadius: 20,
+    borderRadius: designTokens.radii.card,
     flexBasis: '48%',
     flexGrow: 1,
-    gap: 8,
+    gap: designTokens.spacing.sm,
     justifyContent: 'center',
     minHeight: 132,
-    paddingHorizontal: 9,
-    paddingVertical: 14,
+    paddingHorizontal: designTokens.spacing.sm,
+    paddingVertical: designTokens.spacing.md,
   },
   contentTileDisabled: {
     opacity: 0.8,
@@ -474,7 +476,7 @@ const styles = StyleSheet.create({
   },
   tileIcon: {
     alignItems: 'center',
-    borderRadius: 23,
+    borderRadius: designTokens.radii.large,
     height: 46,
     justifyContent: 'center',
     width: 46,
@@ -494,22 +496,22 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   disabledTileText: {
-    color: '#767382',
+    color: designTokens.colors.mutedStrong,
   },
   safetyNote: {
-    backgroundColor: '#F8F6FD',
-    borderRadius: 14,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.control,
     color: designTokens.provisional.colors.mutedForeground,
     fontSize: 12,
     lineHeight: 18,
-    padding: 12,
+    padding: designTokens.spacing.md,
     textAlign: 'center',
   },
   changeTypeButton: {
     alignSelf: 'flex-start',
     justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: 4,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
+    paddingHorizontal: designTokens.spacing.xs,
   },
   changeTypeText: {
     color: designTokens.verified.colors.primary,
@@ -522,16 +524,16 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   bodyInput: {
-    backgroundColor: '#F8F6FD',
-    borderColor: '#EFEAF9',
-    borderRadius: 16,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     color: designTokens.provisional.colors.foreground,
     fontSize: 15,
     lineHeight: 22,
     minHeight: 130,
-    paddingHorizontal: 14,
-    paddingTop: 14,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingTop: designTokens.spacing.md,
   },
   pollPromptInput: {
     minHeight: 92,
@@ -543,29 +545,29 @@ const styles = StyleSheet.create({
     marginTop: -6,
   },
   pollOptionsSection: {
-    gap: 9,
+    gap: designTokens.spacing.sm,
   },
   pollOptionRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   optionInput: {
-    backgroundColor: '#F8F6FD',
-    borderColor: '#EFEAF9',
-    borderRadius: 13,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
     color: designTokens.provisional.colors.foreground,
     flex: 1,
     minHeight: 48,
-    paddingHorizontal: 13,
+    paddingHorizontal: designTokens.spacing.md,
   },
   removeOption: {
     alignItems: 'center',
-    borderRadius: 22,
-    height: 44,
+    borderRadius: designTokens.radii.large,
+    height: designTokens.dimensions.iconButtonSize,
     justifyContent: 'center',
-    width: 44,
+    width: designTokens.dimensions.iconButtonSize,
   },
   removeOptionText: {
     color: designTokens.provisional.colors.mutedForeground,
@@ -574,10 +576,10 @@ const styles = StyleSheet.create({
   addOptionButton: {
     alignItems: 'center',
     alignSelf: 'flex-start',
-    borderRadius: 12,
+    borderRadius: designTokens.radii.control,
     justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: 9,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
+    paddingHorizontal: designTokens.spacing.sm,
   },
   addOptionText: {
     color: designTokens.verified.colors.primary,
@@ -585,16 +587,16 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   campusSection: {
-    backgroundColor: '#F8F6FD',
-    borderRadius: 16,
-    gap: 8,
-    padding: 13,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.card,
+    gap: designTokens.spacing.sm,
+    padding: designTokens.spacing.md,
   },
   campusRow: {
     alignItems: 'center',
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: designTokens.spacing.sm,
     justifyContent: 'space-between',
   },
   campusCaption: {
@@ -607,7 +609,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   interestsSection: {
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   sectionHeadingRow: {
     alignItems: 'center',
@@ -621,23 +623,23 @@ const styles = StyleSheet.create({
   interestGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   storyRow: {
     alignItems: 'center',
-    backgroundColor: '#F9F8FC',
-    borderColor: '#F0EDF6',
-    borderRadius: 15,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
     minHeight: 64,
-    paddingHorizontal: 12,
+    paddingHorizontal: designTokens.spacing.md,
   },
   storyIcon: {
     alignItems: 'center',
-    backgroundColor: '#EFEAFF',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.card,
     height: 36,
     justifyContent: 'center',
     width: 36,
@@ -648,7 +650,7 @@ const styles = StyleSheet.create({
   },
   storyCopy: {
     flex: 1,
-    gap: 2,
+    gap: designTokens.spacing.xxs,
   },
   storyTitle: {
     color: designTokens.provisional.colors.foreground,
@@ -660,24 +662,24 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   switchTrack: {
-    backgroundColor: '#E5E2EB',
-    borderRadius: 999,
+    backgroundColor: designTokens.colors.surfaceMuted,
+    borderRadius: designTokens.radii.pill,
     height: 28,
     justifyContent: 'center',
-    padding: 3,
+    padding: designTokens.spacing.xs,
     width: 48,
   },
   switchThumb: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: designTokens.colors.surface,
+    borderRadius: designTokens.radii.control,
     height: 22,
     width: 22,
   },
   moderationNotice: {
-    backgroundColor: '#F1EDFF',
-    borderRadius: 15,
-    gap: 4,
-    padding: 13,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.card,
+    gap: designTokens.spacing.xs,
+    padding: designTokens.spacing.md,
   },
   moderationTitle: {
     color: designTokens.provisional.colors.foreground,
@@ -695,21 +697,21 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   submissionError: {
-    backgroundColor: '#FFF3F5',
-    borderColor: '#FFD2DA',
-    borderRadius: 14,
+    backgroundColor: designTokens.colors.dangerSurface,
+    borderColor: designTokens.colors.dangerBorder,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
-    gap: 6,
-    padding: 12,
+    gap: designTokens.spacing.xs,
+    padding: designTokens.spacing.md,
   },
   submissionErrorText: {
-    color: '#8F2638',
+    color: designTokens.colors.dangerStrong,
     fontSize: 13,
     fontWeight: '600',
     lineHeight: 18,
   },
   retryNote: {
-    color: '#70404A',
+    color: designTokens.colors.foreground,
     fontSize: 12,
     lineHeight: 17,
   },

@@ -64,7 +64,7 @@ describe('onboarding access guard', () => {
       nextStep: 'profile',
       fields: { consentState: 'accepted', consentVersion: 'chapchap-onboarding-notice-v1' },
     });
-    await repository.saveStep(USER_ID, { nextStep: 'interests', fields: { displayName: 'Ayo Demo' } });
+    await repository.saveStep(USER_ID, { nextStep: 'interests', fields: { displayName: 'Ayo' } });
     await repository.saveStep(USER_ID, { nextStep: 'privacy', fields: { interestSlugs: [] } });
     await repository.saveStep(USER_ID, { nextStep: 'welcome', fields: { profileVisibility: 'restricted' } });
     await repository.complete(USER_ID);

@@ -128,14 +128,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     minHeight: 58,
-    paddingHorizontal: 18,
+    paddingHorizontal: designTokens.spacing.lg,
   },
   backButton: {
     alignItems: 'center',
-    borderRadius: 24,
-    height: 44,
+    borderRadius: designTokens.radii.large,
+    height: designTokens.dimensions.iconButtonSize,
     justifyContent: 'center',
-    width: 44,
+    width: designTokens.dimensions.iconButtonSize,
   },
   backSpacer: {
     height: 44,
@@ -152,26 +152,26 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: 20,
+    paddingBottom: designTokens.spacing.xl,
   },
   page: {
     alignSelf: 'center',
-    gap: 22,
+    gap: designTokens.spacing.xxl,
     maxWidth: 540,
-    paddingHorizontal: 24,
-    paddingTop: 12,
+    paddingHorizontal: designTokens.spacing.xxl,
+    paddingTop: designTokens.spacing.md,
     width: '100%',
   },
   progressWrap: {
-    gap: 10,
+    gap: designTokens.spacing.sm,
   },
   progressBars: {
     flexDirection: 'row',
-    gap: 6,
+    gap: designTokens.spacing.xs,
   },
   progressBar: {
-    backgroundColor: '#EAE7F2',
-    borderRadius: 999,
+    backgroundColor: designTokens.colors.surfaceSubtle,
+    borderRadius: designTokens.radii.pill,
     flex: 1,
     height: 5,
   },
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
   headingBlock: {
-    gap: 9,
+    gap: designTokens.spacing.sm,
   },
   heading: {
     color: designTokens.provisional.colors.foreground,
@@ -200,18 +200,18 @@ const styles = StyleSheet.create({
     lineHeight: 23,
   },
   errorText: {
-    backgroundColor: '#FFF0F2',
-    borderRadius: 12,
-    color: '#A3293A',
+    backgroundColor: designTokens.colors.dangerSurface,
+    borderRadius: designTokens.radii.control,
+    color: designTokens.colors.dangerStrong,
     lineHeight: 20,
-    padding: 12,
+    padding: designTokens.spacing.md,
   },
   actions: {
-    gap: 10,
-    marginTop: 8,
+    gap: designTokens.spacing.sm,
+    marginTop: designTokens.spacing.sm,
   },
   continueButton: {
-    borderRadius: 16,
+    borderRadius: designTokens.radii.card,
     minHeight: 56,
   },
   footerNote: {

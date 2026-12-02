@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
 
 import { BackendModeBanner } from '@/src/components/BackendModeBanner';
 import { CampusPill } from '@/src/components/CampusPill';
@@ -8,6 +8,7 @@ import { InterestChip } from '@/src/components/InterestChip';
 import { OfflineBanner } from '@/src/components/OfflineBanner';
 import { Skeleton } from '@/src/components/Skeleton';
 import { Toast } from '@/src/components/Toast';
+import { designTokens } from '@/src/theme/tokens';
 
 describe('presentational components', () => {
   it('shows a compact demo indicator only for demo mode', async () => {
@@ -46,8 +47,9 @@ describe('presentational components', () => {
 
     await fireEvent(chip, 'focus');
     expect(StyleSheet.flatten(chip.props.style)).toMatchObject({
-      borderColor: '#151329',
-      borderWidth: 2.5,
+      borderColor: designTokens.colors.focus,
+      borderWidth: designTokens.state.focusRingWidth,
+      minHeight: designTokens.dimensions.minimumTouchTarget,
     });
   });
 
@@ -63,14 +65,30 @@ describe('presentational components', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  it('renders a toast as a presentational accessibility alert', async () => {
+  it('renders a polite, non-blocking toast with a surfaced treatment', async () => {
     const { getByRole } = await render(<Toast message="Saved for later." />);
-    expect(getByRole('alert', { name: 'Saved for later.' })).toBeTruthy();
+    const toast = getByRole('alert', { name: 'Saved for later.' });
+
+    expect(toast.props.accessibilityLiveRegion).toBe('polite');
+    expect(StyleSheet.flatten(toast.props.style)).toMatchObject({
+      backgroundColor: designTokens.colors.toastBackground,
+      borderRadius: designTokens.radii.control,
+      elevation: designTokens.elevation.toast,
+    });
   });
 
-  it('announces a static skeleton as loading content', async () => {
-    const { getByRole } = await render(<Skeleton />);
-    expect(getByRole('progressbar', { name: 'Loading content' })).toBeTruthy();
+  it('keeps loading placeholders static when reduced motion is enabled', async () => {
+    const reduceMotionSpy = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    const animationLoopSpy = jest.spyOn(Animated, 'loop');
+
+    try {
+      const { getByRole } = await render(<Skeleton />);
+      expect(getByRole('progressbar', { name: 'Loading content' })).toBeTruthy();
+      expect(animationLoopSpy).not.toHaveBeenCalled();
+    } finally {
+      animationLoopSpy.mockRestore();
+      reduceMotionSpy.mockRestore();
+    }
   });
 
   it('only shows the offline banner when the caller says the app is offline', async () => {

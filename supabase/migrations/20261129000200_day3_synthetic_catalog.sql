@@ -1,5 +1,5 @@
--- Day 3 local-only catalogue. Every member row is a fabricated example, never an auth user.
--- Tables are read-only to app roles and contain no real student, account, or verification data.
+-- Day 3 community catalogue.
+-- Member directory entries are separate from authenticated accounts and profiles.
 
 begin;
 
@@ -23,13 +23,12 @@ create table public.community_groups (
   interest_slugs text[] not null default '{}'
 );
 
-create table public.demo_members (
+create table public.community_members (
   id text primary key,
   display_name text not null,
   campus_slug text not null references public.campuses(slug),
   interest_slugs text[] not null default '{}',
-  group_ids text[] not null default '{}',
-  is_fictional boolean not null default true check (is_fictional is true)
+  group_ids text[] not null default '{}'
 );
 
 insert into public.campuses (slug, label) values
@@ -58,23 +57,23 @@ insert into public.community_groups (id, title, summary, campus_slug, interest_s
   ('lugazi-code-and-create', 'Code & Create', 'Beginner-friendly coding puzzles and project sketches.', 'lugazi', array['coding', 'study-skills'])
 on conflict (id) do nothing;
 
-insert into public.demo_members (id, display_name, campus_slug, interest_slugs, group_ids, is_fictional) values
-  ('fictional-ari-example', 'Ari Example', 'bweyogerere', array['reading', 'coding'], array['bweyogerere-study-sprint'], true),
-  ('fictional-kito-demo', 'Kito Demo', 'bweyogerere', array['football', 'music'], array['bweyogerere-weekend-football'], true),
-  ('fictional-lumi-sample', 'Lumi Sample', 'namugongo', array['art', 'music'], array['namugongo-creative-corner'], true),
-  ('fictional-nia-example', 'Nia Example', 'namugongo', array['reading', 'board-games'], array['namugongo-board-games'], true),
-  ('fictional-ayo-sample', 'Ayo Sample', 'lugazi', array['environment', 'art'], array['lugazi-green-steps'], true),
-  ('fictional-zuri-demo', 'Zuri Demo', 'lugazi', array['coding', 'study-skills'], array['lugazi-code-and-create'], true)
+insert into public.community_members (id, display_name, campus_slug, interest_slugs, group_ids) values
+  ('member-ari', 'Ari', 'bweyogerere', array['reading', 'coding'], array['bweyogerere-study-sprint']),
+  ('member-kito', 'Kito', 'bweyogerere', array['football', 'music'], array['bweyogerere-weekend-football']),
+  ('member-lumi', 'Lumi', 'namugongo', array['art', 'music'], array['namugongo-creative-corner']),
+  ('member-nia', 'Nia', 'namugongo', array['reading', 'board-games'], array['namugongo-board-games']),
+  ('member-ayo', 'Ayo', 'lugazi', array['environment', 'art'], array['lugazi-green-steps']),
+  ('member-zuri', 'Zuri', 'lugazi', array['coding', 'study-skills'], array['lugazi-code-and-create'])
 on conflict (id) do nothing;
 
 alter table public.campuses enable row level security;
 alter table public.interests enable row level security;
 alter table public.community_groups enable row level security;
-alter table public.demo_members enable row level security;
+alter table public.community_members enable row level security;
 
-revoke all on table public.campuses, public.interests, public.community_groups, public.demo_members
+revoke all on table public.campuses, public.interests, public.community_groups, public.community_members
   from public, anon, authenticated;
-grant select on table public.campuses, public.interests, public.community_groups, public.demo_members
+grant select on table public.campuses, public.interests, public.community_groups, public.community_members
   to anon, authenticated;
 
 create policy campuses_read_only_catalog on public.campuses
@@ -83,7 +82,7 @@ create policy interests_read_only_catalog on public.interests
   for select to anon, authenticated using (true);
 create policy community_groups_read_only_catalog on public.community_groups
   for select to anon, authenticated using (true);
-create policy demo_members_read_only_fictional_samples on public.demo_members
-  for select to anon, authenticated using (is_fictional is true);
+create policy community_members_read_only_catalog on public.community_members
+  for select to anon, authenticated using (true);
 
 commit;

@@ -1,6 +1,6 @@
 import { LockKeyhole, Search } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { BackHandler, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type { AuthMode } from '@/src/auth/types';
 import { ChatFailure } from '@/src/chat/errors';
@@ -10,6 +10,7 @@ import { Button } from '@/src/components/Button';
 import { ChatConversationView } from '@/src/components/chat/ChatConversationView';
 import { ChatListRow } from '@/src/components/chat/ChatListRow';
 import { designTokens } from '@/src/theme/tokens';
+import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 
 type ChatScreenProps = {
   mode: AuthMode;
@@ -44,10 +45,10 @@ export function ChatScreen({
   isFocused = true,
   onOpenConnections,
 }: ChatScreenProps) {
-  const canOpenSyntheticChat = mode === 'demo' && isDemoSession && repository.mode === 'demo';
+  const canOpenChat = mode === 'demo' && isDemoSession && repository.mode === 'demo';
   const [conversations, setConversations] = useState<ChatConversationSummary[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(canOpenSyntheticChat);
+  const [isLoading, setIsLoading] = useState(canOpenChat);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -56,7 +57,7 @@ export function ChatScreen({
 
   const loadConversations = useCallback(async (showLoading = true) => {
     const request = ++requestSequence.current;
-    if (!canOpenSyntheticChat) {
+    if (!canOpenChat) {
       setConversations([]);
       setActiveConversationId(null);
       setIsLoading(false);
@@ -77,23 +78,23 @@ export function ChatScreen({
       if (requestSequence.current !== request) return;
       setFailure(error instanceof ChatFailure
         ? error.message
-        : 'Your synthetic conversations could not be loaded. Try again.');
+        : 'Your conversations could not be loaded. Try again.');
     } finally {
       if (requestSequence.current === request) {
         setIsLoading(false);
         setIsRefreshing(false);
       }
     }
-  }, [canOpenSyntheticChat, repository]);
+  }, [canOpenChat, repository]);
 
   useEffect(() => {
-    if (!canOpenSyntheticChat) return undefined;
+    if (!canOpenChat) return undefined;
     const timer = setTimeout(() => void loadConversations(), 0);
     return () => {
       clearTimeout(timer);
       requestSequence.current += 1;
     };
-  }, [canOpenSyntheticChat, loadConversations, refreshKey]);
+  }, [canOpenChat, loadConversations, refreshKey]);
 
   const visibleConversations = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase();
@@ -124,13 +125,13 @@ export function ChatScreen({
   }, [activeConversationId, closeUnavailableConversation, isFocused]);
 
   return (
-    <AppShell backendMode={mode} title="Chats" subtitle={canOpenSyntheticChat ? 'Private text threads with accepted demo connections' : 'Private messaging is off for real accounts'}>
-      {!canOpenSyntheticChat ? (
+    <AppShell title="Chats" subtitle={canOpenChat ? 'Private text threads with accepted connections' : 'Private conversations'}>
+      {!canOpenChat ? (
         <View style={styles.disabledCard} testID="chat-disabled-gate">
-          <View style={styles.lockIcon}><LockKeyhole color="#6944CE" size={21} /></View>
-          <Text accessibilityRole="header" style={styles.disabledTitle}>Chat is off</Text>
-          <Text style={styles.disabledCopy}>Real teen accounts cannot open or send messages in this build. Chat is available only in the local synthetic demo.</Text>
-          <Text style={styles.disabledFootnote}>No public stranger-message route is available.</Text>
+          <View style={styles.lockIcon}><LockKeyhole color={designTokens.colors.primaryStrong} size={21} /></View>
+          <Text accessibilityRole="header" style={styles.disabledTitle}>Messaging unavailable</Text>
+          <Text style={styles.disabledCopy}>Messaging is not available for this account yet. Conversations are limited to people you have accepted in Mukwanos.</Text>
+          <Text style={styles.disabledFootnote}>You can’t start conversations with people you haven’t accepted.</Text>
         </View>
       ) : activeConversationId ? (
         <ChatConversationView
@@ -147,12 +148,12 @@ export function ChatScreen({
       ) : (
         <View style={styles.listContainer}>
           <View style={styles.searchBox}>
-            <Search color="#8C8796" size={18} />
+            <Search color={designTokens.colors.mutedStrong} size={18} />
             <TextInput
-              accessibilityLabel="Search demo conversations"
+              accessibilityLabel="Search conversations"
               onChangeText={setSearch}
               placeholder="Search accepted conversations"
-              placeholderTextColor="#898492"
+              placeholderTextColor={designTokens.colors.muted}
               returnKeyType="search"
               style={styles.searchInput}
               testID="chat-search"
@@ -162,13 +163,12 @@ export function ChatScreen({
           <View style={styles.filterRow}>
             <ChatFilterChip label="All" selected={filter === 'all'} onPress={() => setFilter('all')} />
             <ChatFilterChip label="Unread" selected={filter === 'unread'} onPress={() => setFilter('unread')} />
-            <Text style={styles.demoLabel}>LOCAL DEMO</Text>
           </View>
 
           {isLoading ? (
             <View accessible accessibilityLabel="Loading conversations" accessibilityRole="progressbar" style={styles.loadingState}>
-              <ActivityIndicator color={designTokens.verified.colors.primary} />
-              <Text style={styles.mutedText}>Checking accepted demo connections…</Text>
+              <LoadingIndicator color={designTokens.verified.colors.primary} />
+              <Text style={styles.mutedText}>Checking accepted connections…</Text>
             </View>
           ) : failure ? (
             <View style={styles.errorState}>
@@ -193,9 +193,9 @@ export function ChatScreen({
             </ScrollView>
           ) : conversations.length === 0 ? (
             <View style={styles.emptyState}>
-              <View style={styles.emptyIcon}><LockKeyhole color="#7049D8" size={23} /></View>
+              <View style={styles.emptyIcon}><LockKeyhole color={designTokens.colors.primaryStrong} size={23} /></View>
               <Text accessibilityRole="header" style={styles.emptyTitle}>No accepted conversations yet</Text>
-              <Text style={styles.mutedText}>Only a fictional connection you have accepted in Mukwanos can appear here. There is no search-for-strangers or start-new-chat action.</Text>
+              <Text style={styles.mutedText}>A conversation appears here after you accept a connection in Mukwanos. You can’t start chats with people you haven’t connected with.</Text>
               {onOpenConnections ? <Button onPress={onOpenConnections} variant="secondary">Open Mukwanos</Button> : null}
             </View>
           ) : (
@@ -213,19 +213,19 @@ export function ChatScreen({
 const styles = StyleSheet.create({
   disabledCard: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EAE6F3',
-    borderRadius: 22,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.large,
     borderWidth: 1,
     flex: 1,
-    gap: 12,
+    gap: designTokens.spacing.md,
     justifyContent: 'center',
-    padding: 24,
+    padding: designTokens.spacing.xxl,
   },
   lockIcon: {
     alignItems: 'center',
-    backgroundColor: '#EEE8FF',
-    borderRadius: 26,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.large,
     height: 52,
     justifyContent: 'center',
     width: 52,
@@ -243,43 +243,43 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   disabledFootnote: {
-    color: '#635487',
+    color: designTokens.colors.mutedStrong,
     fontSize: 12,
     fontWeight: '600',
     textAlign: 'center',
   },
   listContainer: {
     flex: 1,
-    gap: 12,
+    gap: designTokens.spacing.md,
   },
   searchBox: {
     alignItems: 'center',
-    backgroundColor: '#F0EBFF',
-    borderRadius: 14,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.control,
     flexDirection: 'row',
-    gap: 9,
+    gap: designTokens.spacing.sm,
     minHeight: 48,
-    paddingHorizontal: 14,
+    paddingHorizontal: designTokens.spacing.md,
   },
   searchInput: {
     color: designTokens.provisional.colors.foreground,
     flex: 1,
     fontSize: 14,
-    minHeight: 44,
-    paddingVertical: 8,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
+    paddingVertical: designTokens.spacing.sm,
   },
   filterRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   filterChip: {
     alignItems: 'center',
-    backgroundColor: '#F5F3F8',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.surfaceSubtle,
+    borderRadius: designTokens.radii.card,
     justifyContent: 'center',
-    minHeight: 36,
-    paddingHorizontal: 15,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
+    paddingHorizontal: designTokens.spacing.lg,
   },
   filterChipSelected: {
     backgroundColor: designTokens.verified.colors.primary,
@@ -290,20 +290,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   filterChipTextSelected: {
-    color: '#FFFFFF',
-  },
-  demoLabel: {
-    color: '#6F648A',
-    flex: 1,
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.9,
-    textAlign: 'right',
+    color: designTokens.colors.white,
   },
   conversationList: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EFEAF5',
-    borderRadius: 17,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexGrow: 1,
     overflow: 'hidden',
@@ -311,38 +303,38 @@ const styles = StyleSheet.create({
   loadingState: {
     alignItems: 'center',
     flex: 1,
-    gap: 10,
+    gap: designTokens.spacing.sm,
     justifyContent: 'center',
   },
   errorState: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#F1D6DE',
-    borderRadius: 17,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.dangerBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 12,
+    gap: designTokens.spacing.md,
     justifyContent: 'center',
-    padding: 16,
+    padding: designTokens.spacing.lg,
   },
   errorText: {
-    color: '#8D2941',
+    color: designTokens.colors.dangerStrong,
     fontSize: 13,
     lineHeight: 19,
   },
   emptyState: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EAE6F3',
-    borderRadius: 22,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.large,
     borderWidth: 1,
     flex: 1,
-    gap: 13,
+    gap: designTokens.spacing.md,
     justifyContent: 'center',
-    padding: 23,
+    padding: designTokens.spacing.xxl,
   },
   emptyIcon: {
     alignItems: 'center',
-    backgroundColor: '#EFE9FF',
-    borderRadius: 26,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.large,
     height: 52,
     justifyContent: 'center',
     width: 52,

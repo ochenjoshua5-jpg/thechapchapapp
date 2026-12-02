@@ -15,10 +15,10 @@ function makeClient(data: unknown, error: unknown = null) {
 }
 
 const snapshot = {
-  accepted: [{ requestId, userId, displayName: 'Ari Example', createdAt, privateBio: 'not in DTO' }],
+  accepted: [{ requestId, userId, displayName: 'Ari', createdAt, privateBio: 'not in DTO' }],
   incoming: [],
   outgoing: [],
-  candidates: [{ userId: targetUserId, displayName: 'Kito Sample', campusSlug: 'private' }],
+  candidates: [{ userId: targetUserId, displayName: 'Kito', campusSlug: 'private' }],
 };
 
 describe('local Supabase community connections repository', () => {
@@ -27,10 +27,10 @@ describe('local Supabase community connections repository', () => {
     const repository = new LocalSupabaseConnectionsRepository(client);
 
     await expect(repository.getConnections()).resolves.toEqual({
-      accepted: [{ requestId, userId, displayName: 'Ari Example', createdAt }],
+      accepted: [{ requestId, userId, displayName: 'Ari', createdAt }],
       incoming: [],
       outgoing: [],
-      candidates: [{ userId: targetUserId, displayName: 'Kito Sample' }],
+      candidates: [{ userId: targetUserId, displayName: 'Kito' }],
     });
     expect(rpc).toHaveBeenCalledWith('get_my_community_connections');
     expect(JSON.stringify(await repository.getConnections())).not.toContain('privateBio');

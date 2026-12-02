@@ -8,11 +8,12 @@ import { TextField } from '@/src/components/TextField';
 import { ProfileScreenFrame } from '@/src/components/profile/ProfileScreenFrame';
 import { ProfileFailure } from '@/src/profile/errors';
 import type { ProfileRepository } from '@/src/profile/types';
+import { designTokens } from '@/src/theme/tokens';
 
-const demoDeletionItems = [
-  'The demo session saved on this device',
-  'Your local demo profile and preference settings',
-  'Your local onboarding and consent progress',
+const onDeviceDeletionItems = [
+  'Your guest session saved on this device',
+  'Your profile and preference settings',
+  'Your onboarding and consent progress',
   'The campus filter saved on this device',
 ];
 
@@ -58,18 +59,17 @@ export function DeleteAccountScreen({ mode, repository, onBack, onDeleted }: Del
     await onDeleted();
   };
 
-  const deletionItems = mode === 'demo' ? demoDeletionItems : localDeletionItems;
+  const deletionItems = mode === 'demo' ? onDeviceDeletionItems : localDeletionItems;
 
   return (
     <ProfileScreenFrame
-      mode={mode}
       onBack={completed ? undefined : onBack}
       subtitle="Pause here and review what will be removed"
       title="Delete account"
       testID="delete-account-scroll"
     >
       <View style={styles.warningCard}>
-        <View style={styles.warningIcon}><AlertTriangle color="#B63252" size={22} /></View>
+        <View style={styles.warningIcon}><AlertTriangle color={designTokens.colors.dangerStrong} size={22} /></View>
         <Text style={styles.warningTitle}>We’ll miss you.</Text>
         <Text style={styles.warningText}>
           {mode === 'demo'
@@ -82,7 +82,7 @@ export function DeleteAccountScreen({ mode, repository, onBack, onDeleted }: Del
         <Text accessibilityRole="header" style={styles.scopeHeading}>What this request covers</Text>
         {deletionItems.map((item) => (
           <View key={item} style={styles.scopeRow}>
-            <X color="#BD3555" size={17} strokeWidth={2.3} />
+            <X color={designTokens.colors.dangerStrong} size={17} strokeWidth={2.3} />
             <Text style={styles.scopeText}>{item}</Text>
           </View>
         ))}
@@ -118,7 +118,7 @@ export function DeleteAccountScreen({ mode, repository, onBack, onDeleted }: Del
         style={styles.checkboxRow}
       >
         <View style={[styles.checkbox, understood && styles.checkboxChecked]}>
-          {understood ? <Check color="#FFFFFF" size={15} strokeWidth={3} /> : null}
+          {understood ? <Check color={designTokens.colors.white} size={15} strokeWidth={3} /> : null}
         </View>
         <Text style={styles.checkboxLabel}>I understand this action is permanent and cannot be undone.</Text>
       </Pressable>
@@ -141,104 +141,104 @@ export function DeleteAccountScreen({ mode, repository, onBack, onDeleted }: Del
 
 const styles = StyleSheet.create({
   warningCard: {
-    backgroundColor: '#FFF0F3',
-    borderColor: '#F4CFD9',
-    borderRadius: 20,
+    backgroundColor: designTokens.colors.dangerSurface,
+    borderColor: designTokens.colors.dangerBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 9,
-    padding: 18,
+    gap: designTokens.spacing.sm,
+    padding: designTokens.spacing.lg,
   },
   warningIcon: {
     alignItems: 'center',
-    backgroundColor: '#FFE0E7',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.dangerSurface,
+    borderRadius: designTokens.radii.card,
     height: 36,
     justifyContent: 'center',
     width: 36,
   },
   warningTitle: {
-    color: '#A62948',
+    color: designTokens.colors.dangerStrong,
     fontSize: 21,
     fontWeight: '800',
   },
   warningText: {
-    color: '#4E3440',
+    color: designTokens.colors.foreground,
     fontSize: 14,
     lineHeight: 21,
   },
   scopeCard: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#ECE8F2',
-    borderRadius: 19,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 13,
-    padding: 17,
+    gap: designTokens.spacing.md,
+    padding: designTokens.spacing.lg,
   },
   scopeHeading: {
-    color: '#282431',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 15,
     fontWeight: '700',
   },
   scopeRow: {
     alignItems: 'flex-start',
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
   },
   scopeText: {
-    color: '#403B47',
+    color: designTokens.colors.foreground,
     flex: 1,
     fontSize: 13,
     lineHeight: 19,
   },
   scopeFootnote: {
-    borderTopColor: '#F0EDF4',
+    borderTopColor: designTokens.colors.borderSubtle,
     borderTopWidth: StyleSheet.hairlineWidth,
-    color: '#6F6A77',
+    color: designTokens.colors.mutedStrong,
     fontSize: 12,
     lineHeight: 18,
-    paddingTop: 10,
+    paddingTop: designTokens.spacing.sm,
   },
   legalNote: {
-    backgroundColor: '#F4F1FA',
-    borderColor: '#E9E3F3',
-    borderRadius: 16,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 5,
-    padding: 14,
+    gap: designTokens.spacing.xs,
+    padding: designTokens.spacing.md,
   },
   legalNoteTitle: {
-    color: '#3D3455',
+    color: designTokens.colors.foreground,
     fontSize: 13,
     fontWeight: '700',
   },
   legalNoteText: {
-    color: '#60596D',
+    color: designTokens.colors.foreground,
     fontSize: 12,
     lineHeight: 18,
   },
   checkboxRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 11,
+    gap: designTokens.spacing.md,
     minHeight: 55,
-    paddingVertical: 5,
+    paddingVertical: designTokens.spacing.xs,
   },
   checkbox: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#CFC8D9',
-    borderRadius: 6,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.border,
+    borderRadius: designTokens.radii.small,
     borderWidth: 1.5,
     height: 24,
     justifyContent: 'center',
     width: 24,
   },
   checkboxChecked: {
-    backgroundColor: '#7957FF',
-    borderColor: '#7957FF',
+    backgroundColor: designTokens.colors.primaryBorder,
+    borderColor: designTokens.colors.primaryBorder,
   },
   checkboxLabel: {
-    color: '#4C4754',
+    color: designTokens.colors.foreground,
     flex: 1,
     fontSize: 13,
     lineHeight: 19,
@@ -247,12 +247,12 @@ const styles = StyleSheet.create({
     minHeight: 54,
   },
   errorText: {
-    color: '#8D2441',
+    color: designTokens.colors.dangerStrong,
     fontSize: 13,
     lineHeight: 20,
   },
   footer: {
-    color: '#777280',
+    color: designTokens.colors.mutedStrong,
     fontSize: 12,
     lineHeight: 18,
     textAlign: 'center',

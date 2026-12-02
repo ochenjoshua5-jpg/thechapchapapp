@@ -34,8 +34,8 @@ const styles = StyleSheet.create({
     borderColor: designTokens.verified.colors.error,
     borderRadius: designTokens.provisional.dimensions.controlRadius,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.sm,
   },
   message: {
     color: designTokens.provisional.colors.foreground,

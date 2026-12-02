@@ -177,7 +177,7 @@ export interface BackendRepository extends AuthRepository {
 }
 ```
 
-`MyProfile`, `AllowedProfileUpdate`, `ReportInput`, and `InAppNotification` are deliberately not fully specified until PRD v3 and privacy decisions are reviewed. Do not invent final fields. For the implemented text/poll API, use the exact Day 9 contracts below rather than adding fields to this older sketch. Day 11 adds a separate, non-romantic `CommunityConnectionsRepository` contract: Mukwanos are accepted community connections, not romantic matches. No dating, swipe, romantic-like, match, Super Nkusiimye, or public/real-user direct-message method exists in this build. Day 13 adds an actor-free `ChatRepository` and notices repository only for the local synthetic demo; all real/local-Supabase chat and notification adapters fail closed. See the exact Day 11 and Day 13 contracts below. Real teen chat remains disabled.
+`MyProfile`, `AllowedProfileUpdate`, `ReportInput`, and `InAppNotification` are deliberately not fully specified until PRD v3 and privacy decisions are reviewed. Do not invent final fields. For the implemented text/poll API, use the exact Day 9 contracts below rather than adding fields to this older sketch. Day 11 adds a separate, non-romantic `CommunityConnectionsRepository` contract: Mukwanos are accepted community connections, not romantic matches. No dating, swipe, romantic-like, match, Super Nkusiimye, or public/real-user direct-message method exists in this build. Day 13 adds an actor-free `ChatRepository` and notices repository only for local offline fixtures; all real/local-Supabase chat and notification adapters fail closed. See the exact Day 11 and Day 13 contracts below. Real teen chat remains disabled.
 
 ## Behavior and error contract
 
@@ -188,7 +188,7 @@ export interface BackendRepository extends AuthRepository {
 - Disabled product features return `FEATURE_DISABLED` from the backend as well as being hidden/disabled in UI. UI visibility is not authorization.
 - A block must be enforced in discovery/feed/connection/chat queries at the backend, not only by hiding a card.
 - Report creation is private to the reporter and authorized safety staff. The reported user must not learn the reporter's identity through the client contract.
-- The `DemoRepository` should behave like the safe DTO shape, use synthetic data, label demo mode, and persist only local test state. It must not mimic school verification or real-user moderation.
+- The offline repository should follow the safe DTO shape, use non-sensitive local fixtures, and persist only device-local test state. UI copy must not imply school verification or real-user moderation.
 
 ## Provisional database domains — do not migrate on Day 1
 
@@ -211,7 +211,7 @@ The Day 1 `SessionProfile` shape above remains provisional; PRD-dependent onboar
 
 ## Day 6 private profile/settings implementation note
 
-`apps/mobile/src/profile/types.ts` defines the owner DTO and runtime allow-list for display name, sample campus, pronouns, short bio, catalogue interests, restricted/campus visibility, profile-card display choices, and two optional in-app preferences. `get_my_profile()` and `update_my_profile(jsonb)` take no user ID and derive ownership from `auth.uid()`; direct profile writes remain revoked. Defaults are `restricted`, hidden campus/interests, and optional in-app preferences off. Preferences do not enable push delivery. Owner-only milestones are derived locally from the private DTO and are not exposed by the public-profile projection.
+`apps/mobile/src/profile/types.ts` defines the owner DTO and runtime allow-list for display name, catalogue campus, pronouns, short bio, catalogue interests, restricted/campus visibility, profile-card display choices, and two optional in-app preferences. `get_my_profile()` and `update_my_profile(jsonb)` take no user ID and derive ownership from `auth.uid()`; direct profile writes remain revoked. Defaults are `restricted`, hidden campus/interests, and optional in-app preferences off. Preferences do not enable push delivery. Owner-only milestones are derived locally from the private DTO and are not exposed by the public-profile projection.
 
 For local Supabase account deletion, the mobile repository invokes `delete-my-account` without an ID. The trusted Edge Function validates the bearer token and calls the Auth Admin API with a server-only service-role key. The deletion scope, local-demo deletion behavior, outstanding JWT caveat, and unapproved safety-evidence proposal are documented in `docs/DAY6_PROFILE_SETTINGS.md`; do not claim broader deletion or an approved exception.
 
@@ -235,7 +235,7 @@ export interface Page<T> {
 }
 ```
 
-The DTO is deliberately group-only. It does not contain a user/profile/author ID, member roster/count, display name, exact DOB, phone/email/private contact, school/admission ID, the profile owner's campus, precise location, moderation metadata, popularity/attractiveness score, compatibility score, or a romantic action. Provider JSON is runtime-projected into this allow-list; unknown server keys are discarded. The synthetic demo repository returns the same shape.
+The DTO is deliberately group-only. It does not contain a user/profile/author ID, member roster/count, display name, exact DOB, phone/email/private contact, school/admission ID, the profile owner's campus, precise location, moderation metadata, popularity/attractiveness score, compatibility score, or a romantic action. Provider JSON is runtime-projected into this allow-list; unknown server keys are discarded. The offline repository returns the same shape.
 
 ### Day 3 scope and release limitations
 

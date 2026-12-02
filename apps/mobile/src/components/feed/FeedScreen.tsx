@@ -26,6 +26,7 @@ import { usePostActions } from '@/src/components/feed/usePostActions';
 import { createIdempotencyKey } from '@/src/ugc/idempotency';
 import { getUgcComposerDraftKey } from '@/src/ugc/draftStorage';
 import { backendRepository, safetyRepository, ugcRepository } from '@/src/backend/runtime';
+import { useReducedMotion } from '@/src/hooks/useReducedMotion';
 import { designTokens } from '@/src/theme/tokens';
 import { ReportSheet } from '@/src/components/safety/ReportSheet';
 import type { SafetyRepository, SafetyTarget } from '@/src/safety/types';
@@ -222,8 +223,10 @@ function FeedInfoModal({
   onClose: () => void;
   testID: string;
 }) {
+  const reduceMotion = useReducedMotion();
+
   return (
-    <Modal animationType="fade" onRequestClose={onClose} transparent visible={visible}>
+    <Modal animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose} transparent visible={visible}>
       <View style={styles.modalBackdrop}>
         <View accessibilityViewIsModal style={styles.infoDialog} testID={testID}>
           <Text accessibilityRole="header" style={styles.infoTitle}>{title}</Text>
@@ -669,7 +672,7 @@ export function FeedScreen({
   );
 
   return (
-    <AppShell backendMode={backendMode} title="Home" subtitle="Approved posts from your campus">
+    <AppShell title="Home" subtitle="Approved posts from your campus">
       <View style={styles.screenContent}>
         <FeedList
           emptyMessage={contentFilter === 'polls'
@@ -689,7 +692,6 @@ export function FeedScreen({
           renderPost={(post) => (
             <FeedPostCard
               key={post.id}
-              isDemoSample={backendMode === 'demo'}
               onReact={(postId) => void handleReaction(postId)}
               onReport={handleReport}
               onVote={(postId, optionId) => void handleVote(postId, optionId)}
@@ -741,21 +743,21 @@ const styles = StyleSheet.create({
     minHeight: 0,
   },
   feedHeader: {
-    gap: 15,
-    paddingBottom: 2,
+    gap: designTokens.spacing.lg,
+    paddingBottom: designTokens.spacing.xxs,
   },
   introRow: {
     alignItems: 'center',
-    backgroundColor: '#F4F0FF',
-    borderRadius: 20,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.card,
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
     justifyContent: 'space-between',
-    padding: 16,
+    padding: designTokens.spacing.lg,
   },
   introCopy: {
     flex: 1,
-    gap: 5,
+    gap: designTokens.spacing.xs,
   },
   introTitle: {
     color: designTokens.provisional.colors.foreground,
@@ -770,8 +772,8 @@ const styles = StyleSheet.create({
   },
   introSpark: {
     alignItems: 'center',
-    backgroundColor: '#E5DDFF',
-    borderRadius: 22,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.large,
     height: 44,
     justifyContent: 'center',
     width: 44,
@@ -783,18 +785,18 @@ const styles = StyleSheet.create({
   createCard: {
     alignItems: 'center',
     backgroundColor: designTokens.verified.colors.white,
-    borderColor: '#EEEAF6',
-    borderRadius: 18,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.md,
   },
   createCopy: {
     flex: 1,
-    gap: 3,
+    gap: designTokens.spacing.xs,
   },
   createTitle: {
     color: designTokens.provisional.colors.foreground,
@@ -807,24 +809,24 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   createButton: {
-    minHeight: 46,
-    paddingHorizontal: 13,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
+    paddingHorizontal: designTokens.spacing.md,
     width: 'auto',
   },
   mediaGate: {
     alignItems: 'center',
-    backgroundColor: '#F8F6FD',
-    borderColor: '#EEEAF6',
-    borderRadius: 17,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 10,
-    padding: 12,
+    gap: designTokens.spacing.sm,
+    padding: designTokens.spacing.md,
   },
   mediaGateIcon: {
     alignItems: 'center',
-    backgroundColor: '#ECE7F7',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.card,
     height: 36,
     justifyContent: 'center',
     width: 36,
@@ -836,7 +838,7 @@ const styles = StyleSheet.create({
   },
   mediaGateCopy: {
     flex: 1,
-    gap: 3,
+    gap: designTokens.spacing.xs,
   },
   mediaGateTitle: {
     color: designTokens.provisional.colors.foreground,
@@ -849,22 +851,22 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   statusCard: {
-    borderRadius: 16,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 4,
-    padding: 13,
+    gap: designTokens.spacing.xs,
+    padding: designTokens.spacing.md,
   },
   statusCard_pending: {
-    backgroundColor: '#FFF8E8',
-    borderColor: '#F0D88E',
+    backgroundColor: designTokens.colors.warningSurface,
+    borderColor: designTokens.colors.warningBorder,
   },
   statusCard_approved: {
-    backgroundColor: '#EAF8F2',
-    borderColor: '#BFE6D6',
+    backgroundColor: designTokens.colors.successSurface,
+    borderColor: designTokens.colors.successBorder,
   },
   statusCard_rejected: {
-    backgroundColor: '#FFF2F4',
-    borderColor: '#F2CFD5',
+    backgroundColor: designTokens.colors.dangerSurface,
+    borderColor: designTokens.colors.dangerBorder,
   },
   statusTitle: {
     color: designTokens.provisional.colors.foreground,
@@ -878,20 +880,20 @@ const styles = StyleSheet.create({
   },
   statusCheckButton: {
     alignSelf: 'flex-start',
-    minHeight: 44,
-    paddingHorizontal: 3,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
+    paddingHorizontal: designTokens.spacing.xs,
     width: 'auto',
   },
   failedDraftCard: {
-    backgroundColor: '#FFF2F4',
-    borderColor: '#F2CFD5',
-    borderRadius: 16,
+    backgroundColor: designTokens.colors.dangerSurface,
+    borderColor: designTokens.colors.dangerBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 8,
-    padding: 13,
+    gap: designTokens.spacing.sm,
+    padding: designTokens.spacing.md,
   },
   failedDraftTitle: {
-    color: '#8F2638',
+    color: designTokens.colors.dangerStrong,
     fontSize: 14,
     fontWeight: '800',
   },
@@ -907,12 +909,12 @@ const styles = StyleSheet.create({
   },
   statusLoadWarning: {
     alignItems: 'center',
-    backgroundColor: '#F8F6FD',
-    borderRadius: 14,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.control,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.xs,
   },
   statusLoadWarningText: {
     color: designTokens.provisional.colors.mutedForeground,
@@ -921,16 +923,16 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   statusRetryButton: {
-    minHeight: 44,
-    paddingHorizontal: 5,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
+    paddingHorizontal: designTokens.spacing.xs,
     width: 'auto',
   },
   storageWarning: {
-    backgroundColor: '#FFF8E8',
-    borderColor: '#E6C66A',
-    borderRadius: 13,
+    backgroundColor: designTokens.colors.warningSurface,
+    borderColor: designTokens.colors.warningBorder,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
-    padding: 11,
+    padding: designTokens.spacing.md,
   },
   storageWarningText: {
     color: designTokens.provisional.colors.foreground,
@@ -941,7 +943,7 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: designTokens.spacing.sm,
     justifyContent: 'space-between',
   },
   sectionEyebrow: {
@@ -956,19 +958,19 @@ const styles = StyleSheet.create({
   },
   campusFilter: {
     alignItems: 'center',
-    backgroundColor: '#F1EDFF',
-    borderColor: '#E2DAFF',
-    borderRadius: 16,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
     minHeight: 58,
-    paddingHorizontal: 12,
+    paddingHorizontal: designTokens.spacing.md,
   },
   campusPin: {
     alignItems: 'center',
-    backgroundColor: '#E3DAFF',
-    borderRadius: 16,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.card,
     height: 32,
     justifyContent: 'center',
     width: 32,
@@ -980,7 +982,7 @@ const styles = StyleSheet.create({
   },
   campusFilterCopy: {
     flex: 1,
-    gap: 2,
+    gap: designTokens.spacing.xxs,
   },
   campusFilterEyebrow: {
     color: designTokens.provisional.colors.mutedForeground,
@@ -999,7 +1001,7 @@ const styles = StyleSheet.create({
     lineHeight: 30,
   },
   contentFilterSection: {
-    gap: 9,
+    gap: designTokens.spacing.sm,
   },
   filterHeadingRow: {
     alignItems: 'center',
@@ -1012,27 +1014,27 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   filterRow: {
-    backgroundColor: '#F0ECF9',
-    borderRadius: 15,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.card,
     flexDirection: 'row',
-    gap: 7,
-    padding: 5,
+    gap: designTokens.spacing.sm,
+    padding: designTokens.spacing.xs,
   },
   filterChip: {
     alignItems: 'center',
-    borderRadius: 11,
+    borderRadius: designTokens.radii.control,
     flex: 1,
     justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: 12,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
+    paddingHorizontal: designTokens.spacing.md,
   },
   filterChipSelected: {
     backgroundColor: designTokens.verified.colors.white,
-    shadowColor: '#35246A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07,
-    shadowRadius: 5,
-    elevation: 1,
+    shadowColor: designTokens.colors.shadow,
+    shadowOffset: designTokens.elevation.offsetSmall,
+    shadowOpacity: designTokens.elevation.shadowOpacitySoft,
+    shadowRadius: designTokens.elevation.shadowRadiusSmall,
+    elevation: designTokens.elevation.subtle,
   },
   filterChipText: {
     color: designTokens.provisional.colors.mutedForeground,
@@ -1045,17 +1047,17 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     alignItems: 'center',
-    backgroundColor: 'rgba(18, 13, 36, 0.42)',
+    backgroundColor: designTokens.colors.scrim,
     flex: 1,
     justifyContent: 'center',
-    padding: 22,
+    padding: designTokens.spacing.xxl,
   },
   infoDialog: {
     backgroundColor: designTokens.verified.colors.white,
-    borderRadius: 22,
-    gap: 14,
+    borderRadius: designTokens.radii.large,
+    gap: designTokens.spacing.md,
     maxWidth: 420,
-    padding: 20,
+    padding: designTokens.spacing.xl,
     width: '100%',
   },
   infoTitle: {
