@@ -42,7 +42,7 @@ describe('local Supabase onboarding RPC adapter', () => {
         campusSlug: 'namugongo',
         consentState: 'accepted',
         consentVersion: ONBOARDING_CONSENT_VERSION,
-        displayName: 'Ayo Demo',
+        displayName: 'Ayo',
         pronouns: 'they-them',
         bio: 'Synthetic profile.',
         interestSlugs: ['music'],
@@ -56,7 +56,7 @@ describe('local Supabase onboarding RPC adapter', () => {
         campus_slug: 'namugongo',
         consent_state: 'accepted',
         consent_version: ONBOARDING_CONSENT_VERSION,
-        display_name: 'Ayo Demo',
+        display_name: 'Ayo',
         pronouns: 'they-them',
         bio: 'Synthetic profile.',
         interest_slugs: ['music'],
@@ -86,7 +86,7 @@ describe('local Supabase onboarding RPC adapter', () => {
   });
 
   it('completes through a user-scoped RPC with no mutable status arguments', async () => {
-    const { client, rpc } = makeClient({ ...serverState, step: 'welcome', isComplete: true, displayName: 'Ayo Demo' });
+    const { client, rpc } = makeClient({ ...serverState, step: 'welcome', isComplete: true, displayName: 'Ayo' });
     const repository = new LocalSupabaseOnboardingRepository(client);
 
     await repository.complete('caller-controlled-id');

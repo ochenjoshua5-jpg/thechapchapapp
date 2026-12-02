@@ -13,9 +13,9 @@ export class NotificationFailure extends Error {
 }
 
 export function disabledNotificationsFailure(): NotificationFailure {
-  return new NotificationFailure('DISABLED', 'In-app demo notices are not configured for real accounts in this build.');
+  return new NotificationFailure('DISABLED', 'In-app notices are not available yet.');
 }
 
 export function unavailableNotificationsFailure(): NotificationFailure {
-  return new NotificationFailure('UNAVAILABLE', 'Your local notification view could not be saved. Try again.', true);
+  return new NotificationFailure('UNAVAILABLE', 'Your notices could not be updated. Try again.', true);
 }

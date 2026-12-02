@@ -55,6 +55,7 @@ describe('resumable onboarding screens', () => {
     const ui = await renderFlow(repository);
 
     await ui.findByText('Which campus feels like yours?');
+    expect(ui.getByText('This is a sample choice only. Selecting a campus does not verify school membership or grant real student access.')).toBeTruthy();
     await ui.findByTestId('campus-namugongo');
     expect(ui.getByText(/Selecting a campus does not verify school membership or grant real student access/)).toBeTruthy();
     await fireEvent.press(ui.getByTestId('campus-namugongo'));
@@ -73,8 +74,9 @@ describe('resumable onboarding screens', () => {
     await fireEvent.press(ui.getByRole('button', { name: 'Continue to profile →' }));
 
     expect(await ui.findByText('Set up your space')).toBeTruthy();
-    await fireEvent.changeText(ui.getByLabelText('Display name'), 'Ayo Demo');
-    await fireEvent.changeText(ui.getByLabelText('Short bio · optional'), 'Synthetic account only.');
+    expect(ui.getByText(/avoid private contact or school ID details/i)).toBeTruthy();
+    await fireEvent.changeText(ui.getByLabelText('Display name'), 'Ayo');
+    await fireEvent.changeText(ui.getByLabelText('Short bio · optional'), 'I enjoy music and coding.');
     await fireEvent.press(ui.getByRole('radio', { name: 'They/Them' }));
     await fireEvent.press(ui.getByRole('button', { name: 'Continue to interests →' }));
 
@@ -86,7 +88,7 @@ describe('resumable onboarding screens', () => {
     expect(ui.getByRole('radio', { name: 'Only you · recommended' }).props.accessibilityState).toMatchObject({ checked: true });
     await fireEvent.press(ui.getByRole('button', { name: 'Review and finish →' }));
 
-    expect(await ui.findByText('Welcome, Ayo Demo!')).toBeTruthy();
+    expect(await ui.findByText('Welcome, Ayo!')).toBeTruthy();
     expect(ui.getByTestId('welcome-campus').props.children).toBe('Namugongo');
     expect(ui.getByTestId('community-access-status').props.children).toBe('Demo only');
     expect(ui.queryByText('Verified today')).toBeNull();

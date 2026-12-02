@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -18,6 +18,7 @@ import { useOnboardingProgress } from '@/src/onboarding/useOnboardingProgress';
 import type { OnboardingFields, OnboardingRepository, OnboardingStep } from '@/src/onboarding/types';
 import { ONBOARDING_CONSENT_VERSION } from '@/src/onboarding/types';
 import { designTokens } from '@/src/theme/tokens';
+import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 
 type OnboardingFlowProps = {
   userId: string;
@@ -34,7 +35,7 @@ function safeActionError(error: unknown): string {
 function ProgressLoading() {
   return (
     <SafeAreaView style={styles.statusScreen}>
-      <ActivityIndicator accessibilityLabel="Loading onboarding" color={designTokens.verified.colors.primary} size="large" />
+      <LoadingIndicator accessibilityLabel="Loading onboarding" color={designTokens.verified.colors.primary} size="large" />
       <Text style={styles.statusText}>Loading your saved progress…</Text>
     </SafeAreaView>
   );
@@ -81,7 +82,7 @@ export function OnboardingFlow({
       if (request === catalogSequence.current) {
         setCampuses([]);
         setInterests([]);
-        setCatalogError('Sample campus and interest options are unavailable. Retry to continue.');
+        setCatalogError('Campus and interest options are unavailable. Retry to continue.');
       }
     } finally {
       if (request === catalogSequence.current) {
@@ -187,7 +188,7 @@ export function OnboardingFlow({
         />
       );
     case 'welcome': {
-      const campusName = campuses.find((campus) => campus.slug === state.campusSlug)?.label ?? 'Sample campus';
+      const campusName = campuses.find((campus) => campus.slug === state.campusSlug)?.label ?? 'Campus not selected';
       return (
         <WelcomeComplete
           campusName={campusName}
@@ -210,9 +211,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: designTokens.provisional.colors.canvas,
     flex: 1,
-    gap: 16,
+    gap: designTokens.spacing.lg,
     justifyContent: 'center',
-    padding: 24,
+    padding: designTokens.spacing.xxl,
   },
   statusText: {
     color: designTokens.provisional.colors.mutedForeground,

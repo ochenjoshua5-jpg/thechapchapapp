@@ -157,7 +157,7 @@ describe('local Supabase community discovery repository', () => {
 
     await expect(repository.getCampuses()).rejects.toMatchObject<Partial<BackendFailure>>({
       code: 'BACKEND_UNAVAILABLE',
-      message: expect.stringContaining('local catalogue is unavailable'),
+      message: expect.stringContaining('campus catalogue is unavailable'),
     });
     await expect(repository.getCampuses()).rejects.not.toThrow('do-not-show');
   });

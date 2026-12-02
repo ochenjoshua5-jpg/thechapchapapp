@@ -46,7 +46,7 @@ export function MessageBubble({ message, isOwnMessage, deliveryState = 'sent' }:
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    marginVertical: 5,
+    marginVertical: designTokens.spacing.xs,
     width: '100%',
   },
   rowOwn: {
@@ -62,16 +62,16 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   bubble: {
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    borderRadius: designTokens.radii.card,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.sm,
   },
   bubbleOwn: {
-    backgroundColor: '#E9E2FF',
+    backgroundColor: designTokens.colors.primarySoft,
     borderBottomRightRadius: 6,
   },
   bubbleOther: {
-    backgroundColor: '#F2F0F8',
+    backgroundColor: designTokens.colors.primarySoft,
     borderBottomLeftRadius: 6,
   },
   body: {
@@ -82,9 +82,9 @@ const styles = StyleSheet.create({
   metaRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 7,
-    paddingHorizontal: 4,
-    paddingTop: 4,
+    gap: designTokens.spacing.sm,
+    paddingHorizontal: designTokens.spacing.xs,
+    paddingTop: designTokens.spacing.xs,
   },
   metaRowOwn: {
     justifyContent: 'flex-end',
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
   },
   failedState: {
-    color: '#A2344B',
+    color: designTokens.colors.dangerStrong,
     fontSize: 10,
     fontWeight: '700',
   },

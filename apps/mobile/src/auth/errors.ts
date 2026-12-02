@@ -11,10 +11,10 @@ type UnknownAuthError = {
 
 const safeMessages: Record<AuthErrorCode, string> = {
   INVALID_CREDENTIALS: "That email and password don't match. Check them and try again.",
-  OFFLINE: "Can't reach local sign-in right now. Check your connection and retry.",
-  SIGNUP_GATED: 'New account creation is off by default. Use a local test account or enable signup only for a verified local setup.',
-  CONFIRMATION_REQUIRED: 'If local confirmation is enabled, confirm the account in the local Supabase test inbox, then sign in.',
-  BACKEND_UNAVAILABLE: 'Local sign-in is not configured. Start local Supabase or use the development-only demo account.',
+  OFFLINE: "Can't reach sign-in right now. Check your connection and retry.",
+  SIGNUP_GATED: 'New account creation is not available yet.',
+  CONFIRMATION_REQUIRED: 'If confirmation is required, check your email, then sign in.',
+  BACKEND_UNAVAILABLE: 'Sign-in is not available right now. Please try again later.',
   PROFILE_UNAVAILABLE: "We couldn't load your private profile. Please retry.",
   UNKNOWN: 'Something went wrong. Try again in a moment.',
 };
@@ -68,7 +68,7 @@ export function mapAuthError(error: unknown, context: ErrorContext): AuthFailure
   }
 
   if (context === 'sign-up' && (code.includes('already') || message.includes('already registered'))) {
-    return new AuthFailure('UNKNOWN', 'Could not create the local account. If you already have one, try signing in.');
+    return new AuthFailure('UNKNOWN', 'Could not create an account. If you already have one, try signing in.');
   }
 
   return safeAuthFailure('UNKNOWN', context === 'sign-up');

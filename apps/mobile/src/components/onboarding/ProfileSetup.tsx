@@ -56,13 +56,13 @@ export function ProfileSetup({
       onContinue={save}
       step="profile"
       title="Set up your space"
-      description="Prototype only: use synthetic details, never real student information. Choose what to share."
+      description="Choose a display name and details you’re comfortable sharing. Avoid private contact or school ID details."
     >
       <View style={styles.avatarBlock}>
-        <View accessible accessibilityLabel="Synthetic profile image placeholder" style={styles.avatarPlaceholder}>
+        <View accessible accessibilityLabel="Profile image placeholder" style={styles.avatarPlaceholder}>
           <UserRound color={designTokens.verified.colors.primary} size={34} />
         </View>
-        <Text style={styles.avatarNote}>Photo upload is not part of this prototype.</Text>
+        <Text style={styles.avatarNote}>Photo uploads are not available yet.</Text>
       </View>
 
       <TextField
@@ -120,13 +120,13 @@ export function ProfileSetup({
 const styles = StyleSheet.create({
   avatarBlock: {
     alignItems: 'center',
-    gap: 10,
+    gap: designTokens.spacing.sm,
   },
   avatarPlaceholder: {
     alignItems: 'center',
-    backgroundColor: '#EAE5FF',
+    backgroundColor: designTokens.colors.primarySoft,
     borderColor: designTokens.verified.colors.primary,
-    borderRadius: 68,
+    borderRadius: designTokens.radii.pill,
     borderStyle: 'dashed',
     borderWidth: 2,
     height: 108,
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     marginTop: -14,
   },
   section: {
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   fieldLabel: {
     color: designTokens.provisional.colors.foreground,
@@ -153,16 +153,16 @@ const styles = StyleSheet.create({
   pronouns: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   pronoun: {
-    backgroundColor: '#F3F0FD',
+    backgroundColor: designTokens.colors.primaryWash,
     borderColor: 'transparent',
-    borderRadius: 999,
+    borderRadius: designTokens.radii.pill,
     borderWidth: 1,
-    minHeight: 42,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: designTokens.spacing.md,
   },
   pronounSelected: {
     backgroundColor: designTokens.verified.colors.primary,
@@ -176,11 +176,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   pronounTextSelected: {
-    color: '#FFFFFF',
+    color: designTokens.colors.white,
   },
   bioInput: {
     height: 116,
-    paddingTop: 12,
+    paddingTop: designTokens.spacing.md,
   },
   characterCount: {
     color: designTokens.provisional.colors.mutedForeground,

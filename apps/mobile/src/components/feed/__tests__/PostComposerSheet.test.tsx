@@ -48,7 +48,7 @@ describe('PostComposerSheet', () => {
     expect(onDraftChange).toHaveBeenCalledWith(expect.objectContaining({ kind: 'text', body: '' }));
   });
 
-  it('validates required post text, displays the campus and preview-only tags, and keeps story sharing disabled', async () => {
+  it('validates required post text, displays the campus and tags availability note, and keeps story sharing disabled', async () => {
     const draft = { ...createEmptyPostComposerDraft(), kind: 'text' as const };
     const onDraftChange = jest.fn();
     const onSubmit = jest.fn();
@@ -57,7 +57,7 @@ describe('PostComposerSheet', () => {
     expect(getByRole('button', { name: 'Submit post' }).props.accessibilityState.disabled).toBe(true);
     expect(getByText('Write something before submitting.')).toBeTruthy();
     expect(getByText('Namugongo')).toBeTruthy();
-    expect(getByText(/local preview only/)).toBeTruthy();
+    expect(getByText(/Interest tags are not published with this post yet/)).toBeTruthy();
     expect(getByRole('switch', { name: 'Also share to my story, unavailable' }).props.accessibilityState)
       .toMatchObject({ checked: false, disabled: true });
 

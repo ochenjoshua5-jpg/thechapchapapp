@@ -56,7 +56,6 @@ export default function MySpaceRoute() {
     <ProfileOverviewScreen
       hasSession={Boolean(session)}
       isDemoSession={session?.isDemo === true}
-      mode={mode}
       onEdit={() => router.push('/profile/edit')}
       onNotifications={() => router.push('/profile/notifications')}
       onSettings={() => router.push('/profile/settings')}

@@ -54,7 +54,6 @@ export function AuthLayout({ title, step, onBack, children }: AuthLayoutProps) {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <Text style={styles.footer}>Local prototype · no phone, SMS, or paid email provider</Text>
     </SafeAreaView>
   );
 }
@@ -68,14 +67,14 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 12,
+    gap: designTokens.spacing.md,
     minHeight: 76,
-    paddingHorizontal: 18,
-    paddingVertical: 8,
+    paddingHorizontal: designTokens.spacing.lg,
+    paddingVertical: designTokens.spacing.sm,
   },
   backButton: {
     alignItems: 'center',
-    borderRadius: 24,
+    borderRadius: designTokens.radii.large,
     justifyContent: 'center',
     minHeight: 48,
     minWidth: 48,
@@ -97,7 +96,7 @@ const styles = StyleSheet.create({
     color: designTokens.provisional.colors.authForeground,
     fontSize: 21,
     fontWeight: '700',
-    marginTop: 2,
+    marginTop: designTokens.spacing.xxs,
     textAlign: 'center',
   },
   headerSpacer: {
@@ -107,28 +106,28 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: designTokens.spacing.lg,
+    paddingVertical: designTokens.spacing.md,
   },
   card: {
     alignSelf: 'center',
     backgroundColor: designTokens.verified.colors.white,
-    borderRadius: 26,
-    gap: 20,
+    borderRadius: designTokens.radii.large,
+    gap: designTokens.spacing.xl,
     maxWidth: 520,
-    padding: 24,
+    padding: designTokens.spacing.xxl,
     width: '100%',
   },
   progressContainer: {
-    gap: 10,
+    gap: designTokens.spacing.sm,
   },
   progressBars: {
     flexDirection: 'row',
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   progressBar: {
-    backgroundColor: '#EAE5F8',
-    borderRadius: 999,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.pill,
     flex: 1,
     height: 6,
   },
@@ -140,12 +139,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     letterSpacing: 0.5,
-  },
-  footer: {
-    color: designTokens.provisional.colors.authMuted,
-    fontSize: 12,
-    paddingBottom: 12,
-    paddingHorizontal: 20,
-    textAlign: 'center',
   },
 });

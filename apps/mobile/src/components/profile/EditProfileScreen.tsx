@@ -1,6 +1,6 @@
 import { Check, UserRound } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { CampusSlug, InterestSlug } from '@/src/backend/types';
 import { Button } from '@/src/components/Button';
@@ -12,6 +12,7 @@ import { useMyProfile } from '@/src/profile/useMyProfile';
 import type { ProfileRepository } from '@/src/profile/types';
 import type { PronounChoice } from '@/src/onboarding/types';
 import { designTokens } from '@/src/theme/tokens';
+import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 
 const campuses: { slug: CampusSlug; label: string }[] = [
   { slug: 'bweyogerere', label: 'Bweyogerere' },
@@ -46,13 +47,12 @@ type DraftProfile = {
 };
 
 type EditProfileScreenProps = {
-  mode: 'demo' | 'local-supabase' | 'unavailable';
   hasSession: boolean;
   repository: ProfileRepository;
   onBack: () => void;
 };
 
-export function EditProfileScreen({ mode, hasSession, repository, onBack }: EditProfileScreenProps) {
+export function EditProfileScreen({ hasSession, repository, onBack }: EditProfileScreenProps) {
   const { profile, loading, saving, error, reload, update } = useMyProfile(repository, hasSession);
   const [draftOverride, setDraftOverride] = useState<DraftProfile | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -111,7 +111,6 @@ export function EditProfileScreen({ mode, hasSession, repository, onBack }: Edit
   return (
     <ProfileScreenFrame
       headerAction={{ label: 'Save', onPress: () => void save(), disabled: loading || !draft, loading: saving }}
-      mode={mode}
       onBack={onBack}
       subtitle="Keep the details that feel like you"
       title="Edit your space"
@@ -119,7 +118,7 @@ export function EditProfileScreen({ mode, hasSession, repository, onBack }: Edit
     >
       {loading ? (
         <View style={styles.loadingRow}>
-          <ActivityIndicator accessibilityLabel="Loading profile" color={designTokens.verified.colors.primary} />
+          <LoadingIndicator accessibilityLabel="Loading profile" color={designTokens.verified.colors.primary} />
           <Text style={styles.mutedText}>Loading your profile…</Text>
         </View>
       ) : visibleError && !profile ? (
@@ -131,11 +130,11 @@ export function EditProfileScreen({ mode, hasSession, repository, onBack }: Edit
         <>
           <SurfaceCard style={styles.avatarCard}>
             <View style={styles.avatar}>
-              {draft.displayName ? <Text style={styles.initial}>{draft.displayName.trim().slice(0, 1).toUpperCase()}</Text> : <UserRound color="#7049D8" size={32} />}
+              {draft.displayName ? <Text style={styles.initial}>{draft.displayName.trim().slice(0, 1).toUpperCase()}</Text> : <UserRound color={designTokens.colors.primaryStrong} size={32} />}
             </View>
             <View style={styles.avatarCopy}>
-              <Text style={styles.avatarTitle}>A simple avatar, just for this prototype</Text>
-              <Text style={styles.mutedText}>Photo uploads are not enabled.</Text>
+              <Text style={styles.avatarTitle}>Profile photo</Text>
+              <Text style={styles.mutedText}>Photo uploads are not available yet.</Text>
             </View>
           </SurfaceCard>
 
@@ -151,12 +150,11 @@ export function EditProfileScreen({ mode, hasSession, repository, onBack }: Edit
           </SurfaceCard>
 
           <SurfaceCard>
-            <SectionHeading title="Your campus" detail="Choose from the sample campuses in this prototype." />
+            <SectionHeading title="Your campus" detail="Choose the campus shown on your profile. This does not verify school membership." />
             <View style={styles.campusList}>
               {campuses.map((campus) => (
                 <ChoiceButton
                   key={campus.slug}
-                  description="Sample campus"
                   label={campus.label}
                   onPress={() => patchDraft({ campusSlug: campus.slug })}
                   selected={draft.campusSlug === campus.slug}
@@ -179,7 +177,7 @@ export function EditProfileScreen({ mode, hasSession, repository, onBack }: Edit
                     onPress={() => patchDraft({ pronouns: choice.value })}
                     style={[styles.pronounChip, selected && styles.pronounChipSelected]}
                   >
-                    {selected ? <Check color="#7049D8" size={14} /> : null}
+                    {selected ? <Check color={designTokens.colors.primaryStrong} size={14} /> : null}
                     <Text style={[styles.pronounText, selected && styles.pronounTextSelected]}>{choice.label}</Text>
                   </Pressable>
                 );
@@ -235,118 +233,118 @@ export function EditProfileScreen({ mode, hasSession, repository, onBack }: Edit
 const styles = StyleSheet.create({
   loadingRow: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.surface,
+    borderRadius: designTokens.radii.card,
     flexDirection: 'row',
-    gap: 12,
-    padding: 18,
+    gap: designTokens.spacing.md,
+    padding: designTokens.spacing.lg,
   },
   avatarCard: {
     alignItems: 'center',
-    backgroundColor: '#F3EEFF',
-    borderColor: '#E7DDFF',
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
     flexDirection: 'row',
-    gap: 14,
+    gap: designTokens.spacing.md,
   },
   avatar: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#9A79F4',
-    borderRadius: 48,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.pill,
     borderWidth: 2,
     height: 78,
     justifyContent: 'center',
     width: 78,
   },
   initial: {
-    color: '#7049D8',
+    color: designTokens.colors.primaryStrong,
     fontSize: 28,
     fontWeight: '800',
   },
   avatarCopy: {
     flex: 1,
-    gap: 4,
+    gap: designTokens.spacing.xs,
   },
   avatarTitle: {
-    color: '#2B2638',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 14,
     fontWeight: '700',
     lineHeight: 20,
   },
   formCard: {
-    gap: 7,
+    gap: designTokens.spacing.sm,
   },
   fieldHint: {
-    color: '#756F80',
+    color: designTokens.colors.mutedStrong,
     fontSize: 12,
     lineHeight: 17,
   },
   campusList: {
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   pronounWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   pronounChip: {
     alignItems: 'center',
-    backgroundColor: '#F7F5FB',
-    borderColor: '#ECE8F2',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 5,
+    gap: designTokens.spacing.xs,
     justifyContent: 'center',
-    minHeight: 42,
-    paddingHorizontal: 13,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
+    paddingHorizontal: designTokens.spacing.md,
   },
   pronounChipSelected: {
-    backgroundColor: '#EBE3FF',
-    borderColor: '#A78CF2',
+    backgroundColor: designTokens.colors.primarySoft,
+    borderColor: designTokens.colors.primaryBorder,
   },
   pronounText: {
-    color: '#393443',
+    color: designTokens.colors.foregroundStrong,
     fontSize: 13,
     fontWeight: '600',
   },
   pronounTextSelected: {
-    color: '#5F3EBB',
+    color: designTokens.colors.primaryDeep,
   },
   bioInput: {
     minHeight: 130,
-    paddingTop: 12,
+    paddingTop: designTokens.spacing.md,
   },
   counter: {
     alignSelf: 'flex-end',
-    color: '#827D8C',
+    color: designTokens.colors.mutedStrong,
     fontSize: 11,
     marginTop: -9,
   },
   interestWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: designTokens.spacing.sm,
   },
   errorText: {
-    color: '#7B2430',
+    color: designTokens.colors.dangerStrong,
     fontSize: 13,
     lineHeight: 20,
   },
   successText: {
-    color: '#236D5A',
+    color: designTokens.colors.success,
     fontSize: 13,
     fontWeight: '600',
     textAlign: 'center',
   },
   footer: {
-    color: '#716F7B',
+    color: designTokens.colors.mutedStrong,
     fontSize: 12,
     lineHeight: 18,
     textAlign: 'center',
   },
   mutedText: {
-    color: '#716F7B',
+    color: designTokens.colors.mutedStrong,
     fontSize: 12,
     lineHeight: 17,
   },

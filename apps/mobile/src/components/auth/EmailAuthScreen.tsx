@@ -46,11 +46,11 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
     setInfoMessage(null);
 
     if (!emailAvailable) {
-      setFormError('Email and password require a local Supabase configuration. Use the synthetic demo account in development.');
+      setFormError('Email sign-in is not available yet.');
       return;
     }
     if (isSignUp && !auth.canSignUp) {
-      setFormError('New account creation is off by default. Use a local test account or enable signup only for a verified local setup.');
+      setFormError('New account creation is not available yet.');
       return;
     }
 
@@ -74,7 +74,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
       if (isSignUp) {
         const result = await auth.signUpWithEmail(credentials);
         if (result.status === 'confirmation-required') {
-          setInfoMessage('If local confirmation is enabled, confirm the account in the local Supabase test inbox, then sign in.');
+          setInfoMessage('If confirmation is required, check your email, then sign in.');
           return;
         }
       } else {
@@ -89,7 +89,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
     }
   };
 
-  const continueAsDemo = async () => {
+  const continueAsGuest = async () => {
     setFormError(null);
     setAuthError(null);
     setSubmitting(true);
@@ -104,7 +104,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
     }
   };
 
-  const title = isSignUp ? 'Create local account' : 'Email sign-in';
+  const title = isSignUp ? 'Create account' : 'Email sign-in';
 
   return (
     <AuthLayout onBack={() => router.back()} step={2} title={title}>
@@ -113,16 +113,10 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           <Text accessibilityRole="header" style={styles.heading}>{isSignUp ? 'Start with your email' : 'Welcome back'}</Text>
           <Text style={styles.subheading}>
             {isSignUp
-              ? 'Create a local test account using email and password. No school or phone details are collected here.'
-              : 'Sign in to your local account. Your password is sent only to the configured local Supabase Auth service.'}
+              ? 'Create an account with email and password. No school or phone details are collected here.'
+              : 'Sign in to ChapChap with your email and password.'}
           </Text>
         </View>
-
-        {auth.configurationNotice ? (
-          <View accessibilityLiveRegion="polite" style={styles.infoBox}>
-            <Text style={styles.infoText}>{auth.configurationNotice}</Text>
-          </View>
-        ) : null}
 
         {authError?.code === 'OFFLINE' ? <OfflineBanner isOffline message={authError.message} /> : null}
         {formError ? <Text accessibilityLiveRegion="assertive" accessibilityRole="alert" style={styles.formError}>{formError}</Text> : null}
@@ -141,7 +135,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           keyboardType="email-address"
           label="Email address"
           onChangeText={setEmail}
-          placeholder="you@example.test"
+          placeholder="you@example.com"
           returnKeyType="next"
           textContentType="emailAddress"
           value={email}
@@ -156,7 +150,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
             onChangeText={setPassword}
             placeholder="Enter your password"
             secureTextEntry={!showPassword}
-            style={{ paddingRight: 54 }}
+            style={{ paddingRight: designTokens.spacing.xxxxxl }}
             textContentType={isSignUp ? 'newPassword' : 'password'}
             value={password}
           />
@@ -190,29 +184,29 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           <View accessibilityRole="text" style={styles.gateBox}>
             <Text style={styles.gateText}>
               {isSignUp
-                ? 'Sign-up is off by default. Use a local test account; no paid email or custom OTP flow is enabled.'
-                : 'Email sign-in is available only with a local Supabase stack. No hosted auth endpoint is used.'}
+                ? 'Account creation is not available yet.'
+                : 'Email sign-in is not available right now.'}
             </Text>
           </View>
         ) : null}
 
         <Button disabled={!formAvailable} loading={submitting} onPress={() => void submit()} testID="email-auth-submit">
-          {isSignUp ? 'Create local account' : 'Sign in'}
+          {isSignUp ? 'Create account' : 'Sign in'}
         </Button>
 
         {auth.demoLoginAvailable && !isSignUp ? (
-          <Button loading={submitting} onPress={() => void continueAsDemo()} variant="secondary" testID="email-auth-demo">
-            Continue as synthetic demo account
+          <Button loading={submitting} onPress={() => void continueAsGuest()} variant="secondary" testID="email-auth-guest">
+            Continue as guest
           </Button>
         ) : null}
 
         {isSignUp ? (
-          <Pressable accessibilityRole="button" onPress={() => router.replace('/auth/sign-in')} style={styles.linkButton}>
-            <Text style={styles.linkText}>Already have a local test account? Sign in</Text>
+          <Pressable accessibilityLabel="Already have an account? Sign in" accessibilityRole="button" onPress={() => router.replace('/auth/sign-in')} style={styles.linkButton}>
+            <Text style={styles.linkText}>Already have an account? Sign in</Text>
           </Pressable>
         ) : (
-          <Pressable accessibilityRole="button" onPress={() => router.push('/auth/sign-up')} style={styles.linkButton}>
-            <Text style={styles.linkText}>{auth.canSignUp ? 'Create a local test account' : 'New account creation is gated'}</Text>
+          <Pressable accessibilityLabel={auth.canSignUp ? 'Create an account' : 'Sign-up is not available yet'} accessibilityRole="button" onPress={() => router.push('/auth/sign-up')} style={styles.linkButton}>
+            <Text style={styles.linkText}>{auth.canSignUp ? 'Create an account' : 'Sign-up is not available yet'}</Text>
           </Pressable>
         )}
       </View>
@@ -222,11 +216,11 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
 
 const styles = StyleSheet.create({
   form: {
-    gap: 18,
+    gap: designTokens.spacing.lg,
   },
   intro: {
-    gap: 8,
-    marginBottom: 2,
+    gap: designTokens.spacing.sm,
+    marginBottom: designTokens.spacing.xxs,
   },
   heading: {
     color: designTokens.provisional.colors.foreground,
@@ -240,31 +234,21 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 23,
   },
-  infoBox: {
-    backgroundColor: '#F4F1FF',
-    borderRadius: 12,
-    padding: 12,
-  },
-  infoText: {
-    color: designTokens.provisional.colors.foreground,
-    fontSize: 13,
-    lineHeight: 19,
-  },
   formError: {
-    backgroundColor: '#FFF0F2',
+    backgroundColor: designTokens.colors.dangerSurface,
     borderColor: designTokens.verified.colors.error,
-    borderRadius: 12,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
-    color: '#7B2430',
+    color: designTokens.colors.dangerStrong,
     lineHeight: 21,
-    padding: 12,
+    padding: designTokens.spacing.md,
   },
   infoSuccess: {
-    backgroundColor: '#EAFBF8',
-    borderRadius: 12,
-    color: '#125F56',
+    backgroundColor: designTokens.colors.successSurface,
+    borderRadius: designTokens.radii.control,
+    color: designTokens.colors.success,
     lineHeight: 21,
-    padding: 12,
+    padding: designTokens.spacing.md,
   },
   passwordField: {
     justifyContent: 'center',
@@ -279,9 +263,9 @@ const styles = StyleSheet.create({
     right: 2,
   },
   gateBox: {
-    backgroundColor: '#F5F4F8',
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: designTokens.colors.surfaceSubtle,
+    borderRadius: designTokens.radii.control,
+    padding: designTokens.spacing.md,
   },
   gateText: {
     color: designTokens.provisional.colors.mutedForeground,
@@ -292,7 +276,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 48,
-    paddingHorizontal: 8,
+    paddingHorizontal: designTokens.spacing.sm,
   },
   linkText: {
     color: designTokens.verified.colors.primary,

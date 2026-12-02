@@ -9,7 +9,7 @@ export type CampusPillProps = {
 /** A neutral campus identifier; campus-specific colors are intentionally not guessed. */
 export function CampusPill({ label }: CampusPillProps) {
   return (
-    <Text accessibilityRole="text" style={styles.pill}>
+    <Text accessibilityLabel={label} accessibilityRole="text" style={styles.pill}>
       {label}
     </Text>
   );
@@ -18,11 +18,15 @@ export function CampusPill({ label }: CampusPillProps) {
 const styles = StyleSheet.create({
   pill: {
     alignSelf: 'flex-start',
-    backgroundColor: designTokens.verified.colors.inputDefault,
-    borderRadius: designTokens.verified.dimensions.pillRadius,
-    color: designTokens.provisional.colors.foreground,
+    backgroundColor: designTokens.colors.surfaceSubtle,
+    borderColor: designTokens.colors.border,
+    borderRadius: designTokens.radii.pill,
+    borderWidth: 1,
+    color: designTokens.colors.foreground,
+    fontSize: designTokens.typography.pill,
+    fontWeight: '500',
     overflow: 'hidden',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.xs,
   },
 });

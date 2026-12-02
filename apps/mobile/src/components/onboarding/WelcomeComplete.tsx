@@ -34,7 +34,7 @@ export function WelcomeComplete({
     >
       <View style={styles.celebration}>
         <View style={styles.sparkleCircle}>
-          <Sparkles color="#FFFFFF" size={34} />
+          <Sparkles color={designTokens.colors.white} size={34} />
         </View>
         <Text style={styles.celebrationTitle}>You’re all set to explore</Text>
         <Text style={styles.celebrationCopy}>This is a synthetic prototype, not access to a live community.</Text>
@@ -66,15 +66,15 @@ export function WelcomeComplete({
 const styles = StyleSheet.create({
   celebration: {
     alignItems: 'center',
-    backgroundColor: '#F3F0FF',
-    borderRadius: 22,
-    gap: 11,
-    padding: 24,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.large,
+    gap: designTokens.spacing.md,
+    padding: designTokens.spacing.xxl,
   },
   sparkleCircle: {
     alignItems: 'center',
     backgroundColor: designTokens.verified.colors.primary,
-    borderRadius: 38,
+    borderRadius: designTokens.radii.pill,
     height: 76,
     justifyContent: 'center',
     width: 76,
@@ -92,36 +92,36 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   summaryCard: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#ECE9F3',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.surface,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 17,
-    padding: 17,
+    gap: designTokens.spacing.lg,
+    padding: designTokens.spacing.lg,
   },
   summaryRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 9,
+    gap: designTokens.spacing.sm,
   },
   bullet: {
     alignItems: 'center',
-    backgroundColor: '#E1F8F1',
-    borderRadius: 12,
+    backgroundColor: designTokens.colors.successSurface,
+    borderRadius: designTokens.radii.control,
     height: 24,
     justifyContent: 'center',
     width: 24,
   },
   tick: {
-    color: '#087F74',
+    color: designTokens.colors.success,
     fontSize: 14,
     fontWeight: '800',
   },
   pendingDot: {
-    backgroundColor: '#8C78D7',
-    borderRadius: 6,
+    backgroundColor: designTokens.colors.primaryStrong,
+    borderRadius: designTokens.radii.small,
     height: 12,
-    marginHorizontal: 6,
+    marginHorizontal: designTokens.spacing.xs,
     width: 12,
   },
   summaryLabel: {
@@ -135,18 +135,18 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   pendingValue: {
-    color: '#5A4B9E',
+    color: designTokens.colors.primaryDeep,
     fontSize: 14,
     fontWeight: '700',
   },
   pendingNotice: {
-    backgroundColor: '#F4F1FF',
-    borderRadius: 14,
-    gap: 5,
-    padding: 14,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.control,
+    gap: designTokens.spacing.xs,
+    padding: designTokens.spacing.md,
   },
   pendingNoticeTitle: {
-    color: '#57439E',
+    color: designTokens.colors.primaryDeep,
     fontSize: 13,
     fontWeight: '700',
   },

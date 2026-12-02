@@ -76,7 +76,7 @@ select lives_ok(
   'owner may update only allow-listed profile and preference fields'
 );
 select is((select display_name from public.profiles), 'Ayo Owner', 'owner display name is saved');
-select is((select campus_slug from public.profiles), 'bweyogerere', 'owner may change to a listed sample campus');
+select is((select campus_slug from public.profiles), 'bweyogerere', 'owner may change to an available campus');
 select is((select pronouns from public.profiles), 'they-them', 'owner pronouns are saved from the allow-list');
 select is((select bio from public.profiles), 'A private test intro.', 'owner bio is saved');
 select is((select array_to_string(interest_slugs, ',' ) from public.profiles), 'music,reading', 'owner interests are saved from the catalogue');

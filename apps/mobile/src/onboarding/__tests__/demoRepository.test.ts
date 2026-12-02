@@ -42,7 +42,7 @@ describe('synthetic local onboarding repository', () => {
     });
     await first.saveStep(USER_ID, {
       nextStep: 'interests',
-      fields: { displayName: 'Ayo Demo', pronouns: 'they-them', bio: 'Synthetic profile only.' },
+      fields: { displayName: 'Ayo', pronouns: 'they-them', bio: 'I enjoy music and reading.' },
     });
     await first.saveStep(USER_ID, { nextStep: 'privacy', fields: { interestSlugs: ['music', 'reading'] } });
 
@@ -53,9 +53,9 @@ describe('synthetic local onboarding repository', () => {
       campusSlug: 'namugongo',
       consentState: 'accepted',
       consentVersion: ONBOARDING_CONSENT_VERSION,
-      displayName: 'Ayo Demo',
+      displayName: 'Ayo',
       pronouns: 'they-them',
-      bio: 'Synthetic profile only.',
+      bio: 'I enjoy music and reading.',
       interestSlugs: ['music', 'reading'],
       profileVisibility: 'restricted',
       verificationStatus: 'pending',
@@ -113,7 +113,7 @@ describe('synthetic local onboarding repository', () => {
       campusSlug: 'namugongo',
       consentState: 'accepted',
       consentVersion: ONBOARDING_CONSENT_VERSION,
-      displayName: 'Ayo Demo',
+      displayName: 'Ayo',
       pronouns: null,
       bio: null,
       interestSlugs: [],

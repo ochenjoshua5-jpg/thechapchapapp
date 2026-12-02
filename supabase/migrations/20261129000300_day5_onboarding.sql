@@ -186,11 +186,11 @@ begin
 
   if p_fields ? 'campus_slug' then
     if jsonb_typeof(p_fields -> 'campus_slug') is distinct from 'string' then
-      raise exception 'Campus must be one of the sample options.' using errcode = '22023';
+      raise exception 'Choose a campus from the available options.' using errcode = '22023';
     end if;
     v_campus_slug := p_fields ->> 'campus_slug';
     if v_campus_slug not in ('bweyogerere', 'namugongo', 'lugazi') then
-      raise exception 'Campus must be one of the sample options.' using errcode = '22023';
+      raise exception 'Choose a campus from the available options.' using errcode = '22023';
     end if;
   end if;
 
@@ -242,14 +242,14 @@ begin
 
   if p_fields ? 'interest_slugs' then
     if jsonb_typeof(p_fields -> 'interest_slugs') is distinct from 'array' then
-      raise exception 'Interests must be a list of sample options.' using errcode = '22023';
+      raise exception 'Choose interests from the available options.' using errcode = '22023';
     end if;
     if exists (
       select 1
         from jsonb_array_elements(p_fields -> 'interest_slugs') as selected(item)
        where jsonb_typeof(selected.item) is distinct from 'string'
     ) then
-      raise exception 'Interests must be a list of sample options.' using errcode = '22023';
+      raise exception 'Choose interests from the available options.' using errcode = '22023';
     end if;
 
     select coalesce(array_agg(selected.value order by selected.ordinality), '{}'::text[])
@@ -261,7 +261,7 @@ begin
         'reading', 'music', 'football', 'art', 'coding', 'environment', 'study-skills', 'board-games'
       ]::text[])
       or (select count(*) <> count(distinct selected.value) from unnest(v_interest_slugs) as selected(value)) then
-      raise exception 'Choose each listed sample interest at most once.' using errcode = '22023';
+      raise exception 'Choose each interest at most once.' using errcode = '22023';
     end if;
   end if;
 

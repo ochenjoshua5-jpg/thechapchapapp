@@ -8,7 +8,6 @@ import { designTokens } from '@/src/theme/tokens';
 
 type FeedPostCardProps = {
   post: CampusFeedItem;
-  isDemoSample: boolean;
   reaction?: ReactionViewState;
   vote?: VoteViewState;
   onReact: (postId: string) => void;
@@ -24,7 +23,6 @@ function formatPostTime(value: string): string {
 
 export function FeedPostCard({
   post,
-  isDemoSample,
   reaction,
   vote,
   onReact,
@@ -45,14 +43,11 @@ export function FeedPostCard({
           <Text style={styles.avatarLetter}>C</Text>
         </View>
         <View style={styles.authorCopy}>
-          <View style={styles.authorTitleRow}>
-            <Text style={styles.authorName}>Campus community</Text>
-            {isDemoSample ? <Text style={styles.sampleBadge}>SAMPLE</Text> : null}
-          </View>
+          <Text style={styles.authorName}>Campus community</Text>
           <Text style={styles.timestamp}>{formatPostTime(post.createdAt)}</Text>
         </View>
         <Pressable
-          accessibilityHint="Opens information about reporting. This prototype does not send reports."
+          accessibilityHint="Opens reporting options for this post."
           accessibilityLabel="Report post"
           accessibilityRole="button"
           hitSlop={6}
@@ -123,26 +118,26 @@ export function FeedPostCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: designTokens.verified.colors.white,
-    borderColor: '#F0EDF7',
-    borderRadius: 20,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
-    gap: 14,
-    padding: 16,
-    shadowColor: '#2C1B62',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.05,
-    shadowRadius: 16,
-    elevation: 2,
+    gap: designTokens.spacing.md,
+    padding: designTokens.spacing.lg,
+    shadowColor: designTokens.colors.shadow,
+    shadowOffset: designTokens.elevation.offsetLarge,
+    shadowOpacity: designTokens.elevation.shadowOpacitySubtle,
+    shadowRadius: designTokens.elevation.shadowRadiusLarge,
+    elevation: designTokens.elevation.card,
   },
   authorRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 10,
+    gap: designTokens.spacing.sm,
   },
   avatar: {
     alignItems: 'center',
-    backgroundColor: '#EAE5FF',
-    borderRadius: 22,
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.large,
     height: 44,
     justifyContent: 'center',
     width: 44,
@@ -154,29 +149,12 @@ const styles = StyleSheet.create({
   },
   authorCopy: {
     flex: 1,
-    gap: 3,
-  },
-  authorTitleRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 7,
+    gap: designTokens.spacing.xs,
   },
   authorName: {
     color: designTokens.provisional.colors.foreground,
     fontSize: 14,
     fontWeight: '700',
-  },
-  sampleBadge: {
-    backgroundColor: '#F0ECFF',
-    borderRadius: 999,
-    color: designTokens.verified.colors.primary,
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.4,
-    overflow: 'hidden',
-    paddingHorizontal: 7,
-    paddingVertical: 3,
   },
   timestamp: {
     color: designTokens.provisional.colors.mutedForeground,
@@ -184,11 +162,11 @@ const styles = StyleSheet.create({
   },
   reportButton: {
     alignItems: 'center',
-    borderRadius: 22,
-    height: 44,
+    borderRadius: designTokens.radii.large,
+    height: designTokens.dimensions.iconButtonSize,
     justifyContent: 'center',
     marginRight: -4,
-    width: 44,
+    width: designTokens.dimensions.iconButtonSize,
   },
   body: {
     color: designTokens.provisional.colors.foreground,
@@ -203,27 +181,27 @@ const styles = StyleSheet.create({
   actions: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 12,
+    gap: designTokens.spacing.md,
     justifyContent: 'space-between',
   },
   supportButton: {
     alignItems: 'center',
-    borderColor: '#EAE5FF',
-    borderRadius: 999,
+    borderColor: designTokens.colors.primaryBorder,
+    borderRadius: designTokens.radii.pill,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 7,
+    gap: designTokens.spacing.sm,
     justifyContent: 'center',
-    minHeight: 44,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
     minWidth: 112,
-    paddingHorizontal: 14,
+    paddingHorizontal: designTokens.spacing.md,
   },
   supportButtonSaved: {
-    backgroundColor: '#F1EDFF',
-    borderColor: '#D3C7FF',
+    backgroundColor: designTokens.colors.primaryWash,
+    borderColor: designTokens.colors.primaryBorder,
   },
   supportIcon: {
-    color: '#7562A9',
+    color: designTokens.colors.mutedStrong,
     fontSize: 19,
     lineHeight: 22,
   },
@@ -240,11 +218,11 @@ const styles = StyleSheet.create({
   },
   repliesGate: {
     alignItems: 'center',
-    backgroundColor: '#F8F7FB',
-    borderRadius: 999,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.pill,
     justifyContent: 'center',
     minHeight: 40,
-    paddingHorizontal: 13,
+    paddingHorizontal: designTokens.spacing.md,
   },
   repliesGateText: {
     color: designTokens.provisional.colors.mutedForeground,
@@ -255,7 +233,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   actionError: {
-    color: '#A22E45',
+    color: designTokens.colors.dangerStrong,
     fontSize: 12,
     lineHeight: 18,
   },

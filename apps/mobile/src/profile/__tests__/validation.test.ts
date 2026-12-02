@@ -9,7 +9,7 @@ import {
 import type { MyProfile } from '@/src/profile/types';
 
 const validProfile: MyProfile = {
-  displayName: 'Ayo Demo',
+  displayName: 'Ayo',
   campusSlug: 'bweyogerere',
   pronouns: 'they-them',
   bio: 'A synthetic profile.',

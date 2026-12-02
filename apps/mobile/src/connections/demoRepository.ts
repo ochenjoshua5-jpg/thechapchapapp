@@ -152,7 +152,7 @@ function toEntry(request: DemoRequest, userId: string): CommunityConnectionEntry
   };
 }
 
-/** Fictional-only, local persistence for visual and interaction testing; not a shared user backend. */
+/** Device-local connection persistence for the guest session; it is not a shared user backend. */
 export class DemoConnectionsRepository implements CommunityConnectionsRepository {
   private actionQueue: Promise<void> = Promise.resolve();
   private readonly blockedPairs: readonly { blockerUserId: string; blockedUserId: string }[];

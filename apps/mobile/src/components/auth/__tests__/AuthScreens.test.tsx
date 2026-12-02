@@ -82,7 +82,7 @@ describe('auth/onboarding screens', () => {
     await fireEvent.changeText(getByLabelText('Password'), 'not-the-password');
     await fireEvent.press(getByTestId('email-auth-submit'));
 
-    expect(await findByLabelText("Can't reach local sign-in right now. Check your connection and retry.")).toBeTruthy();
+    expect(await findByLabelText("Can't reach sign-in right now. Check your connection and retry.")).toBeTruthy();
   });
 
   it('keeps signup gated and announces that phone OTP is not available', async () => {
@@ -92,9 +92,10 @@ describe('auth/onboarding screens', () => {
     );
 
     expect(getByText('Phone number')).toBeTruthy();
-    expect(getByText('SMS and OTP are intentionally not configured')).toBeTruthy();
-    expect(getByText('New account creation is off by default. Enable it only for a verified local test setup.')).toBeTruthy();
-    expect(getByRole('button', { name: 'Continue as synthetic demo account' })).toBeTruthy();
+    expect(getByText('Phone sign-in is not available yet')).toBeTruthy();
+    expect(getByText('New account creation is not available yet.')).toBeTruthy();
+    expect(getByText('Guest activity is saved only on this device and is not shared with other accounts.')).toBeTruthy();
+    expect(getByRole('button', { name: 'Continue as guest' })).toBeTruthy();
   });
 
   it('disables the signup action until local signup is explicitly enabled', async () => {
@@ -102,7 +103,7 @@ describe('auth/onboarding screens', () => {
       <EmailAuthScreen mode="sign-up" />,
       makeRepository(),
     );
-    const submit = getByRole('button', { name: 'Create local account' });
+    const submit = getByRole('button', { name: 'Create account' });
 
     expect(submit.props.accessibilityState).toMatchObject({ disabled: true });
   });

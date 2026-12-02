@@ -44,7 +44,7 @@ function makeMockRepository(mode: ChatRepository['mode'], thread: ChatThread): j
 const emptyThread: ChatThread = {
   conversationId,
   peerUserId: '00000000-0000-4000-8000-000000000005',
-  displayName: 'Ari Example',
+  displayName: 'Ari',
   campusLabel: 'Bweyogerere',
   messages: [],
 };
@@ -57,7 +57,7 @@ describe('chat screens', () => {
     );
 
     expect(await findByTestId('chat-disabled-gate')).toBeTruthy();
-    expect(await findByText('Chat is off')).toBeTruthy();
+    expect(await findByText('Messaging unavailable')).toBeTruthy();
     expect(repository.listConversations).not.toHaveBeenCalled();
     expect(repository.getConversation).not.toHaveBeenCalled();
     expect(repository.sendMessage).not.toHaveBeenCalled();
@@ -81,7 +81,7 @@ describe('chat screens', () => {
     );
 
     expect(await findByRole('header', { name: 'No accepted conversations yet' })).toBeTruthy();
-    expect(await findByText(/no search-for-strangers or start-new-chat action/i)).toBeTruthy();
+    expect(await findByText(/start chats with people you haven’t connected with/i)).toBeTruthy();
     expect(queryByText(/new chat|message anyone|find people to message/i)).toBeNull();
     await fireEvent.press(await findByRole('button', { name: 'Open Mukwanos' }));
     expect(onOpenConnections).toHaveBeenCalledTimes(1);
@@ -105,14 +105,14 @@ describe('chat screens', () => {
       }]);
       const screen = await renderSafe(<ChatScreen isDemoSession mode="demo" repository={repository} />);
       expect(add).not.toHaveBeenCalled();
-      await fireEvent.press(await screen.findByRole('button', { name: 'Conversation with Ari Example' }));
+      await fireEvent.press(await screen.findByRole('button', { name: 'Conversation with Ari' }));
       expect(await screen.findByTestId('chat-conversation')).toBeTruthy();
       expect(add).toHaveBeenCalledTimes(1);
       await act(() => { expect(handler?.({ type: 'hardwareBackPress', timeStamp: 0 })).toBe(true); });
       expect(screen.queryByTestId('chat-conversation')).toBeNull();
-      expect(await screen.findByRole('button', { name: 'Conversation with Ari Example' })).toBeTruthy();
+      expect(await screen.findByRole('button', { name: 'Conversation with Ari' })).toBeTruthy();
       expect(remove).toHaveBeenCalledTimes(1);
-      await fireEvent.press(screen.getByRole('button', { name: 'Conversation with Ari Example' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Conversation with Ari' }));
       expect(add).toHaveBeenCalledTimes(2);
       await screen.rerender(<SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 24, right: 0, bottom: 24, left: 0 } }}><ChatScreen isDemoSession isFocused={false} mode="demo" repository={repository} /></SafeAreaProvider>);
       expect(remove).toHaveBeenCalledTimes(2);

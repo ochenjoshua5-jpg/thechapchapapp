@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Animated,
+  Easing,
   FlatList,
   Platform,
   ScrollView,
@@ -233,7 +234,8 @@ export function DiscoverScreen({ repository = backendRepository, safety = safety
     resultOpacity.setValue(0.96);
     resultAnimation.current = Animated.timing(resultOpacity, {
       toValue: 1,
-      duration: 160,
+      duration: designTokens.motion.duration.standard,
+      easing: Easing.bezier(...designTokens.motion.easing.standard),
       useNativeDriver: Platform.OS !== 'web',
     });
     resultAnimation.current.start();
@@ -348,7 +350,6 @@ export function DiscoverScreen({ repository = backendRepository, safety = safety
 
   return (
     <AppShell
-      backendMode={repository.mode}
       title="Discover"
       subtitle="Campus communities and shared interests"
     >
@@ -360,12 +361,6 @@ export function DiscoverScreen({ repository = backendRepository, safety = safety
         showsVerticalScrollIndicator={false}
         testID={columns === 1 ? 'discover-group-grid-1-column' : 'discover-group-grid-2-column'}
         ListHeaderComponent={<View style={styles.listSection}>
-          {repository.configurationNotice ? (
-            <View accessibilityLiveRegion="polite" style={styles.notice}>
-              <Text style={styles.noticeText}>{repository.configurationNotice}</Text>
-            </View>
-          ) : null}
-
           <DiscoverHero compact={compactLayout} />
 
           <View style={styles.filterSection}>
@@ -565,30 +560,30 @@ function RetryPanel({ error, retryLabel, onRetry }: RetryPanelProps) {
 
 const styles = StyleSheet.create({
   content: {
-    gap: 18,
-    paddingBottom: 36,
+    gap: designTokens.spacing.lg,
+    paddingBottom: designTokens.spacing.xxxxl,
   },
   listSection: {
-    gap: 18,
+    gap: designTokens.spacing.lg,
   },
   notice: {
-    backgroundColor: '#FFF8E8',
-    borderColor: '#E6C66A',
-    borderRadius: 14,
+    backgroundColor: designTokens.colors.warningSurface,
+    borderColor: designTokens.colors.warningBorder,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
-    padding: 12,
+    padding: designTokens.spacing.md,
   },
   noticeText: {
     color: designTokens.provisional.colors.foreground,
     lineHeight: 19,
   },
   filterSection: {
-    gap: 9,
+    gap: designTokens.spacing.sm,
   },
   filterHeadingRow: {
     alignItems: 'baseline',
     flexDirection: 'row',
-    gap: 8,
+    gap: designTokens.spacing.sm,
     justifyContent: 'space-between',
   },
   filterHint: {
@@ -596,34 +591,34 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   chipRow: {
-    gap: 8,
-    paddingRight: 4,
+    gap: designTokens.spacing.sm,
+    paddingRight: designTokens.spacing.xs,
   },
   preferenceError: {
-    backgroundColor: '#FFF4F4',
-    borderColor: '#F0C2C6',
-    borderRadius: 13,
+    backgroundColor: designTokens.colors.dangerSurface,
+    borderColor: designTokens.colors.dangerBorder,
+    borderRadius: designTokens.radii.control,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.sm,
   },
   preferenceErrorText: {
-    color: '#7B2430',
+    color: designTokens.colors.dangerStrong,
     lineHeight: 19,
   },
   retryPanel: {
     alignItems: 'center',
     backgroundColor: designTokens.verified.colors.white,
-    borderColor: '#ECE9F1',
-    borderRadius: 22,
+    borderColor: designTokens.colors.borderSubtle,
+    borderRadius: designTokens.radii.large,
     borderWidth: 1,
-    gap: 12,
-    padding: 18,
+    gap: designTokens.spacing.md,
+    padding: designTokens.spacing.lg,
   },
   retryIcon: {
     alignItems: 'center',
-    backgroundColor: '#F1EDFF',
-    borderRadius: 18,
+    backgroundColor: designTokens.colors.primaryWash,
+    borderRadius: designTokens.radii.card,
     height: 52,
     justifyContent: 'center',
     width: 52,
@@ -645,46 +640,46 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   retryHint: {
-    color: '#5F47B9',
+    color: designTokens.colors.primaryStrong,
     fontSize: 12,
     lineHeight: 18,
     textAlign: 'center',
   },
   inlineError: {
     alignItems: 'center',
-    backgroundColor: '#FFF5F3',
-    borderColor: '#F1D3CD',
-    borderRadius: 15,
+    backgroundColor: designTokens.colors.dangerSurface,
+    borderColor: designTokens.colors.dangerBorder,
+    borderRadius: designTokens.radii.card,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 6,
-    paddingLeft: 12,
-    paddingVertical: 5,
+    gap: designTokens.spacing.xs,
+    paddingLeft: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.xs,
   },
   inlineErrorCopy: {
     flex: 1,
-    paddingVertical: 6,
+    paddingVertical: designTokens.spacing.xs,
   },
   inlineErrorText: {
-    color: '#7B3D31',
+    color: designTokens.colors.dangerStrong,
     fontSize: 12,
     lineHeight: 18,
   },
   inlineRetryButton: {
     minHeight: designTokens.verified.dimensions.minimumTouchTarget,
-    paddingHorizontal: 12,
+    paddingHorizontal: designTokens.spacing.md,
     width: 'auto',
   },
   groupSectionHeader: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 12,
+    gap: designTokens.spacing.md,
     justifyContent: 'space-between',
-    marginTop: 2,
+    marginTop: designTokens.spacing.xxs,
   },
   groupTitleBlock: {
     flex: 1,
-    gap: 3,
+    gap: designTokens.spacing.xs,
   },
   groupSectionTitle: {
     color: designTokens.provisional.colors.foreground,
@@ -697,12 +692,12 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   groupGrid: {
-    gap: 12,
+    gap: designTokens.spacing.md,
   },
   groupRow: {
     alignItems: 'stretch',
     flexDirection: 'row',
-    gap: 12,
+    gap: designTokens.spacing.md,
   },
   gridPlaceholder: {
     flex: 1,
@@ -714,7 +709,7 @@ const styles = StyleSheet.create({
   },
   endOfList: {
     alignItems: 'center',
-    paddingVertical: 2,
+    paddingVertical: designTokens.spacing.xxs,
   },
   endOfListText: {
     color: designTokens.provisional.colors.mutedForeground,

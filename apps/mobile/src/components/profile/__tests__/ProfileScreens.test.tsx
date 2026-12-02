@@ -8,10 +8,10 @@ import { SettingsScreen } from '@/src/components/profile/SettingsScreen';
 import type { MyProfile, ProfileRepository, ProfileUpdate } from '@/src/profile/types';
 
 const profile: MyProfile = {
-  displayName: 'Ayo Demo',
+  displayName: 'Ayo',
   campusSlug: 'bweyogerere',
   pronouns: 'they-them',
-  bio: 'A synthetic profile for local testing.',
+  bio: 'I enjoy music and reading.',
   interestSlugs: ['music', 'reading'],
   profileVisibility: 'restricted',
   showCampus: false,
@@ -67,7 +67,6 @@ describe('profile and settings screens', () => {
       <ProfileOverviewScreen
         hasSession
         isDemoSession
-        mode="demo"
         onEdit={jest.fn()}
         onNotifications={jest.fn()}
         onSettings={jest.fn()}
@@ -78,7 +77,7 @@ describe('profile and settings screens', () => {
     );
 
     expect(await findByRole('header', { name: 'My Space' })).toBeTruthy();
-    expect(await findByText('Ayo Demo')).toBeTruthy();
+    expect(await findByText('Ayo')).toBeTruthy();
     expect(await findByText('Your story')).toBeTruthy();
     expect(await findByText('Curious mind')).toBeTruthy();
     expect(await findByText(/no points, ranks, or comparisons/i)).toBeTruthy();
@@ -89,7 +88,7 @@ describe('profile and settings screens', () => {
   it('saves only editable profile fields from Edit Profile', async () => {
     const { repository, updateMyProfile } = makeRepository();
     const { getByLabelText, getByTestId, findByText } = await renderSafe(
-      <EditProfileScreen hasSession mode="demo" onBack={jest.fn()} repository={repository} />,
+      <EditProfileScreen hasSession onBack={jest.fn()} repository={repository} />,
     );
 
     const displayName = await waitFor(() => getByLabelText('Display name'));
@@ -100,7 +99,7 @@ describe('profile and settings screens', () => {
       displayName: 'Ayo M.',
       campusSlug: 'bweyogerere',
       pronouns: 'they-them',
-      bio: 'A synthetic profile for local testing.',
+      bio: 'I enjoy music and reading.',
       interestSlugs: ['music', 'reading'],
     })));
     expect(await findByText('Your space is updated.')).toBeTruthy();
@@ -114,7 +113,6 @@ describe('profile and settings screens', () => {
     const { findByRole, queryByRole, findByText, getByRole } = await renderSafe(
       <SettingsScreen
         hasSession
-        mode="demo"
         onBack={jest.fn()}
         onDeleteAccount={jest.fn()}
         onEditProfile={jest.fn()}
@@ -127,7 +125,7 @@ describe('profile and settings screens', () => {
     const campusSwitch = await findByRole('switch', { name: 'Campus updates' });
     await fireEvent.press(campusSwitch);
     await waitFor(() => expect(updateMyProfile).toHaveBeenCalledWith({ inAppNotifications: { campusUpdates: true } }));
-    expect(await findByText(/no push, SMS, or email notification service is installed/i)).toBeTruthy();
+    expect(await findByText(/push, SMS, and email notifications are not available/i)).toBeTruthy();
     expect(await findByText(/online presence and profile-view tracking are not part of this app/i)).toBeTruthy();
     expect(queryByRole('switch', { name: /online|visitor|profile view/i })).toBeNull();
     await fireEvent.press(getByRole('button', { name: /Safety Centre/ }));

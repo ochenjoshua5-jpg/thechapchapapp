@@ -111,7 +111,7 @@ function parseBio(value: unknown): string | null {
 
 function parseInterestSlugs(value: unknown): InterestSlug[] {
   if (!Array.isArray(value) || value.length > INTEREST_SLUGS.length || !value.every(isInterestSlug)) {
-    invalid('Choose only interests from the sample list.');
+    invalid('Choose only interests from the available options.');
   }
   if (new Set(value).size !== value.length) {
     invalid('Each interest can be selected once.');
@@ -168,7 +168,7 @@ export function validateProfileUpdate(value: unknown): ProfileUpdate {
         break;
       case 'campusSlug':
         if (!isCampusSlug(fieldValue)) {
-          invalid('Choose one of the available sample campuses.');
+          invalid('Choose one of the available campuses.');
         }
         fields.campusSlug = fieldValue;
         break;

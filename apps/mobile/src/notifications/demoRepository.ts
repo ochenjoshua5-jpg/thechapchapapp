@@ -31,7 +31,7 @@ function parseState(value: unknown): DemoNotificationState | null {
 async function requireDemoSession(storage: KeyValueStorage): Promise<void> {
   try {
     if (await storage.getItem(DEMO_SESSION_KEY) !== DEMO_USER_ID) {
-      throw new NotificationFailure('NOT_AUTHENTICATED', 'Sign in to the synthetic demo account to open local notices.');
+      throw new NotificationFailure('NOT_AUTHENTICATED', 'Sign in to your account to open your notices.');
     }
   } catch (error) {
     if (error instanceof NotificationFailure) throw error;
@@ -50,12 +50,12 @@ async function readState(storage: KeyValueStorage): Promise<DemoNotificationStat
   try {
     const parsed = parseState(JSON.parse(raw) as unknown);
     if (!parsed) {
-      throw new NotificationFailure('INVALID_DATA', 'The local notification view could not be opened safely.');
+      throw new NotificationFailure('INVALID_DATA', 'Your notice list could not be loaded safely.');
     }
     return parsed;
   } catch (error) {
     if (error instanceof NotificationFailure) throw error;
-    throw new NotificationFailure('INVALID_DATA', 'The local notification view could not be opened safely.');
+    throw new NotificationFailure('INVALID_DATA', 'Your notice list could not be loaded safely.');
   }
 }
 

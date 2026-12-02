@@ -50,6 +50,7 @@ export function InterestPicker({
           return (
             <Pressable
               key={interest.slug}
+              accessibilityLabel={interest.label}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: isSelected }}
               onPress={() => toggle(interest.slug)}
@@ -63,7 +64,7 @@ export function InterestPicker({
         })}
         {interests.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>Sample interests are unavailable right now. Retry before continuing.</Text>
+            <Text style={styles.emptyText}>Interest options are unavailable right now. Retry before continuing.</Text>
             {onRetryCatalog ? <Button disabled={loading} onPress={onRetryCatalog} variant="secondary">Retry interests</Button> : null}
           </View>
         ) : null}
@@ -80,17 +81,17 @@ const styles = StyleSheet.create({
   chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: designTokens.spacing.sm,
   },
   chip: {
     alignItems: 'center',
-    backgroundColor: '#F5F3F9',
+    backgroundColor: designTokens.colors.primaryWash,
     borderColor: 'transparent',
-    borderRadius: 999,
+    borderRadius: designTokens.radii.pill,
     borderWidth: 1.5,
     justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: 15,
+    minHeight: designTokens.dimensions.minimumTouchTarget,
+    paddingHorizontal: designTokens.spacing.lg,
   },
   chipSelected: {
     backgroundColor: designTokens.verified.colors.primary,
@@ -105,20 +106,20 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   chipTextSelected: {
-    color: '#FFFFFF',
+    color: designTokens.colors.white,
   },
   emptyState: {
-    gap: 12,
+    gap: designTokens.spacing.md,
     width: '100%',
   },
   note: {
-    backgroundColor: '#F0FBF8',
-    borderRadius: 14,
-    gap: 5,
-    padding: 14,
+    backgroundColor: designTokens.colors.successSurface,
+    borderRadius: designTokens.radii.control,
+    gap: designTokens.spacing.xs,
+    padding: designTokens.spacing.md,
   },
   noteTitle: {
-    color: '#087F74',
+    color: designTokens.colors.success,
     fontSize: 13,
     fontWeight: '700',
   },

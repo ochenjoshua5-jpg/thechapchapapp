@@ -27,8 +27,8 @@ function makeRepository(storage = new MemoryStorage(), options: ConstructorParam
   return { storage, repository: new DemoConnectionsRepository(storage, options) };
 }
 
-describe('fictional local community connections repository', () => {
-  it('starts with no accepted Mukwanos, a synthetic incoming request, and fictional candidates', async () => {
+describe('device-local community connections repository', () => {
+  it('starts with no accepted Mukwanos, one incoming request, and available candidates', async () => {
     const { repository } = makeRepository();
     const connections = await repository.getConnections();
 
@@ -36,10 +36,10 @@ describe('fictional local community connections repository', () => {
     expect(connections.incoming).toEqual([expect.objectContaining({
       requestId: demoRequestId,
       userId: ariId,
-      displayName: 'Ari Example',
+      displayName: 'Ari',
     })]);
     expect(connections.candidates.map((person) => person.displayName)).toEqual([
-      'Kito Sample', 'Nia Demo', 'Lumi Example',
+      'Kito', 'Nia', 'Lumi',
     ]);
     expect(JSON.stringify(connections)).not.toContain('bio');
   });

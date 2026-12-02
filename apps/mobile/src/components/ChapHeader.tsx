@@ -21,21 +21,25 @@ export function ChapHeader({ title, subtitle }: ChapHeaderProps) {
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: designTokens.provisional.dimensions.screenInset,
-    paddingTop: 12,
+    backgroundColor: designTokens.colors.surface,
+    paddingHorizontal: designTokens.dimensions.screenInset,
+    paddingTop: designTokens.spacing.md,
   },
   title: {
-    color: designTokens.provisional.colors.foreground,
-    fontSize: 22,
-    fontWeight: '600',
+    color: designTokens.colors.foreground,
+    fontSize: designTokens.typography.screenTitle,
+    fontWeight: '700',
+    lineHeight: designTokens.typography.screenTitleLineHeight,
   },
   subtitle: {
-    color: designTokens.provisional.colors.mutedForeground,
-    marginTop: 4,
+    color: designTokens.colors.muted,
+    fontSize: designTokens.typography.body,
+    lineHeight: designTokens.typography.bodyLineHeight,
+    marginTop: designTokens.spacing.xs,
   },
   divider: {
-    backgroundColor: designTokens.verified.colors.divider,
+    backgroundColor: designTokens.colors.border,
     height: StyleSheet.hairlineWidth,
-    marginTop: 12,
+    marginTop: designTokens.spacing.md,
   },
 });

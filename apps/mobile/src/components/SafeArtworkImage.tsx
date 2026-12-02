@@ -34,7 +34,7 @@ export function SafeArtworkImage(props: SafeArtworkImageProps) {
 function SafeArtworkImageInstance({
   source,
   accessibilityLabel,
-  fallbackColor = '#E9E3FF',
+  fallbackColor = designTokens.colors.artwork.genericFallback,
   style,
   testID,
 }: SafeArtworkImageProps) {
@@ -85,8 +85,8 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   fallbackHalo: {
-    backgroundColor: 'rgba(255,255,255,0.44)',
-    borderRadius: 999,
+    backgroundColor: designTokens.colors.glassHighlight,
+    borderRadius: designTokens.radii.pill,
     height: 94,
     position: 'absolute',
     right: -23,
@@ -95,8 +95,8 @@ const styles = StyleSheet.create({
   },
   fallbackIcon: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.78)',
-    borderRadius: 999,
+    backgroundColor: designTokens.colors.glassSurface,
+    borderRadius: designTokens.radii.pill,
     height: 52,
     justifyContent: 'center',
     width: 52,

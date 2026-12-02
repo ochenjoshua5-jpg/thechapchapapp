@@ -2,6 +2,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { TextField } from '@/src/components/TextField';
+import { designTokens } from '@/src/theme/tokens';
 
 describe('TextField', () => {
   it('exposes its label, error message, and disabled state', async () => {
@@ -28,6 +29,6 @@ describe('TextField', () => {
 
     expect(onFocus).toHaveBeenCalledTimes(1);
     expect(onChangeText).toHaveBeenCalledWith('books');
-    expect(StyleSheet.flatten(input.props.style)).toMatchObject({ borderColor: '#7957FF' });
+    expect(StyleSheet.flatten(input.props.style)).toMatchObject({ borderColor: designTokens.colors.primary });
   });
 });

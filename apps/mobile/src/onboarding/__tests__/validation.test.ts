@@ -10,7 +10,7 @@ import { ONBOARDING_CONSENT_VERSION } from '@/src/onboarding/types';
 describe('onboarding allow-lists and public DTO', () => {
   it('accepts only bounded, allow-listed profile and consent fields', () => {
     expect(validateOnboardingFields({
-      displayName: '  Ayo Demo ',
+      displayName: '  Ayo ',
       pronouns: 'they-them',
       bio: 'Synthetic profile.',
       interestSlugs: ['music', 'reading'],
@@ -19,7 +19,7 @@ describe('onboarding allow-lists and public DTO', () => {
       consentVersion: ONBOARDING_CONSENT_VERSION,
       campusSlug: 'lugazi',
     })).toEqual({
-      displayName: 'Ayo Demo',
+      displayName: 'Ayo',
       pronouns: 'they-them',
       bio: 'Synthetic profile.',
       interestSlugs: ['music', 'reading'],
@@ -45,9 +45,9 @@ describe('onboarding allow-lists and public DTO', () => {
     expect(() => validateOnboardingFields({ displayName: '   ' })).toThrow('Display names must be 1–40 characters.');
     expect(() => validateOnboardingFields({ displayName: 'x'.repeat(41) })).toThrow('Display names must be 1–40 characters.');
     expect(() => validateOnboardingFields({ bio: 'x'.repeat(201) })).toThrow('Your short bio must be 200 characters or fewer.');
-    expect(() => validateOnboardingFields({ interestSlugs: ['unknown'] })).toThrow('Choose only interests from the sample list.');
+    expect(() => validateOnboardingFields({ interestSlugs: ['unknown'] })).toThrow('Choose only interests from the available options.');
     expect(() => validateOnboardingFields({ interestSlugs: ['music', 'music'] })).toThrow('Each interest can be selected once.');
-    expect(() => validateOnboardingFields({ campusSlug: 'unknown' })).toThrow('Choose one of the available sample campuses.');
+    expect(() => validateOnboardingFields({ campusSlug: 'unknown' })).toThrow('Choose one of the available campuses.');
     expect(() => validateOnboardingFields({ profileVisibility: 'everyone' })).toThrow('Choose one of the available privacy settings.');
   });
 
@@ -56,7 +56,7 @@ describe('onboarding allow-lists and public DTO', () => {
       ...createInitialOnboardingState(),
       isComplete: true,
       campusSlug: 'namugongo',
-      displayName: 'Ayo Demo',
+      displayName: 'Ayo',
       profileVisibility: 'restricted',
     })).toBeNull();
   });
@@ -69,7 +69,7 @@ describe('onboarding allow-lists and public DTO', () => {
       campusSlug: 'namugongo' as const,
       consentState: 'accepted' as const,
       consentVersion: ONBOARDING_CONSENT_VERSION,
-      displayName: 'Ayo Demo',
+      displayName: 'Ayo',
       pronouns: 'they-them' as const,
       bio: 'Synthetic only.',
       interestSlugs: ['music' as const],
@@ -81,7 +81,7 @@ describe('onboarding allow-lists and public DTO', () => {
     const dto = toPublicProfileDTO(profile);
 
     expect(dto).toEqual({
-      displayName: 'Ayo Demo',
+      displayName: 'Ayo',
       pronouns: 'they-them',
       bio: 'Synthetic only.',
       campusSlug: 'namugongo',
@@ -109,7 +109,7 @@ describe('onboarding allow-lists and public DTO', () => {
       campusSlug: 'namugongo' as const,
       consentState: 'accepted' as const,
       consentVersion: ONBOARDING_CONSENT_VERSION,
-      displayName: 'Ayo Demo',
+      displayName: 'Ayo',
       pronouns: null,
       bio: null,
       interestSlugs: ['music' as const],
@@ -118,12 +118,12 @@ describe('onboarding allow-lists and public DTO', () => {
     };
 
     expect(toPublicProfileDTO(profile)).toEqual({
-      displayName: 'Ayo Demo',
+      displayName: 'Ayo',
       pronouns: null,
       bio: null,
     });
     expect(toPublicProfileDTO({ ...profile, showCampus: true, showInterests: true })).toEqual({
-      displayName: 'Ayo Demo',
+      displayName: 'Ayo',
       pronouns: null,
       bio: null,
       campusSlug: 'namugongo',
