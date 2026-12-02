@@ -33,6 +33,11 @@ For a dedicated offline release preview, set both `EXPO_PUBLIC_BACKEND_MODE=demo
 
 Native session credentials and the demo session marker use chunked SecureStore. Larger non-secret local state uses AsyncStorage 2.2.0 (the version bundled in Expo SDK 58's compatibility manifest), with localStorage on web. AsyncStorage is persistent but **not encrypted**: use synthetic data only in demo/preview builds. Sign-out and demo account deletion remove local account state, including drafts. This does not migrate data from earlier SecureStore-based demo installs.
 
+
+### Password recovery limitation
+
+The sign-in screen can request a Supabase recovery email. The app does **not** yet handle the recovery redirect, exchange a PKCE code, or offer a new-password screen, so the reset journey is not complete or verified on web or native. Configure and test a secure recovery destination and Supabase redirect allowlist before relying on this feature; the default project Site URL alone does not implement password recovery. No hosted email delivery or device deep-link test has been performed.
+
 ## Static web and Android build profiles
 
 `EXPO_PUBLIC_BACKEND_MODE=demo npx expo export --platform web` writes static files to `dist/`, suitable for static hosting such as Vercel. The export alone does not enable interactive demo authentication in a release bundle: for a synthetic-only preview, also set `EXPO_PUBLIC_ALLOW_PREVIEW_DEMO=true` at export time. For GitHub Pages under a repository subpath, configure and test Expo Router's `experiments.baseUrl` for that path before deployment. Hosting availability and free-tier limits depend on the provider.

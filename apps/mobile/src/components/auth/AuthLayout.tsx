@@ -54,7 +54,7 @@ export function AuthLayout({ title, step, onBack, children }: AuthLayoutProps) {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <Text style={styles.footer}>Prototype · phone and SMS sign-in unavailable</Text>
+      <Text style={styles.footer}>Find your people. Be yourself.</Text>
     </SafeAreaView>
   );
 }

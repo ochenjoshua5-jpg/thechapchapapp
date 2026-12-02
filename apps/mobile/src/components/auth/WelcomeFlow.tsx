@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react-native';
+import Svg, { Path } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,17 +11,17 @@ import { designTokens } from '@/src/theme/tokens';
 function BrandMark() {
   return (
     <View accessible accessibilityLabel="ChapChap" style={styles.mark}>
-      <Text accessibilityElementsHidden style={styles.markGlyph}>b</Text>
-      <View style={styles.markPurpleDot} />
-      <View style={styles.markTealDot} />
-      <View style={styles.markCoralDot} />
+      <Svg width={64} height={64} viewBox="0 0 64 64" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Path d="M44 17a22 22 0 1 0 0 30l-7-7a12 12 0 1 1 0-16z" fill="#B578FF" />
+        <Path d="M49 8l2.5 6.5L58 17l-6.5 2.5L49 26l-2.5-6.5L40 17l6.5-2.5z" fill="#2CE4CE" />
+      </Svg>
     </View>
   );
 }
 
 export function WelcomeFlow() {
   const router = useRouter();
-  const { restoreError, retryRestore, demoLoginAvailable } = useAuth();
+  const { restoreError, retryRestore } = useAuth();
 
   return (
     <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.safeArea}>
@@ -32,12 +32,7 @@ export function WelcomeFlow() {
         <View style={styles.hero}>
           <BrandMark />
           <Text accessibilityRole="header" style={styles.wordmark}>ChapChap</Text>
-          <Text style={styles.tagline}>Find your people. Build community.</Text>
-          <View style={styles.tagPills}>
-            <Text style={styles.tagPill}><Text style={styles.tealDot}>●</Text> Local-first</Text>
-            <Text style={styles.tagPill}><Text style={styles.purpleDot}>●</Text> Email & password</Text>
-            <Text style={styles.tagPill}><Text style={styles.coralDot}>●</Text> No paid SMS</Text>
-          </View>
+          <Text style={styles.tagline}>Your campus crew, all in one place.</Text>
         </View>
 
         <View style={styles.actions}>
@@ -50,19 +45,12 @@ export function WelcomeFlow() {
             </View>
           ) : null}
           <Button onPress={() => router.push('/auth/method')} testID="welcome-join">
-            Jangu, join ChapChap →
+            Join ChapChap
           </Button>
           <Button onPress={() => router.push('/auth/sign-in')} variant="dark" testID="welcome-sign-in">
             I already have an account
           </Button>
-          {demoLoginAvailable ? (
-            <View style={styles.devNote}>
-              <Sparkles color={designTokens.provisional.colors.accentTeal} size={16} />
-              <Text style={styles.devNoteText}>Development build · synthetic local account only</Text>
-            </View>
-          ) : (
-            <Text style={styles.devNoteText}>Prototype access only · verification is not active</Text>
-          )}
+
         </View>
       </View>
     </SafeAreaView>
@@ -115,40 +103,6 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: 84,
   },
-  markGlyph: {
-    color: '#B578FF',
-    fontSize: 52,
-    fontWeight: '800',
-    lineHeight: 60,
-    marginTop: -8,
-  },
-  markPurpleDot: {
-    backgroundColor: '#B578FF',
-    borderRadius: 99,
-    height: 8,
-    position: 'absolute',
-    right: 23,
-    top: 25,
-    width: 8,
-  },
-  markTealDot: {
-    backgroundColor: designTokens.provisional.colors.accentTeal,
-    borderRadius: 99,
-    height: 7,
-    position: 'absolute',
-    right: 28,
-    top: 47,
-    width: 7,
-  },
-  markCoralDot: {
-    backgroundColor: designTokens.provisional.colors.accentCoral,
-    borderRadius: 99,
-    height: 5,
-    position: 'absolute',
-    right: 21,
-    top: 34,
-    width: 5,
-  },
   wordmark: {
     color: designTokens.provisional.colors.authForeground,
     fontSize: 40,
@@ -161,37 +115,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 4,
     textAlign: 'center',
-  },
-  tagPills: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    justifyContent: 'center',
-    marginTop: 26,
-    maxWidth: 330,
-  },
-  tagPill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.11)',
-    borderRadius: 99,
-    color: designTokens.provisional.colors.authForeground,
-    fontSize: 12,
-    fontWeight: '600',
-    overflow: 'hidden',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  tealDot: {
-    color: designTokens.provisional.colors.accentTeal,
-    fontSize: 9,
-  },
-  purpleDot: {
-    color: '#C7B7FF',
-    fontSize: 9,
-  },
-  coralDot: {
-    color: designTokens.provisional.colors.accentCoral,
-    fontSize: 9,
   },
   actions: {
     gap: 12,
@@ -217,18 +140,5 @@ const styles = StyleSheet.create({
   retryLabel: {
     color: '#D3C5FF',
     fontWeight: '700',
-  },
-  devNote: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 7,
-    justifyContent: 'center',
-    paddingTop: 2,
-  },
-  devNoteText: {
-    color: designTokens.provisional.colors.authMuted,
-    fontSize: 11,
-    fontWeight: '600',
-    textAlign: 'center',
   },
 });

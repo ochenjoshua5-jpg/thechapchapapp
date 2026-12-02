@@ -80,7 +80,7 @@ describe('Discover safe community groups', () => {
     const repository = new DemoBackendRepository(new MemoryStorage());
     const { findByText, getByRole, getByTestId, getByText, queryByText } = await renderScreen(repository);
 
-    expect(getByText('DEMO MODE · SYNTHETIC FIXTURES')).toBeTruthy();
+    expect(getByText('Demo · sample content')).toBeTruthy();
     expect(await findByText('Study Sprint Circle')).toBeTruthy();
     expect(getByRole('header', { name: 'Find your campus community.' })).toBeTruthy();
     expect(

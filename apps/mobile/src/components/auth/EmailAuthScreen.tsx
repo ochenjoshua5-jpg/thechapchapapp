@@ -63,6 +63,10 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
       setFormError('Enter your password.');
       return;
     }
+    if (isSignUp && password.length < 8) {
+      setFormError('Choose a password with at least 8 characters.');
+      return;
+    }
     if (isSignUp && password !== confirmPassword) {
       setFormError('Those passwords do not match.');
       return;
@@ -89,6 +93,22 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
     }
   };
 
+  const requestReset = async () => {
+    setFormError(null);
+    setAuthError(null);
+    setInfoMessage(null);
+    const emailError = validateEmail(email);
+    if (emailError) { setFormError(emailError); return; }
+    setSubmitting(true);
+    try {
+      await auth.requestPasswordReset(email.trim().toLowerCase());
+      setInfoMessage('If an account exists for that email, check your inbox for a reset link.');
+    } catch (error) {
+      const mapped = error instanceof AuthFailure ? error : new AuthFailure('UNKNOWN', getSafeErrorMessage(error));
+      setAuthError(mapped);
+    } finally { setSubmitting(false); }
+  };
+
   const continueAsDemo = async () => {
     setFormError(null);
     setAuthError(null);
@@ -113,8 +133,8 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           <Text accessibilityRole="header" style={styles.heading}>{isSignUp ? 'Start with your email' : 'Welcome back'}</Text>
           <Text style={styles.subheading}>
             {isSignUp
-              ? 'Create an account using email and password.'
-              : 'Sign in to your configured Supabase account.'}
+              ? 'A few details and you’re in.'
+              : 'Good to see you again. Sign in to catch up.'}
           </Text>
         </View>
 
@@ -172,6 +192,12 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           </Pressable>
         </View>
 
+        {isSignUp ? <Text style={styles.subheading}>Choose a unique password of at least 8 characters.</Text> : (
+          <Pressable accessibilityRole="button" accessibilityState={{ disabled: !emailAvailable || submitting }} disabled={!emailAvailable || submitting} onPress={() => void requestReset()} style={styles.linkButton}>
+            <Text style={styles.linkText}>Forgot password? Send reset link</Text>
+          </Pressable>
+        )}
+
         {isSignUp ? (
           <TextField
             autoCapitalize="none"
@@ -200,9 +226,9 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           {isSignUp ? 'Create account' : 'Sign in'}
         </Button>
 
-        {auth.demoLoginAvailable && !isSignUp ? (
+        {typeof __DEV__ !== 'undefined' && __DEV__ && auth.mode === 'demo' && auth.demoLoginAvailable && !isSignUp ? (
           <Button loading={submitting} onPress={() => void continueAsDemo()} variant="secondary" testID="email-auth-demo">
-            Continue as synthetic demo account
+            Preview Demo Mode
           </Button>
         ) : null}
 

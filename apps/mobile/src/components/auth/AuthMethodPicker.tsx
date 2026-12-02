@@ -1,4 +1,4 @@
-import { ArrowRight, KeyRound, Mail, Phone, ShieldCheck } from 'lucide-react-native';
+import { ArrowRight, KeyRound, Mail, ShieldCheck } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -33,7 +33,7 @@ export function AuthMethodPicker() {
     <AuthLayout onBack={() => router.back()} step={1} title="Choose how to join">
       <View style={styles.intro}>
         <Text accessibilityRole="header" style={styles.heading}>Jangu, join the vibe</Text>
-        <Text style={styles.subheading}>Pick a sign-in method. Phone codes are not configured.</Text>
+        <Text style={styles.subheading}>Your people are waiting. Let’s get you in.</Text>
       </View>
 
       {auth.configurationNotice ? (
@@ -61,27 +61,17 @@ export function AuthMethodPicker() {
         <ArrowRight color={canUseEmail ? designTokens.verified.colors.primary : '#B8B5C2'} size={20} />
       </Pressable>
 
-      <View accessible accessibilityLabel="Phone sign-in unavailable" accessibilityRole="text" style={[styles.methodCard, styles.unavailableCard]}>
-        <View style={[styles.methodIcon, styles.mutedIcon]}>
-          <Phone color={designTokens.provisional.colors.mutedForeground} size={23} />
-        </View>
-        <View style={styles.methodCopy}>
-          <Text style={styles.methodTitle}>Phone number</Text>
-          <Text style={styles.methodSubtitle}>SMS and OTP are intentionally not configured</Text>
-        </View>
-        <Text style={styles.unavailableLabel}>Unavailable</Text>
-      </View>
 
-      {auth.demoLoginAvailable ? (
+      {typeof __DEV__ !== 'undefined' && __DEV__ && auth.mode === 'demo' && auth.demoLoginAvailable ? (
         <View style={styles.demoBlock}>
           <View style={styles.demoHeading}>
             <KeyRound color={designTokens.provisional.colors.accentTeal} size={18} />
-            <Text style={styles.demoTitle}>For local testing</Text>
+            <Text style={styles.demoTitle}>Preview Demo Mode</Text>
           </View>
           <Text style={styles.demoCopy}>A synthetic account is stored only on this development device. It does not represent a student or verify anyone.</Text>
           {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
           <Button loading={loading} onPress={() => void continueAsDemo()} testID="continue-local-demo">
-            Continue as synthetic demo account
+            Preview Demo Mode
           </Button>
         </View>
       ) : null}
@@ -89,15 +79,15 @@ export function AuthMethodPicker() {
       <View style={styles.signupArea}>
         <Text style={styles.signupCopy}>
           {auth.canSignUp
-            ? 'Email signup is enabled for the configured Supabase project.'
-            : 'New account creation is currently disabled.'}
+            ? 'New here? Create your account and find your people.'
+            : 'Account creation is currently unavailable.'}
         </Text>
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push('/auth/sign-up')}
           style={styles.signupLink}
         >
-          <Text style={styles.signupLinkText}>See sign-up options</Text>
+          <Text style={styles.signupLinkText}>Join ChapChap</Text>
           <ArrowRight color={designTokens.verified.colors.primary} size={17} />
         </Pressable>
       </View>

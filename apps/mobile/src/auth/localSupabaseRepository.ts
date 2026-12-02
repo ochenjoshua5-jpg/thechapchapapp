@@ -102,6 +102,15 @@ export class LocalSupabaseAuthRepository implements AuthRepository {
     }
   }
 
+  async requestPasswordReset(email: string): Promise<void> {
+    try {
+      const { error } = await this.client.auth.resetPasswordForEmail(email);
+      if (error) throw error;
+    } catch (error) {
+      throw mapAuthError(error, 'reset');
+    }
+  }
+
   async signInWithDemo(): Promise<AuthSession> {
     throw safeAuthFailure('BACKEND_UNAVAILABLE');
   }

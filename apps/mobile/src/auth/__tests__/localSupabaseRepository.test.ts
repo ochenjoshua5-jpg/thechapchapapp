@@ -16,6 +16,7 @@ function makeClient() {
     getSession: jest.fn().mockResolvedValue({ data: { session: localSession }, error: null }),
     signInWithPassword: jest.fn().mockResolvedValue({ data: { session: localSession }, error: null }),
     signUp: jest.fn().mockResolvedValue({ data: { session: localSession }, error: null }),
+    resetPasswordForEmail: jest.fn().mockResolvedValue({ error: null }),
     signOut: jest.fn().mockResolvedValue({ error: null }),
     startAutoRefresh: jest.fn(),
     stopAutoRefresh: jest.fn(),
@@ -37,6 +38,13 @@ describe('local Supabase auth adapter', () => {
       email: 'test@example.test',
       password: 'local-test-password',
     });
+  });
+
+  it('requests a recovery email through Supabase', async () => {
+    const { client, auth } = makeClient();
+    const repository = new LocalSupabaseAuthRepository(client, false);
+    await repository.requestPasswordReset('user@example.test');
+    expect(auth.resetPasswordForEmail).toHaveBeenCalledWith('user@example.test');
   });
 
   it('uses local-scope sign-out so leaving a session does not require network access', async () => {

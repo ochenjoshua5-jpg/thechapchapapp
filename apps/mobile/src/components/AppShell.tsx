@@ -19,7 +19,7 @@ export function AppShell({ title, subtitle, backendMode = backendRepository.mode
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       <ChapHeader title={title} subtitle={subtitle} />
-      <BackendModeBanner mode={backendMode} />
+      {backendMode === 'demo' ? <BackendModeBanner mode={backendMode} /> : null}
       <View style={styles.content}>{children}</View>
     </SafeAreaView>
   );
