@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ConnectionFailure } from '@/src/connections/errors';
@@ -72,6 +72,12 @@ async function renderScreen(repository: CommunityConnectionsRepository) {
     </SafeAreaProvider>,
   );
 }
+
+// VirtualizedList schedules a batched cell update after interactions. Let it
+// settle inside React's test boundary before the next test starts.
+afterEach(async () => {
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 100)); });
+});
 
 describe('Mukwanos community connections screen', () => {
   it('defines Mukwanos as accepted community connections and uses non-romantic wording', async () => {
@@ -157,6 +163,21 @@ describe('Mukwanos community connections screen', () => {
     await fireEvent.press(await findByRole('button', { name: 'Retry connections' }));
     expect(await findByText('Ari')).toBeTruthy();
     expect(attempt).toBe(2);
+  });
+
+  it('reuses the same idempotency key after a network failure', async () => {
+    const { repository } = makeRepository();
+    const request = jest.fn()
+      .mockRejectedValueOnce(new ConnectionFailure('BACKEND_UNAVAILABLE', 'Try again.', true))
+      .mockResolvedValueOnce({ requestId, status: 'pending', idempotent: true });
+    repository.requestConnection = request;
+    const ui = await renderScreen(repository);
+    const button = await ui.findByRole('button', { name: 'Send community request to Kito' });
+    await fireEvent.press(button);
+    await ui.findByText('Request not completed');
+    await fireEvent.press(button);
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    expect(request.mock.calls[0]![0].idempotencyKey).toBe(request.mock.calls[1]![0].idempotencyKey);
   });
 
   it('prevents overlapping mutation actions while a request is still pending', async () => {

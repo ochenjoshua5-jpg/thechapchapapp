@@ -29,7 +29,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
   const router = useRouter();
   const auth = useAuth();
   const isSignUp = mode === 'sign-up';
-  const emailAvailable = auth.mode === 'local-supabase';
+  const emailAvailable = (auth.mode === 'local-supabase' || auth.mode === 'supabase');
   const formAvailable = emailAvailable && (!isSignUp || auth.canSignUp);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -46,11 +46,11 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
     setInfoMessage(null);
 
     if (!emailAvailable) {
-      setFormError('Email sign-in is not available yet.');
+      setFormError('Email and password require a Supabase configuration.');
       return;
     }
     if (isSignUp && !auth.canSignUp) {
-      setFormError('New account creation is not available yet.');
+      setFormError('New account creation is currently disabled.');
       return;
     }
 
@@ -61,6 +61,10 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
     }
     if (!password) {
       setFormError('Enter your password.');
+      return;
+    }
+    if (isSignUp && password.length < 8) {
+      setFormError('Choose a password with at least 8 characters.');
       return;
     }
     if (isSignUp && password !== confirmPassword) {
@@ -74,7 +78,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
       if (isSignUp) {
         const result = await auth.signUpWithEmail(credentials);
         if (result.status === 'confirmation-required') {
-          setInfoMessage('If confirmation is required, check your email, then sign in.');
+          setInfoMessage('If confirmation is enabled, check your email and then sign in.');
           return;
         }
       } else {
@@ -89,7 +93,23 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
     }
   };
 
-  const continueAsGuest = async () => {
+  const requestReset = async () => {
+    setFormError(null);
+    setAuthError(null);
+    setInfoMessage(null);
+    const emailError = validateEmail(email);
+    if (emailError) { setFormError(emailError); return; }
+    setSubmitting(true);
+    try {
+      await auth.requestPasswordReset(email.trim().toLowerCase());
+      setInfoMessage('If an account exists for that email, check your inbox for a reset link.');
+    } catch (error) {
+      const mapped = error instanceof AuthFailure ? error : new AuthFailure('UNKNOWN', getSafeErrorMessage(error));
+      setAuthError(mapped);
+    } finally { setSubmitting(false); }
+  };
+
+  const continueAsDemo = async () => {
     setFormError(null);
     setAuthError(null);
     setSubmitting(true);
@@ -113,8 +133,8 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           <Text accessibilityRole="header" style={styles.heading}>{isSignUp ? 'Start with your email' : 'Welcome back'}</Text>
           <Text style={styles.subheading}>
             {isSignUp
-              ? 'Create an account with email and password. No school or phone details are collected here.'
-              : 'Sign in to ChapChap with your email and password.'}
+              ? 'A few details and you’re in.'
+              : 'Good to see you again. Sign in to catch up.'}
           </Text>
         </View>
 
@@ -166,6 +186,12 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           </Pressable>
         </View>
 
+        {isSignUp ? <Text style={styles.subheading}>Choose a unique password of at least 8 characters.</Text> : (
+          <Pressable accessibilityRole="button" accessibilityState={{ disabled: !emailAvailable || submitting }} disabled={!emailAvailable || submitting} onPress={() => void requestReset()} style={styles.linkButton}>
+            <Text style={styles.linkText}>Forgot password? Send reset link</Text>
+          </Pressable>
+        )}
+
         {isSignUp ? (
           <TextField
             autoCapitalize="none"
@@ -184,8 +210,8 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           <View accessibilityRole="text" style={styles.gateBox}>
             <Text style={styles.gateText}>
               {isSignUp
-                ? 'Account creation is not available yet.'
-                : 'Email sign-in is not available right now.'}
+                ? 'Sign-up is currently disabled.'
+                : 'Email sign-in requires a configured Supabase project.'}
             </Text>
           </View>
         ) : null}
@@ -194,19 +220,19 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           {isSignUp ? 'Create account' : 'Sign in'}
         </Button>
 
-        {auth.demoLoginAvailable && !isSignUp ? (
-          <Button loading={submitting} onPress={() => void continueAsGuest()} variant="secondary" testID="email-auth-guest">
-            Continue as guest
+        {typeof __DEV__ !== 'undefined' && __DEV__ && auth.mode === 'demo' && auth.demoLoginAvailable && !isSignUp ? (
+          <Button loading={submitting} onPress={() => void continueAsDemo()} variant="secondary" testID="email-auth-demo">
+            Preview Demo Mode
           </Button>
         ) : null}
 
         {isSignUp ? (
-          <Pressable accessibilityLabel="Already have an account? Sign in" accessibilityRole="button" onPress={() => router.replace('/auth/sign-in')} style={styles.linkButton}>
+          <Pressable accessibilityRole="button" onPress={() => router.replace('/auth/sign-in')} style={styles.linkButton}>
             <Text style={styles.linkText}>Already have an account? Sign in</Text>
           </Pressable>
         ) : (
-          <Pressable accessibilityLabel={auth.canSignUp ? 'Create an account' : 'Sign-up is not available yet'} accessibilityRole="button" onPress={() => router.push('/auth/sign-up')} style={styles.linkButton}>
-            <Text style={styles.linkText}>{auth.canSignUp ? 'Create an account' : 'Sign-up is not available yet'}</Text>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/auth/sign-up')} style={styles.linkButton}>
+            <Text style={styles.linkText}>{auth.canSignUp ? 'Create an account' : 'New account creation is gated'}</Text>
           </Pressable>
         )}
       </View>

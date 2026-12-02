@@ -1,6 +1,7 @@
 // Account deletion runs in the trusted Supabase Edge Function runtime.
 // Never move SUPABASE_SERVICE_ROLE_KEY into the mobile app or accept a caller-selected user ID.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { removeUserPostMedia } from './storage.ts';
 
 const headersFor = (request: Request) => {
   const origin = request.headers.get('origin');
@@ -72,12 +73,13 @@ Deno.serve(async (request: Request) => {
       return jsonResponse(request, 401, { error: 'Sign in again before deleting your account.' });
     }
 
-    // This Admin client exists only in the trusted function process. Auth deletion cascades to
-    // public.profiles, but related posts, safety records and backups require a separate deletion
-    // and retention review. Do not interpret successful Auth deletion as proof of full erasure.
+    // Use only the verified Auth identity. Cleanup is retryable and must finish before
+    // Auth deletion; existing profile foreign-key cascades remove linked current tables.
+    // Safety audit records and backups do not cascade and are not claimed as erased.
     const adminClient = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
+    await removeUserPostMedia(adminClient.storage, userData.user.id);
     const { error: deleteError } = await adminClient.auth.admin.deleteUser(userData.user.id, false);
     if (deleteError) {
       return jsonResponse(request, 409, { error: 'Account deletion could not be confirmed.' });

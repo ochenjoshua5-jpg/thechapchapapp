@@ -125,13 +125,14 @@ function mapDiscoveryError(error: unknown): BackendFailure {
 
 /** Reads a safe, filtered page through the SECURITY DEFINER discovery RPC, never a profile table scan. */
 export class LocalSupabaseBackendRepository implements BackendRepository {
-  readonly mode = 'local-supabase' as const;
+  readonly mode: 'local-supabase' | 'supabase';
 
   constructor(
     private readonly client: SupabaseClient,
     private readonly storage: KeyValueStorage,
     readonly configurationNotice: string | null = null,
-  ) {}
+    mode: 'local-supabase' | 'supabase' = 'local-supabase',
+  ) { this.mode = mode; }
 
   async getCampuses(): Promise<CampusOption[]> {
     const { data, error } = await this.client.from('campuses').select('slug, label').order('label');

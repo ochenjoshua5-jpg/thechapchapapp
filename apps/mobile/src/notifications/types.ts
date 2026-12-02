@@ -8,9 +8,10 @@ export type SafeNotification = {
   body: string;
   createdAt: string;
   isRead: boolean;
+  targetRoute?: 'mukwanos' | 'feed' | 'safety';
 };
 
-export type NotificationsRepositoryMode = 'demo' | 'disabled';
+export type NotificationsRepositoryMode = 'demo' | 'supabase' | 'disabled';
 
 export type NotificationsRepository = {
   readonly mode: NotificationsRepositoryMode;

@@ -19,7 +19,8 @@ const onDeviceDeletionItems = [
 
 const localDeletionItems = [
   'Your Supabase Auth account and refresh sessions',
-  'Your owner-only profile, privacy choices, in-app preferences, and onboarding record',
+  'Your profile, privacy choices, in-app preferences, and onboarding record',
+  'Linked posts, connections and notices where database cascade rules apply',
   'Personal milestones derived from your private profile',
 ];
 
@@ -73,7 +74,7 @@ export function DeleteAccountScreen({ mode, repository, onBack, onDeleted }: Del
         <Text style={styles.warningText}>
           {mode === 'demo'
             ? 'This clears the local demo account from this device. It does not delete or change a Supabase account.'
-            : 'This requests deletion of the signed-in account. The handling of related content, safety records and backups has not been fully reviewed or tested.'}
+            : 'This requests permanent deletion of the signed-in account. If the request fails, try again or contact the operator.'}
         </Text>
       </View>
 
@@ -88,14 +89,14 @@ export function DeleteAccountScreen({ mode, repository, onBack, onDeleted }: Del
         <Text style={styles.scopeFootnote}>
           {mode === 'demo'
             ? 'The sample catalogue itself stays in the app; it is not personal account data.'
-            : 'Posts and safety records exist in the prototype. Their deletion or retention, including backups, is not yet confirmed; this is not ready for real accounts.'}
+            : 'Storage cleanup and account deletion must succeed before confirmation. Complete erasure of safety records and backups has not been verified.'}
         </Text>
       </View>
 
       <View style={styles.legalNote}>
         <Text style={styles.legalNoteTitle}>Safety-evidence note</Text>
         <Text style={styles.legalNoteText}>
-          No safety-evidence retention exception is implemented or approved. Any future exception is only a proposal and requires legal approval before it becomes policy.
+          Safety reports and audit records may remain linked to identifiers. No retention period or legal exception has been approved; backup deletion has not been verified.
         </Text>
       </View>
 

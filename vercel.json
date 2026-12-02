@@ -1,0 +1,5 @@
+{
+  "installCommand": "cd apps/mobile && npm ci",
+  "buildCommand": "cd apps/mobile && npx expo export --platform web",
+  "outputDirectory": "apps/mobile/dist"
+}

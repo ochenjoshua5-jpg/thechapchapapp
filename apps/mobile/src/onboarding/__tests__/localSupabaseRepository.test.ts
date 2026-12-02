@@ -70,6 +70,13 @@ describe('local Supabase onboarding RPC adapter', () => {
     expect(serialized).not.toContain('campus_role');
   });
 
+  it('sends an explicit null campus without inventing a selection', async () => {
+    const { client, rpc } = makeClient({ ...createInitialOnboardingState(), step: 'age-consent', displayName: 'Ayo', campusSlug: null });
+    const repository = new LocalSupabaseOnboardingRepository(client);
+    await repository.saveStep('ignored', { nextStep: 'age-consent', fields: { campusSlug: null, displayName: 'Ayo' } });
+    expect(rpc).toHaveBeenCalledWith('save_my_onboarding_step', { p_step: 'age-consent', p_fields: { campus_slug: null, display_name: 'Ayo' } });
+  });
+
   it('rejects forged verification and age fields before an RPC call', async () => {
     const { client, rpc } = makeClient();
     const repository = new LocalSupabaseOnboardingRepository(client);

@@ -12,6 +12,7 @@ import { validatePostComposerDraft, type PostComposerDraft, type PostComposerKin
 
 type PostComposerSheetProps = {
   visible: boolean;
+  isDemo?: boolean;
   draft: PostComposerDraft;
   campusLabel: string | null;
   interests: InterestOption[];
@@ -68,6 +69,7 @@ function ContentTile({ label, description, color, textColor, disabled = false, o
 
 export function PostComposerSheet({
   visible,
+  isDemo = false,
   draft,
   campusLabel,
   interests,
@@ -163,7 +165,7 @@ export function PostComposerSheet({
                   {draft.kind === null ? 'Drop something' : draft.kind === 'poll' ? 'Create a poll' : 'Create a text post'}
                 </Text>
                 <Text style={styles.subtitle}>
-                  {draft.kind === null ? 'Choose a format that is available now.' : 'Your submission stays private while it is pending review.'}
+                  {draft.kind === null ? 'Choose a format that is available now.' : isDemo ? 'Your post appears in this device’s demo feed.' : 'Your submission stays private while it is pending review.'}
                 </Text>
               </View>
               <Pressable
@@ -201,10 +203,8 @@ export function PostComposerSheet({
                       onPress={() => chooseKind('poll')}
                       textColor={designTokens.colors.primaryStrong}
                     />
-                    <ContentTile color={designTokens.colors.muted} description="Paused" disabled label="Photo" textColor={designTokens.colors.mutedStrong} />
-                    <ContentTile color={designTokens.colors.muted} description="Paused" disabled label="Video" textColor={designTokens.colors.mutedStrong} />
-                    <ContentTile color={designTokens.colors.muted} description="Open replies paused" disabled label="Daily question" textColor={designTokens.colors.mutedStrong} />
-                    <ContentTile color={designTokens.colors.muted} description="Paused" disabled label="Music share" textColor={designTokens.colors.mutedStrong} />
+                    <ContentTile color="#F1F0F6" description="Paused" disabled label="Photo" textColor="#777482" />
+                    <ContentTile color="#F1F0F6" description="Open replies paused" disabled label="Daily question" textColor="#777482" />
                   </View>
                   <Text style={styles.safetyNote}>
                     Photos, video, music, stories and public replies are paused until moderation is operational.
@@ -335,9 +335,9 @@ export function PostComposerSheet({
                   </Pressable>
 
                   <View style={styles.moderationNotice}>
-                    <Text style={styles.moderationTitle}>Review before public visibility</Text>
+                    <Text style={styles.moderationTitle}>{isDemo ? 'Local demo' : 'Review before public visibility'}</Text>
                     <Text style={styles.moderationText}>
-                      {draft.kind === 'poll'
+                      {isDemo ? 'Posts are visible only in this device’s synthetic demo.' : draft.kind === 'poll'
                         ? 'Polls remain private until they are approved. Votes and totals are not shown while pending.'
                         : 'Text posts remain private until they are approved.'}
                     </Text>

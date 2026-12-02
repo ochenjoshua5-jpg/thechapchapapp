@@ -1,5 +1,7 @@
 # Prompt 1: isolated fail-closed release foundation
 
+> Historical handoff: the unused release shell and its inspection script have since been removed. Results below describe the earlier state only.
+
 ## Result and product decisions
 
 A new **standalone blocked-shell entry** exists for local Android JavaScript bundle inspection. It displays “ChapChap is not available yet” and exposes no login, feed or actions. It uses no application storage, Supabase configuration, Auth or networking code and does not read an old demo session. It ignores even explicitly enabled demo flags because it reads no flags at all. This is a small fail-closed foundation, **not a full app, an installable APK, or a configured production build**.

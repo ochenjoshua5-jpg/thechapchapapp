@@ -1,6 +1,6 @@
 import { AuthFailure, type AuthErrorCode } from '@/src/auth/types';
 
-type ErrorContext = 'sign-in' | 'sign-up' | 'profile' | 'restore' | 'sign-out';
+type ErrorContext = 'sign-in' | 'sign-up' | 'profile' | 'restore' | 'sign-out' | 'reset';
 
 type UnknownAuthError = {
   code?: unknown;

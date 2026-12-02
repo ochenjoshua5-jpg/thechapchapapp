@@ -1,4 +1,4 @@
-export type AuthMode = 'demo' | 'local-supabase' | 'unavailable';
+export type AuthMode = 'demo' | 'supabase' | 'local-supabase' | 'unavailable';
 
 /** The only identity data exposed to route guards and app UI. */
 export type AuthSession = {
@@ -45,6 +45,7 @@ export type AuthRepository = {
   subscribe(listener: (session: AuthSession | null) => void): () => void;
   signInWithEmail(input: { email: string; password: string }): Promise<AuthSession>;
   signUpWithEmail(input: { email: string; password: string }): Promise<SignUpResult>;
+  requestPasswordReset?(email: string): Promise<void>;
   signInWithDemo(): Promise<AuthSession>;
   signOut(): Promise<void>;
   getMyProfile(): Promise<OwnProfile>;

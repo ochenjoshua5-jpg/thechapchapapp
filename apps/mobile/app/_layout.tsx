@@ -1,14 +1,24 @@
+import { useEffect } from 'react';
+import { AppState, Platform } from 'react-native';
+import { focusManager, QueryClientProvider } from '@tanstack/react-query';
 import { DefaultTheme, ErrorBoundary, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { queryClient } from '@/src/backend/queryClient';
 import { AuthProvider } from '@/src/auth/AuthProvider';
 import { designTokens } from '@/src/theme/tokens';
 
 export { ErrorBoundary };
 
 export default function RootLayout() {
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const subscription = AppState.addEventListener('change', (state) => focusManager.setFocused(state === 'active'));
+    return () => { subscription.remove(); focusManager.setFocused(undefined); };
+  }, []);
   return (
+    <QueryClientProvider client={queryClient}>
     <SafeAreaProvider>
       <ThemeProvider value={DefaultTheme}>
         <AuthProvider>
@@ -28,5 +38,6 @@ export default function RootLayout() {
         </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>
+    </QueryClientProvider>
   );
 }

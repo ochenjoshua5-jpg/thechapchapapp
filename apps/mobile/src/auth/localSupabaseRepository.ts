@@ -24,7 +24,7 @@ export function createLocalSupabaseClient(url: string, clientKey: string, storag
 }
 
 export class LocalSupabaseAuthRepository implements AuthRepository {
-  readonly mode = 'local-supabase' as const;
+  readonly mode: 'local-supabase' | 'supabase';
   readonly demoLoginAvailable = false;
   readonly canSignUp: boolean;
   readonly configurationNotice: string | null;
@@ -36,8 +36,10 @@ export class LocalSupabaseAuthRepository implements AuthRepository {
     canSignUp: boolean,
     configurationNotice: string | null = null,
     private readonly clearAppData: (() => Promise<void>) | null = null,
+    mode: 'local-supabase' | 'supabase' = 'local-supabase',
   ) {
-    this.canSignUp = canSignUp && typeof __DEV__ !== 'undefined' && __DEV__;
+    this.mode = mode;
+    this.canSignUp = canSignUp;
     this.configurationNotice = configurationNotice;
     const { data } = this.client.auth.onAuthStateChange((_event, session) => {
       const appSession = toAppSession(session);
@@ -97,6 +99,15 @@ export class LocalSupabaseAuthRepository implements AuthRepository {
         : { status: 'confirmation-required' };
     } catch (error) {
       throw mapAuthError(error, 'sign-up');
+    }
+  }
+
+  async requestPasswordReset(email: string): Promise<void> {
+    try {
+      const { error } = await this.client.auth.resetPasswordForEmail(email);
+      if (error) throw error;
+    } catch (error) {
+      throw mapAuthError(error, 'reset');
     }
   }
 

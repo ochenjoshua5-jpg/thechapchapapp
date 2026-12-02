@@ -102,7 +102,7 @@ echo "==> Scanning extracted APK for leaked credentials"
 for pattern in "${FORBIDDEN_PATTERNS[@]}"; do
   matches="$(collect_forbidden_matches "$pattern" "$WORK_DIR")"
   if [[ -n "$matches" ]]; then
-    echo "$matches" | cut -c1-200
+    # Never print matched credential material into CI logs.
     echo "::error::Forbidden pattern '${pattern}' found in the APK:"
     fail=1
   fi
@@ -115,7 +115,7 @@ if command -v strings >/dev/null 2>&1; then
   for pattern in "${FORBIDDEN_PATTERNS[@]}"; do
     matches="$(collect_forbidden_matches "$pattern" "$STRINGS_TMP")"
     if [[ -n "$matches" ]]; then
-      echo "$matches" | cut -c1-200
+      # Never print matched credential material into CI logs.
       echo "::error::Forbidden pattern '${pattern}' visible in raw APK strings:"
       fail=1
     fi

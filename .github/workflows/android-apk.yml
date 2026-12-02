@@ -15,24 +15,21 @@ on:
   workflow_dispatch:
     inputs:
       build_profile:
-        description: "Build profile for the standalone demo-preview APK"
+        description: "Standalone APK build profile"
         required: true
         type: choice
-        default: preview-demo
+        default: demo-preview
         options:
-          - preview-demo
+          - demo-preview
+          - supabase-live
   push:
     branches:
       - main
-      - arena/07ae783f-thechapchapapp
-      - arena/ea26e452-thechapchapapp
     paths-ignore:
       - 'docs/**'
   pull_request:
     branches:
       - main
-      - arena/07ae783f-thechapchapapp
-      - arena/ea26e452-thechapchapapp
     paths-ignore:
       - 'docs/**'
 
@@ -76,6 +73,11 @@ jobs:
           npx --yes deno@2.5.6 check supabase/functions/verify-school-membership/index.ts
           npx --yes deno@2.5.6 test --allow-net=127.0.0.1 supabase/functions/verify-school-membership/handler_test.ts
 
+      - name: Check account deletion storage cleanup
+        run: |
+          npx --yes deno@2.5.6 check supabase/functions/delete-my-account/index.ts
+          npx --yes deno@2.5.6 test supabase/functions/delete-my-account/storage_test.ts
+
       # ubuntu-24.04 runners ship with Docker; the Supabase CLI starts the full
       # local stack (Postgres 17 + Auth + Storage) in containers.
       - name: Start local Supabase stack
@@ -97,14 +99,34 @@ jobs:
     timeout-minutes: 60
     needs: [quality-and-rls]
     env:
-      # Standalone demo-preview configuration. No Supabase keys are baked in;
-      # the app runs against its built-in synthetic demo backend.
-      EXPO_PUBLIC_BACKEND_MODE: demo
-      EXPO_PUBLIC_DEMO_AUTH: "true"
-      EXPO_PUBLIC_ALLOW_PREVIEW_DEMO: "true"
+      # Manual live builds embed only public project configuration. PR/push builds use demo.
+      EXPO_PUBLIC_BACKEND_MODE: ${{ inputs.build_profile == 'supabase-live' && 'supabase' || 'demo' }}
+      EXPO_PUBLIC_DEMO_AUTH: ${{ inputs.build_profile == 'supabase-live' && 'false' || 'true' }}
+      EXPO_PUBLIC_ALLOW_PREVIEW_DEMO: ${{ inputs.build_profile == 'supabase-live' && 'false' || 'true' }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ inputs.build_profile == 'supabase-live' && (vars.SUPABASE_URL || secrets.SUPABASE_URL) || '' }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ inputs.build_profile == 'supabase-live' && (vars.SUPABASE_ANON_KEY || secrets.SUPABASE_ANON_KEY) || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Validate live public configuration
+        if: inputs.build_profile == 'supabase-live'
+        run: |
+          if [ -z "$EXPO_PUBLIC_SUPABASE_URL" ] || [ -z "$EXPO_PUBLIC_SUPABASE_ANON_KEY" ]; then
+            echo "::error::Set SUPABASE_URL and SUPABASE_ANON_KEY repository variables or secrets for the live build."; exit 1
+          fi
+          case "$EXPO_PUBLIC_SUPABASE_URL" in https://*) ;; *) echo "::error::SUPABASE_URL must use HTTPS."; exit 1;; esac
+          node <<'NODE'
+          const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+          const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+          let valid = /^sb_publishable_[A-Za-z0-9_-]+$/.test(key);
+          if (!valid) {
+            try { const parts = key.split('.'); valid = parts.length === 3 && JSON.parse(Buffer.from(parts[1], 'base64url').toString()).role === 'anon'; } catch { valid = false; }
+          }
+          if (!valid || !/^https:\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.supabase\.co\/?$/.test(url)) {
+            console.error('::error::Live builds require a Supabase project HTTPS URL and a public anon/publishable key.'); process.exit(1);
+          }
+          NODE
 
       # Metro's file watcher can exhaust the default inotify limits on large
       # monorepos, producing ENOSPC during `export:embed` (Hermes bundling).
@@ -174,6 +196,37 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleRelease --no-daemon --console=plain --info -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 
+      - name: Optionally sign with the release keystore
+        if: github.event_name != 'pull_request'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$ANDROID_KEYSTORE_BASE64$ANDROID_KEYSTORE_PASSWORD$ANDROID_KEY_ALIAS$ANDROID_KEY_PASSWORD" ]]; then
+            echo "::warning::No release keystore configured; APK uses the generated debug signing key and is not reliably upgradeable."
+            exit 0
+          fi
+          if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" || -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" ]]; then
+            echo "::error::All four Android signing secrets are required together."; exit 1
+          fi
+          keystore="$RUNNER_TEMP/chapchap-release.keystore"
+          aligned="$RUNNER_TEMP/chapchap-aligned.apk"
+          trap 'rm -f "$keystore" "$aligned"' EXIT
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          tools="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          apk=apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          "$tools/zipalign" -f 4 "$apk" "$aligned"
+          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "$apk" "$aligned"
+          "$tools/apksigner" verify "$apk"
+
+      - name: Note preview signing for pull requests
+        if: github.event_name == 'pull_request'
+        run: echo '::warning::PR builds do not access release signing secrets and use a debug signing key.'
+
       - name: Verify the standalone APK (security and bundle contents)
         run: bash scripts/verify-standalone-apk.sh apps/mobile/android/app/build/outputs/apk/release/app-release.apk
 
@@ -182,8 +235,8 @@ jobs:
         run: |
           version="$(node -p "require('./apps/mobile/app.json').expo.version")"
           short_sha="${GITHUB_SHA:0:7}"
-          build_profile="${{ inputs.build_profile || 'preview-demo' }}"
-          apk_name="ChapChap-v${version}-preview-${short_sha}.apk"
+          build_profile="${{ inputs.build_profile || 'demo-preview' }}"
+          apk_name="ChapChap-v${version}-${build_profile}-${short_sha}.apk"
           cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "${apk_name}"
           echo "apk_name=${apk_name}" >> "$GITHUB_OUTPUT"
           echo "Built ${apk_name} (profile: ${build_profile})"

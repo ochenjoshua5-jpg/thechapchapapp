@@ -1,4 +1,4 @@
-import { ArrowRight, KeyRound, Mail, Phone } from 'lucide-react-native';
+import { ArrowRight, KeyRound, Mail, ShieldCheck } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -14,9 +14,9 @@ export function AuthMethodPicker() {
   const auth = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const canUseEmail = auth.mode === 'local-supabase';
+  const canUseEmail = (auth.mode === 'local-supabase' || auth.mode === 'supabase');
 
-  const continueAsGuest = async () => {
+  const continueAsDemo = async () => {
     setError(null);
     setLoading(true);
     try {
@@ -33,12 +33,18 @@ export function AuthMethodPicker() {
     <AuthLayout onBack={() => router.back()} step={1} title="Choose how to join">
       <View style={styles.intro}>
         <Text accessibilityRole="header" style={styles.heading}>Jangu, join the vibe</Text>
-        <Text style={styles.subheading}>Choose how you’d like to join ChapChap.</Text>
+        <Text style={styles.subheading}>Your people are waiting. Let’s get you in.</Text>
       </View>
 
+      {auth.configurationNotice ? (
+        <View accessibilityLiveRegion="polite" style={styles.notice}>
+          <ShieldCheck color={designTokens.verified.colors.primary} size={20} />
+          <Text style={styles.noticeText}>{auth.configurationNotice}</Text>
+        </View>
+      ) : null}
+
       <Pressable
-        accessibilityHint={canUseEmail ? 'Opens email and password sign-in' : 'Email sign-in is not available yet'}
-        accessibilityLabel="Email and password"
+        accessibilityHint={canUseEmail ? 'Opens email and password sign-in' : 'Supabase is not configured'}
         accessibilityRole="button"
         accessibilityState={{ disabled: !canUseEmail }}
         disabled={!canUseEmail}
@@ -50,32 +56,22 @@ export function AuthMethodPicker() {
         </View>
         <View style={styles.methodCopy}>
           <Text style={styles.methodTitle}>Email and password</Text>
-          <Text style={styles.methodSubtitle}>{canUseEmail ? 'Sign in securely with email and password' : 'Email sign-in is not available yet'}</Text>
+          <Text style={styles.methodSubtitle}>{canUseEmail ? 'Connect to your Supabase account' : 'Available when Supabase is configured'}</Text>
         </View>
-        <ArrowRight color={canUseEmail ? designTokens.verified.colors.primary : designTokens.colors.muted} size={20} />
+        <ArrowRight color={canUseEmail ? designTokens.verified.colors.primary : '#B8B5C2'} size={20} />
       </Pressable>
 
-      <View accessible accessibilityLabel="Phone sign-in unavailable" accessibilityRole="text" style={[styles.methodCard, styles.unavailableCard]}>
-        <View style={[styles.methodIcon, styles.mutedIcon]}>
-          <Phone color={designTokens.provisional.colors.mutedForeground} size={23} />
-        </View>
-        <View style={styles.methodCopy}>
-          <Text style={styles.methodTitle}>Phone number</Text>
-          <Text style={styles.methodSubtitle}>Phone sign-in is not available yet</Text>
-        </View>
-        <Text style={styles.unavailableLabel}>Unavailable</Text>
-      </View>
 
-      {auth.demoLoginAvailable ? (
-        <View style={styles.guestBlock}>
-          <View style={styles.guestHeading}>
+      {typeof __DEV__ !== 'undefined' && __DEV__ && auth.mode === 'demo' && auth.demoLoginAvailable ? (
+        <View style={styles.demoBlock}>
+          <View style={styles.demoHeading}>
             <KeyRound color={designTokens.provisional.colors.accentTeal} size={18} />
-            <Text style={styles.guestTitle}>Explore as a guest</Text>
+            <Text style={styles.demoTitle}>Preview Demo Mode</Text>
           </View>
-          <Text style={styles.guestCopy}>Guest activity is saved only on this device and is not shared with other accounts.</Text>
+          <Text style={styles.demoCopy}>A synthetic account is stored only on this development device. It does not represent a student or verify anyone.</Text>
           {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
-          <Button loading={loading} onPress={() => void continueAsGuest()} testID="continue-guest">
-            Continue as guest
+          <Button loading={loading} onPress={() => void continueAsDemo()} testID="continue-local-demo">
+            Preview Demo Mode
           </Button>
         </View>
       ) : null}
@@ -83,16 +79,15 @@ export function AuthMethodPicker() {
       <View style={styles.signupArea}>
         <Text style={styles.signupCopy}>
           {auth.canSignUp
-            ? 'Create an account with email and password.'
-            : 'New account creation is not available yet.'}
+            ? 'New here? Create your account and find your people.'
+            : 'Account creation is currently unavailable.'}
         </Text>
         <Pressable
-          accessibilityLabel="See sign-up options"
           accessibilityRole="button"
           onPress={() => router.push('/auth/sign-up')}
           style={styles.signupLink}
         >
-          <Text style={styles.signupLinkText}>See sign-up options</Text>
+          <Text style={styles.signupLinkText}>Join ChapChap</Text>
           <ArrowRight color={designTokens.verified.colors.primary} size={17} />
         </Pressable>
       </View>
@@ -102,7 +97,7 @@ export function AuthMethodPicker() {
 
 const styles = StyleSheet.create({
   intro: {
-    gap: designTokens.spacing.sm,
+    gap: 8,
   },
   heading: {
     color: designTokens.provisional.colors.foreground,
@@ -116,41 +111,54 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 24,
   },
+  notice: {
+    alignItems: 'flex-start',
+    backgroundColor: '#F5F2FF',
+    borderRadius: 14,
+    flexDirection: 'row',
+    gap: 10,
+    padding: 13,
+  },
+  noticeText: {
+    color: designTokens.provisional.colors.foreground,
+    flex: 1,
+    lineHeight: 20,
+  },
   methodCard: {
     alignItems: 'center',
     backgroundColor: designTokens.verified.colors.white,
     borderColor: designTokens.verified.colors.divider,
-    borderRadius: designTokens.radii.card,
+    borderRadius: 18,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: designTokens.spacing.md,
+    gap: 14,
     minHeight: 86,
-    padding: designTokens.spacing.md,
+    padding: 14,
   },
   disabledCard: {
     opacity: 0.7,
   },
   unavailableCard: {
-    backgroundColor: designTokens.colors.primaryWash,
+    backgroundColor: '#FBFAFD',
     borderStyle: 'dashed',
   },
   pressed: {
-    backgroundColor: designTokens.colors.primaryWash,
+    backgroundColor: '#F8F6FF',
   },
   methodIcon: {
     alignItems: 'center',
     backgroundColor: designTokens.verified.colors.inputDefault,
-    borderRadius: designTokens.radii.control,
+    borderRadius: 14,
     height: 48,
     justifyContent: 'center',
     width: 48,
   },
   mutedIcon: {
-    backgroundColor: designTokens.colors.surfaceSubtle,
+    backgroundColor: '#F1F0F4',
   },
   methodCopy: {
     flex: 1,
-    gap: designTokens.spacing.xs,
+    gap: 4,
   },
   methodTitle: {
     color: designTokens.provisional.colors.foreground,
@@ -169,37 +177,37 @@ const styles = StyleSheet.create({
     maxWidth: 70,
     textAlign: 'right',
   },
-  guestBlock: {
+  demoBlock: {
     backgroundColor: designTokens.provisional.colors.authSurface,
-    borderColor: designTokens.colors.borderStrong,
-    borderRadius: designTokens.radii.card,
+    borderColor: '#41365D',
+    borderRadius: 18,
     borderWidth: 1,
-    gap: designTokens.spacing.md,
-    padding: designTokens.spacing.lg,
+    gap: 12,
+    padding: 16,
   },
-  guestHeading: {
+  demoHeading: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: designTokens.spacing.sm,
+    gap: 8,
   },
-  guestTitle: {
+  demoTitle: {
     color: designTokens.provisional.colors.authForeground,
     fontSize: 15,
     fontWeight: '700',
   },
-  guestCopy: {
+  demoCopy: {
     color: designTokens.provisional.colors.authMuted,
     fontSize: 13,
     lineHeight: 19,
   },
   errorText: {
-    color: designTokens.colors.dangerStrong,
+    color: '#A3293A',
     lineHeight: 20,
   },
   signupArea: {
     alignItems: 'center',
-    gap: designTokens.spacing.sm,
-    paddingBottom: designTokens.spacing.xs,
+    gap: 8,
+    paddingBottom: 4,
   },
   signupCopy: {
     color: designTokens.provisional.colors.mutedForeground,
@@ -210,9 +218,9 @@ const styles = StyleSheet.create({
   signupLink: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: designTokens.spacing.xs,
+    gap: 6,
     justifyContent: 'center',
-    minHeight: designTokens.dimensions.minimumTouchTarget,
+    minHeight: 44,
   },
   signupLinkText: {
     color: designTokens.verified.colors.primary,

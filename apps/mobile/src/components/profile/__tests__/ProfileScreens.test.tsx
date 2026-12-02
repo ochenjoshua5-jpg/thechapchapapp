@@ -139,8 +139,8 @@ describe('profile and settings screens', () => {
     const { findByText } = await renderSafe(
       <DeleteAccountScreen mode="local-supabase" onBack={jest.fn()} onDeleted={jest.fn()} repository={repository} />,
     );
-    expect(await findByText(/handling of related content, safety records and backups has not been fully reviewed or tested/i)).toBeTruthy();
-    expect(await findByText(/posts and safety records exist in the prototype/i)).toBeTruthy();
+    expect(await findByText(/requests permanent deletion of the signed-in account/i)).toBeTruthy();
+    expect(await findByText(/complete erasure of safety records and backups has not been verified/i)).toBeTruthy();
   });
 
   it('requires both exact typed confirmation and acknowledgement before local deletion', async () => {
@@ -163,6 +163,6 @@ describe('profile and settings screens', () => {
 
     await waitFor(() => expect(deleteMyAccount).toHaveBeenCalledTimes(1));
     expect(onDeleted).toHaveBeenCalledTimes(1);
-    expect(await findByText(/safety-evidence retention exception is implemented or approved/i)).toBeTruthy();
+    expect(await findByText(/No retention period or legal exception has been approved/i)).toBeTruthy();
   });
 });

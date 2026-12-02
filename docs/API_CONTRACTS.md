@@ -22,7 +22,7 @@ The owner is willing to consider a read-only moderator-published announcements p
 
 ## Prompt 1 isolated blocked-shell foundation
 
-`apps/mobile/src/release/entry.ts` is an explicitly selected, standalone Android JS-bundle inspection entry. It displays only an unavailable screen and does not load account, backend, storage, configuration or demo repositories. It is **not** selected by the existing `package.json` Expo Router entry, EAS profiles or APK workflow; those remain synthetic-preview paths and can contain fixtures. No production build configuration, hosted endpoint, real sign-in or feed has been implemented. The shell must not be represented as a production APK. See `PROMPT1_RELEASE_FOUNDATION_HANDOFF.md` for actual Metro graph results, limitations and outstanding approvals.
+The previously inspected standalone unavailable-only release shell has been removed; it was never selected by the Expo Router entry, EAS profiles or APK workflow. Historical inspection results are in `PROMPT1_RELEASE_FOUNDATION_HANDOFF.md`. No production backend or real sign-in has been implemented.
 
 ## Day 3 release readiness audit
 

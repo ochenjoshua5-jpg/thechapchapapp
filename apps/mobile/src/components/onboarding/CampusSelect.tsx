@@ -17,9 +17,9 @@ type CampusSelectProps = {
 };
 
 const CAMPUS_ACCENTS: Record<CampusSlug, { background: string; foreground: string; monogram: string }> = {
-  bweyogerere: { ...designTokens.community.campuses.bweyogerere, monogram: 'B' },
-  namugongo: { ...designTokens.community.campuses.namugongo, monogram: 'N' },
-  lugazi: { ...designTokens.community.campuses.lugazi, monogram: 'L' },
+  bweyogerere: { background: '#EAE5FF', foreground: '#6748E8', monogram: 'B' },
+  namugongo: { background: '#FCE8EE', foreground: '#B84366', monogram: 'N' },
+  lugazi: { background: '#DDF8F2', foreground: '#087F74', monogram: 'L' },
 };
 
 export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onRetryCatalog, loading = false, error }: CampusSelectProps) {
@@ -37,7 +37,7 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
       }}
       step="campus"
       title="Which campus feels like yours?"
-      description="Choose the campus you identify with."
+      description="Choose a campus to continue. No student ID or school records are requested."
     >
       <View accessibilityLabel="Choose a campus" style={styles.options}>
         {campuses.map((campus) => {
@@ -46,7 +46,6 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
           return (
             <Pressable
               key={campus.slug}
-              accessibilityLabel={campus.label}
               accessibilityRole="radio"
               accessibilityState={{ checked: isSelected }}
               onPress={() => setSelected(campus.slug)}
@@ -58,6 +57,7 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
               </View>
               <View style={styles.copy}>
                 <Text style={styles.name}>{campus.label}</Text>
+                <Text style={styles.note}>Campus</Text>
               </View>
               <View style={[styles.radio, isSelected && styles.radioSelected]}>
                 {isSelected ? <View style={styles.radioDot} /> : null}
@@ -73,7 +73,7 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
         ) : null}
       </View>
       <View style={styles.syntheticNote}>
-        <Text style={styles.syntheticTitle}>Prototype only</Text>
+        <Text style={styles.syntheticTitle}>A quick note</Text>
         <Text style={styles.syntheticCopy}>This is a sample choice only. Selecting a campus does not verify school membership or grant real student access.</Text>
       </View>
     </OnboardingPage>
@@ -82,21 +82,21 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
 
 const styles = StyleSheet.create({
   options: {
-    gap: designTokens.spacing.md,
+    gap: 12,
   },
   card: {
     alignItems: 'center',
-    backgroundColor: designTokens.colors.primaryWash,
-    borderColor: designTokens.colors.borderSubtle,
-    borderRadius: designTokens.radii.card,
+    backgroundColor: '#FBFAFE',
+    borderColor: '#E8E5F0',
+    borderRadius: 20,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: designTokens.spacing.md,
+    gap: 14,
     minHeight: 94,
-    padding: designTokens.spacing.md,
+    padding: 14,
   },
   cardSelected: {
-    backgroundColor: designTokens.colors.primaryWash,
+    backgroundColor: '#F4F0FF',
     borderColor: designTokens.verified.colors.primary,
     borderWidth: 2,
   },
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   },
   monogram: {
     alignItems: 'center',
-    borderRadius: designTokens.radii.card,
+    borderRadius: 16,
     height: 58,
     justifyContent: 'center',
     width: 58,
@@ -116,17 +116,21 @@ const styles = StyleSheet.create({
   },
   copy: {
     flex: 1,
-    gap: designTokens.spacing.xs,
+    gap: 5,
   },
   name: {
     color: designTokens.provisional.colors.foreground,
     fontSize: 18,
     fontWeight: '700',
   },
+  note: {
+    color: designTokens.provisional.colors.mutedForeground,
+    fontSize: 13,
+  },
   radio: {
     alignItems: 'center',
-    borderColor: designTokens.colors.border,
-    borderRadius: designTokens.radii.control,
+    borderColor: '#C8C4D2',
+    borderRadius: 12,
     borderWidth: 2,
     height: 24,
     justifyContent: 'center',
@@ -137,29 +141,19 @@ const styles = StyleSheet.create({
     borderColor: designTokens.verified.colors.primary,
   },
   radioDot: {
-    backgroundColor: designTokens.colors.surface,
-    borderRadius: designTokens.radii.small,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 4,
     height: 8,
     width: 8,
   },
-  verificationNote: {
-    backgroundColor: designTokens.colors.surfaceSubtle,
-    borderRadius: designTokens.radii.control,
-    padding: designTokens.spacing.md,
-  },
-  verificationCopy: {
-    color: designTokens.provisional.colors.mutedForeground,
-    fontSize: 13,
-    lineHeight: 19,
-  },
   syntheticNote: {
-    backgroundColor: designTokens.colors.successSurface,
-    borderRadius: designTokens.radii.control,
-    gap: designTokens.spacing.xs,
+    backgroundColor: '#F3F8F7',
+    borderRadius: 14,
+    gap: 4,
     padding: 14,
   },
   syntheticTitle: {
-    color: designTokens.colors.successStrong,
+    color: '#087F74',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -169,7 +163,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   emptyState: {
-    gap: designTokens.spacing.md,
+    gap: 12,
   },
   emptyText: {
     color: designTokens.provisional.colors.mutedForeground,

@@ -7,6 +7,14 @@ import { ReportSheet } from '@/src/components/safety/ReportSheet';
 import { SafetyCentre } from '@/src/components/safety/SafetyCentre';
 import type { SafetyRepository } from '@/src/safety/types';
 
+jest.mock('expo-router', () => ({
+  useFocusEffect: (callback: () => void | (() => void)) => {
+    const React = jest.requireActual<typeof import('react')>('react');
+    React.useEffect(callback, [callback]);
+  },
+}));
+
+
 const target = {
   type: 'post' as const,
   id: '00000000-0000-4000-8000-000000000901',
@@ -128,10 +136,10 @@ describe('Safety Centre components', () => {
     expect(await findByText('Open')).toBeTruthy();
     expect(await findByText('Ari')).toBeTruthy();
     expect(queryByText('secret evidence must not render')).toBeNull();
-    expect(await findByText(/no staffed review schedule/i)).toBeTruthy();
-    expect(await findByText('Designated safety owner: Ochen Joshua')).toBeTruthy();
-    expect(await findByText('ochenjoshua5@gmail.com')).toBeTruthy();
-    expect(await findByText(/Demo reports are not sent to the safety owner/)).toBeTruthy();
+    expect(await findByText(/We cannot promise a response time/i)).toBeTruthy();
+    expect(queryByText('ochenjoshua5@gmail.com')).toBeNull();
+    expect(await findByText(/A support email has not been configured/)).toBeTruthy();
+    expect(await findByText(/Your reports and blocks are saved only on this device/)).toBeTruthy();
 
     await fireEvent.press(getByRole('button', { name: 'Unblock Ari' }));
     expect(await findByText('This person has been unblocked.')).toBeTruthy();

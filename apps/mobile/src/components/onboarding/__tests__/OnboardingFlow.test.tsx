@@ -49,69 +49,47 @@ function renderFlow(repository: DemoOnboardingRepository) {
 }
 
 describe('resumable onboarding screens', () => {
-  it('runs campus, transparent age/consent, profile, interests, privacy and pending welcome screens', async () => {
-    const storage = new MemoryStorage();
-    const repository = new DemoOnboardingRepository(storage);
+  it('completes three screens without choosing a campus and keeps discovery private', async () => {
+    const repository = new DemoOnboardingRepository(new MemoryStorage());
     const ui = await renderFlow(repository);
-
-    await ui.findByText('Which campus feels like yours?');
-    expect(ui.getByText('This is a sample choice only. Selecting a campus does not verify school membership or grant real student access.')).toBeTruthy();
-    await ui.findByTestId('campus-namugongo');
-    expect(ui.getByText(/Selecting a campus does not verify school membership or grant real student access/)).toBeTruthy();
-    await fireEvent.press(ui.getByTestId('campus-namugongo'));
-    await waitFor(() => expect(ui.getByRole('button', { name: 'Continue to age & consent →' }).props.accessibilityState).toMatchObject({ disabled: false }));
-    await fireEvent.press(ui.getByRole('button', { name: 'Continue to age & consent →' }));
-
-    expect(await ui.findByText('Age & consent')).toBeTruthy();
-    expect(ui.getByText(/intended for ages 17–20/)).toBeTruthy();
-    expect(ui.getByText(/does not check anyone’s age or eligibility/)).toBeTruthy();
-    expect(ui.queryByLabelText('Date of birth')).toBeNull();
-    expect(ui.queryByLabelText('Age')).toBeNull();
-    const consent = ui.getByTestId('onboarding-consent-checkbox');
-    expect(consent.props.accessibilityState).toMatchObject({ checked: false });
-    expect(ui.getByRole('button', { name: 'Continue to profile →' }).props.accessibilityState).toMatchObject({ disabled: true });
-    await fireEvent.press(consent);
-    await fireEvent.press(ui.getByRole('button', { name: 'Continue to profile →' }));
-
-    expect(await ui.findByText('Set up your space')).toBeTruthy();
-    expect(ui.getByText(/avoid private contact or school ID details/i)).toBeTruthy();
-    await fireEvent.changeText(ui.getByLabelText('Display name'), 'Ayo');
-    await fireEvent.changeText(ui.getByLabelText('Short bio · optional'), 'I enjoy music and coding.');
-    await fireEvent.press(ui.getByRole('radio', { name: 'They/Them' }));
+    await ui.findByText('Set up your space');
+    expect(ui.getByRole('radio', { name: 'Prefer not to say' }).props.accessibilityState).toMatchObject({ checked: true });
+    await fireEvent.changeText(ui.getByLabelText('Display name'), 'Ayo Demo');
     await fireEvent.press(ui.getByRole('button', { name: 'Continue to interests →' }));
-
     expect(await ui.findByText('What do you enjoy?')).toBeTruthy();
     await fireEvent.press(ui.getByRole('checkbox', { name: 'Music' }));
     await fireEvent.press(ui.getByRole('button', { name: 'Continue to privacy →' }));
-
-    expect(await ui.findByText('Choose your privacy')).toBeTruthy();
-    expect(ui.getByRole('radio', { name: 'Only you · recommended' }).props.accessibilityState).toMatchObject({ checked: true });
-    await fireEvent.press(ui.getByRole('button', { name: 'Review and finish →' }));
-
-    expect(await ui.findByText('Welcome, Ayo!')).toBeTruthy();
-    expect(ui.getByTestId('welcome-campus').props.children).toBe('Namugongo');
-    expect(ui.getByTestId('community-access-status').props.children).toBe('Demo only');
-    expect(ui.queryByText('Verified today')).toBeNull();
-    expect(ui.getByText(/does not check age or provide real-user access/)).toBeTruthy();
-
-    await fireEvent.press(ui.getByRole('button', { name: 'Continue to ChapChap →' }));
+    expect(await ui.findByText('Community guidelines')).toBeTruthy();
+    expect(ui.getByLabelText('Show me in Mukwanos discovery').props.disabled).toBe(true);
+    await fireEvent.press(ui.getByTestId('onboarding-consent-checkbox'));
+    await fireEvent.press(ui.getByRole('button', { name: 'Finish setup →' }));
     await waitFor(async () => expect((await repository.getState(USER_ID)).isComplete).toBe(true));
-    expect((await repository.getState(USER_ID)).verificationStatus).toBe('pending');
-    expect((await repository.getState(USER_ID)).profileVisibility).toBe('restricted');
+    expect((await repository.getState(USER_ID))).toMatchObject({ campusSlug: null, profileVisibility: 'restricted', consentState: 'accepted' });
   });
 
-  it('restores the saved current screen when an authenticated session mounts again', async () => {
-    const storage = new MemoryStorage();
-    const repository = new DemoOnboardingRepository(storage);
-    await repository.saveStep(USER_ID, { nextStep: 'age-consent', fields: { campusSlug: 'bweyogerere' } });
-    await repository.saveStep(USER_ID, {
-      nextStep: 'profile',
-      fields: { consentState: 'accepted', consentVersion: 'chapchap-onboarding-notice-v1' },
-    });
+  it('requires one interest and limits the selection to five', async () => {
+    const repository = new DemoOnboardingRepository(new MemoryStorage());
+    await repository.saveStep(USER_ID, { nextStep: 'age-consent', fields: { campusSlug: 'lugazi' } });
+    await repository.saveStep(USER_ID, { nextStep: 'profile', fields: { consentState: 'accepted', consentVersion: 'chapchap-onboarding-notice-v1' } });
+    await repository.saveStep(USER_ID, { nextStep: 'interests', fields: { displayName: 'Demo' } });
+    const ui = await renderFlow(repository);
+    await ui.findByText('What do you enjoy?');
+    const next = ui.getByRole('button', { name: 'Continue to privacy →' });
+    expect(next.props.accessibilityState).toMatchObject({ disabled: true });
+    for (const label of ['Reading', 'Music', 'Football', 'Art & design', 'Coding']) {
+      await fireEvent.press(ui.getByRole('checkbox', { name: label }));
+    }
+    expect(next.props.accessibilityState).toMatchObject({ disabled: false });
+    expect(ui.getByRole('checkbox', { name: 'Environment' }).props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(ui.getByRole('checkbox', { name: 'Music' }));
+    expect(ui.getByRole('checkbox', { name: 'Environment' }).props.accessibilityState).toMatchObject({ disabled: false });
+  });
 
-    const { findByText, getByLabelText } = await renderFlow(new DemoOnboardingRepository(storage));
-    expect(await findByText('Set up your space')).toBeTruthy();
-    expect(getByLabelText('Display name').props.value).toBe('');
+  it('restores a saved profile draft at interests', async () => {
+    const repository = new DemoOnboardingRepository(new MemoryStorage());
+    await repository.saveStep(USER_ID, { nextStep: 'age-consent', fields: { displayName: 'Ayo Demo', campusSlug: null } });
+    const ui = await renderFlow(repository);
+    expect(await ui.findByText('What do you enjoy?')).toBeTruthy();
   });
 
   it('uses only the synthetic catalog options in demo onboarding', async () => {

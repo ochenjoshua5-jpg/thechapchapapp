@@ -38,7 +38,7 @@
     },
     "web": {
       "bundler": "metro",
-      "output": "server",
+      "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -56,6 +56,14 @@
         {
           "style": "dark",
           "hidden": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo to add to your post.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ]
     ],

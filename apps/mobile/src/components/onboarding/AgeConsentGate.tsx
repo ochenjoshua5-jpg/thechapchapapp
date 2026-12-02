@@ -1,34 +1,36 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { OnboardingPage } from '@/src/components/onboarding/OnboardingPage';
 import { designTokens } from '@/src/theme/tokens';
 
 type AgeConsentGateProps = {
-  previouslyAccepted: boolean;
-  onContinue: () => void;
+  initialVisibility: 'restricted' | 'campus';
+  hasCampus: boolean;
+  onContinue: (visibility: 'restricted' | 'campus') => void;
   onBack: () => void;
   loading?: boolean;
   error?: string | null;
 };
 
-export function AgeConsentGate({ previouslyAccepted, onContinue, onBack, loading = false, error }: AgeConsentGateProps) {
-  const [accepted, setAccepted] = useState(previouslyAccepted);
+export function AgeConsentGate({ initialVisibility, hasCampus, onContinue, onBack, loading = false, error }: AgeConsentGateProps) {
+  const [accepted, setAccepted] = useState(false);
+  const [showDiscovery, setShowDiscovery] = useState(hasCampus && initialVisibility === 'campus');
 
   return (
     <OnboardingPage
       continueDisabled={!accepted}
-      continueLabel="Continue to profile →"
+      continueLabel="Finish setup →"
       error={error}
       loading={loading}
       onBack={onBack}
-      onContinue={onContinue}
-      step="age-consent"
-      title="Age & consent"
+      onContinue={() => onContinue(hasCampus && showDiscovery ? 'campus' : 'restricted')}
+      step="privacy"
+      title="Community guidelines"
       description="ChapChap is intended for ages 17–20. This prototype does not check anyone’s age or eligibility."
     >
       <View style={styles.noticeCard}>
-        <Text style={styles.noticeHeading}>Information we do not collect</Text>
+        <Text style={styles.noticeHeading}>A few things to know</Text>
         <View style={styles.bulletRow}>
           <Text accessibilityElementsHidden style={styles.bullet}>•</Text>
           <Text style={styles.bulletCopy}>Your date of birth is not requested</Text>
@@ -58,9 +60,14 @@ export function AgeConsentGate({ previouslyAccepted, onContinue, onBack, loading
         <View style={[styles.checkbox, accepted && styles.checkboxSelected]}>
           {accepted ? <Text style={styles.checkmark}>✓</Text> : null}
         </View>
-        <Text style={styles.consentText}>I have read and agree to this onboarding notice.</Text>
+        <Text style={styles.consentText}>I confirm I am 17–20 and have read and agree to this notice.</Text>
       </Pressable>
-      <Text style={styles.versionText}>Notice version · chapchap-onboarding-notice-v1</Text>
+      <Text style={styles.detailCopy}>Be kind, no harassment, and protect your privacy. Don’t share someone else’s personal information.</Text>
+      <View style={styles.noticeCard}>
+        <Text style={styles.noticeHeading}>Show me in Mukwanos discovery</Text>
+        <Text style={styles.detailCopy}>{hasCampus ? 'Off by default. If enabled, eligible people at your campus can discover your display name. You can change this later.' : 'Choose a campus to enable campus discovery. You can continue without one.'}</Text>
+        <Switch accessibilityLabel="Show me in Mukwanos discovery" disabled={!hasCampus} value={hasCampus && showDiscovery} onValueChange={setShowDiscovery} />
+      </View>
     </OnboardingPage>
   );
 }

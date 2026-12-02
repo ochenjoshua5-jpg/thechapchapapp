@@ -350,6 +350,7 @@ export function DiscoverScreen({ repository = backendRepository, safety = safety
 
   return (
     <AppShell
+      backendMode={repository.mode}
       title="Discover"
       subtitle="Campus communities and shared interests"
     >

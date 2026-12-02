@@ -1,3 +1,4 @@
+import Svg, { Path } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,10 +11,10 @@ import { designTokens } from '@/src/theme/tokens';
 function BrandMark() {
   return (
     <View accessible accessibilityLabel="ChapChap" style={styles.mark}>
-      <Text accessibilityElementsHidden style={styles.markGlyph}>b</Text>
-      <View style={styles.markPurpleDot} />
-      <View style={styles.markTealDot} />
-      <View style={styles.markCoralDot} />
+      <Svg width={64} height={64} viewBox="0 0 64 64" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Path d="M44 17a22 22 0 1 0 0 30l-7-7a12 12 0 1 1 0-16z" fill="#B578FF" />
+        <Path d="M49 8l2.5 6.5L58 17l-6.5 2.5L49 26l-2.5-6.5L40 17l6.5-2.5z" fill="#2CE4CE" />
+      </Svg>
     </View>
   );
 }
@@ -31,12 +32,7 @@ export function WelcomeFlow() {
         <View style={styles.hero}>
           <BrandMark />
           <Text accessibilityRole="header" style={styles.wordmark}>ChapChap</Text>
-          <Text style={styles.tagline}>Find your people. Build community.</Text>
-          <View style={styles.tagPills}>
-            <Text style={styles.tagPill}><Text style={styles.tealDot}>●</Text> Local-first</Text>
-            <Text style={styles.tagPill}><Text style={styles.purpleDot}>●</Text> Email & password</Text>
-            <Text style={styles.tagPill}><Text style={styles.coralDot}>●</Text> No paid SMS</Text>
-          </View>
+          <Text style={styles.tagline}>Your campus crew, all in one place.</Text>
         </View>
 
         <View style={styles.actions}>
@@ -49,11 +45,12 @@ export function WelcomeFlow() {
             </View>
           ) : null}
           <Button onPress={() => router.push('/auth/method')} testID="welcome-join">
-            Jangu, join ChapChap →
+            Join ChapChap
           </Button>
           <Button onPress={() => router.push('/auth/sign-in')} variant="dark" testID="welcome-sign-in">
             I already have an account
           </Button>
+
         </View>
       </View>
     </SafeAreaView>
@@ -106,40 +103,6 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: 84,
   },
-  markGlyph: {
-    color: designTokens.colors.accentLavender,
-    fontSize: 52,
-    fontWeight: '800',
-    lineHeight: 60,
-    marginTop: -8,
-  },
-  markPurpleDot: {
-    backgroundColor: designTokens.colors.accentLavender,
-    borderRadius: designTokens.radii.pill,
-    height: 8,
-    position: 'absolute',
-    right: 23,
-    top: 25,
-    width: 8,
-  },
-  markTealDot: {
-    backgroundColor: designTokens.provisional.colors.accentTeal,
-    borderRadius: designTokens.radii.pill,
-    height: 7,
-    position: 'absolute',
-    right: 28,
-    top: 47,
-    width: 7,
-  },
-  markCoralDot: {
-    backgroundColor: designTokens.provisional.colors.accentCoral,
-    borderRadius: designTokens.radii.pill,
-    height: 5,
-    position: 'absolute',
-    right: 21,
-    top: 34,
-    width: 5,
-  },
   wordmark: {
     color: designTokens.provisional.colors.authForeground,
     fontSize: 40,
@@ -152,37 +115,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: designTokens.spacing.xs,
     textAlign: 'center',
-  },
-  tagPills: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: designTokens.spacing.sm,
-    justifyContent: 'center',
-    marginTop: designTokens.spacing.xxl,
-    maxWidth: 330,
-  },
-  tagPill: {
-    backgroundColor: designTokens.colors.authGlass,
-    borderRadius: designTokens.radii.pill,
-    color: designTokens.provisional.colors.authForeground,
-    fontSize: 12,
-    fontWeight: '600',
-    overflow: 'hidden',
-    paddingHorizontal: designTokens.spacing.md,
-    paddingVertical: designTokens.spacing.sm,
-  },
-  tealDot: {
-    color: designTokens.provisional.colors.accentTeal,
-    fontSize: 9,
-  },
-  purpleDot: {
-    color: designTokens.colors.accentLavenderSoft,
-    fontSize: 9,
-  },
-  coralDot: {
-    color: designTokens.provisional.colors.accentCoral,
-    fontSize: 9,
   },
   actions: {
     gap: designTokens.spacing.md,

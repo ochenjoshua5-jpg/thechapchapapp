@@ -7,6 +7,7 @@ import { DemoSafetyRepository } from '@/src/safety/demoRepository';
 import { DemoChatRepository } from '@/src/chat/demoRepository';
 import { DisabledChatRepository } from '@/src/chat/disabledRepository';
 import { DemoNotificationsRepository } from '@/src/notifications/demoRepository';
+import { LocalSupabaseNotificationsRepository } from '@/src/notifications/localSupabaseRepository';
 import { DisabledNotificationsRepository } from '@/src/notifications/disabledRepository';
 
 class MemoryStorage implements KeyValueStorage {
@@ -82,7 +83,7 @@ describe('shared backend runtime selection', () => {
     expect(repositories.backendRepository.configurationNotice).toContain('No demo data was loaded');
   });
 
-  it('keeps chat and notifications disabled when local Supabase is configured', () => {
+  it('keeps chat disabled and wires notifications when local Supabase is configured', () => {
     const repositories = createRuntimeRepositories({
       isDevelopmentBuild: true,
       platform: 'android',
@@ -93,6 +94,14 @@ describe('shared backend runtime selection', () => {
 
     expect(repositories.authRepository.mode).toBe('local-supabase');
     expect(repositories.chatRepository).toBeInstanceOf(DisabledChatRepository);
-    expect(repositories.notificationsRepository).toBeInstanceOf(DisabledNotificationsRepository);
+    expect(repositories.notificationsRepository).toBeInstanceOf(LocalSupabaseNotificationsRepository);
   });
+  it('wires hosted mode and signup to shared auth and backend repositories', () => {
+    const repos = createRuntimeRepositories({ isDevelopmentBuild: false, platform: 'web', backendMode: 'supabase',
+      supabaseUrl: 'https://project.supabase.co', supabasePublishableKey: 'sb_publishable_public' }, new MemoryStorage());
+    expect(repos.authRepository.mode).toBe('supabase');
+    expect(repos.authRepository.canSignUp).toBe(true);
+    expect(repos.backendRepository.mode).toBe('supabase');
+  });
+
 });

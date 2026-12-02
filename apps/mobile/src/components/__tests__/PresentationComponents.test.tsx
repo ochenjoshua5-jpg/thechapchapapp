@@ -1,6 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
 
+import { BackendModeBanner } from '@/src/components/BackendModeBanner';
 import { CampusPill } from '@/src/components/CampusPill';
 import { EmptyState } from '@/src/components/EmptyState';
 import { InterestChip } from '@/src/components/InterestChip';
@@ -10,6 +11,17 @@ import { Toast } from '@/src/components/Toast';
 import { designTokens } from '@/src/theme/tokens';
 
 describe('presentational components', () => {
+  it('shows a compact demo indicator only for demo mode', async () => {
+    const demo = await render(<BackendModeBanner mode="demo" />);
+    expect(demo.getByLabelText('Demo mode, sample content')).toBeTruthy();
+    await demo.unmount();
+    for (const mode of ['supabase', 'local-supabase', 'unavailable'] as const) {
+      const screen = await render(<BackendModeBanner mode={mode} />);
+      expect(screen.queryByLabelText('Demo mode, sample content')).toBeNull();
+      await screen.unmount();
+    }
+  });
+
   it('renders a campus identifier without implying campus-specific color', async () => {
     const { getByText } = await render(<CampusPill label="Campus" />);
     expect(getByText('Campus')).toBeTruthy();

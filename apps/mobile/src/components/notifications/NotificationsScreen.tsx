@@ -96,7 +96,8 @@ export function NotificationsScreen({
   onBack,
   onOpenNotification,
 }: NotificationsScreenProps) {
-  const enabled = mode === 'demo' && isDemoSession && repository.mode === 'demo';
+  const enabled = (mode === 'demo' && isDemoSession && repository.mode === 'demo')
+    || ((mode === 'supabase' || mode === 'local-supabase') && !isDemoSession && repository.mode === 'supabase');
   const [notifications, setNotifications] = useState<SafeNotification[]>([]);
   const [loading, setLoading] = useState(enabled);
   const [saving, setSaving] = useState(false);
@@ -174,7 +175,7 @@ export function NotificationsScreen({
         disabled: saving || loading,
       } : undefined}
       onBack={onBack}
-      subtitle={enabled ? 'Private notices saved on this device' : 'In-app notices are not available yet'}
+      subtitle={enabled ? (repository.mode === 'demo' ? 'Private, on-device demo notices' : 'Private in-app notices') : 'No real-account delivery is configured'}
       title="What’s new"
       testID="notifications-screen"
     >
@@ -217,7 +218,7 @@ export function NotificationsScreen({
           ) : (
             <View style={styles.emptyCard}>
               <Text accessibilityRole="header" style={styles.emptyTitle}>No notices in this section</Text>
-              <Text style={styles.bodyText}>Choose another category to view your notices.</Text>
+              <Text style={styles.bodyText}>Choose another category to see your notices.</Text>
             </View>
           )}
           <PrivateNote>

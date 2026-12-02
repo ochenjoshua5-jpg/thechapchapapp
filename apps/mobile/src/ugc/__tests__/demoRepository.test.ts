@@ -37,7 +37,7 @@ describe('local demo UGC repository', () => {
     expect(JSON.stringify(page)).not.toContain('campusSlug');
   });
 
-  it('creates private pending text posts and replays an identical retry without a second item', async () => {
+  it('creates visible local demo text posts and replays an identical retry without a second item', async () => {
     const { storage, repository } = makeRepository();
     const idempotencyKey = createIdempotencyKey();
 
@@ -45,13 +45,13 @@ describe('local demo UGC repository', () => {
     const replayed = await repository.createPost({ body: 'A text post for review.', idempotencyKey });
     const feed = await repository.getCampusFeed();
 
-    expect(created).toMatchObject({ moderationState: 'pending', idempotent: false });
+    expect(created).toMatchObject({ moderationState: 'approved', idempotent: false });
     expect(replayed).toEqual({ ...created, idempotent: true });
-    expect(feed.items.some((item) => item.id === created.postId)).toBe(false);
+    expect(feed.items.some((item) => item.id === created.postId)).toBe(true);
     expect(await storage.getItem(DEMO_UGC_STORAGE_KEY)).not.toBeNull();
   });
 
-  it('keeps an owner-only status projection for pending submissions', async () => {
+  it('keeps an owner status projection for demo submissions', async () => {
     const { repository } = makeRepository();
     const created = await repository.createPost({
       body: 'A private draft awaiting review.',
@@ -62,14 +62,14 @@ describe('local demo UGC repository', () => {
       expect.objectContaining({
         id: created.postId,
         body: 'A private draft awaiting review.',
-        moderationState: 'pending',
+        moderationState: 'approved',
       }),
     ]);
     const publicFeed = await repository.getCampusFeed();
-    expect(publicFeed.items.some((item) => item.id === created.postId)).toBe(false);
+    expect(publicFeed.items.some((item) => item.id === created.postId)).toBe(true);
   });
 
-  it('creates polls with ordered options but never exposes their pending prompt or options publicly', async () => {
+  it('shows demo polls with ordered options', async () => {
     const { repository } = makeRepository();
     const created = await repository.createPoll({
       prompt: 'Which topic should we review?',
@@ -78,11 +78,11 @@ describe('local demo UGC repository', () => {
     });
     const feed = await repository.getCampusFeed();
 
-    expect(created.moderationState).toBe('pending');
-    expect(feed.items.some((item) => item.id === created.postId)).toBe(false);
+    expect(created.moderationState).toBe('approved');
+    expect(feed.items.some((item) => item.id === created.postId)).toBe(true);
   });
 
-  it('supports idempotent reactions on approved sample posts and rejects pending targets', async () => {
+  it('supports idempotent reactions on approved sample and demo posts', async () => {
     const { repository } = makeRepository();
     const idempotencyKey = createIdempotencyKey();
     const action = { postId: '00000000-0000-4000-8000-000000000201', reactionType: 'support' as const, idempotencyKey };
@@ -97,7 +97,7 @@ describe('local demo UGC repository', () => {
       postId: pending.postId,
       reactionType: 'support',
       idempotencyKey: createIdempotencyKey(),
-    })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    })).resolves.toMatchObject({ idempotent: false });
   });
 
   it('supports immutable, idempotent poll votes and refuses a second vote with a different key', async () => {
@@ -137,7 +137,7 @@ describe('local demo UGC repository', () => {
     expect(second.items).toHaveLength(1);
     expect(first.items[0]?.id).not.toBe(second.items[0]?.id);
     expect(first.nextCursor).not.toBeNull();
-    expect(second.nextCursor).toBeNull();
+    expect(second.nextCursor).not.toBeNull();
   });
 
   it('rejects malformed cursors and oversized feed pages', async () => {

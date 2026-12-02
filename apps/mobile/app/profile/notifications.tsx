@@ -13,6 +13,11 @@ export default function ProfileNotificationsRoute() {
       isDemoSession={session?.isDemo === true}
       mode={mode}
       onBack={() => router.back()}
+      onOpenNotification={(item) => {
+        if (item.targetRoute === 'mukwanos') router.push('/mukwanos');
+        else if (item.targetRoute === 'feed') router.push('/(tabs)');
+        else if (item.targetRoute === 'safety') router.push('/profile/safety');
+      }}
       repository={notificationsRepository}
     />
   );

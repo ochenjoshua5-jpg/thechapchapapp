@@ -139,7 +139,7 @@ export function CommunityGroupCard({ group, campusLabel, interestLabels, onRepor
           <InterestIcon color={palette.accent} size={23} strokeWidth={1.9} />
         </View>
         <Pressable
-          accessibilityHint="Opens reporting information for this community group."
+          accessibilityHint="Opens reporting options for this group."
           accessibilityLabel={`Report ${group.title}`}
           accessibilityRole="button"
           hitSlop={4}

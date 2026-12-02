@@ -35,7 +35,7 @@ export type OnboardingState = {
 
 /** These are the only profile and consent fields accepted by the onboarding repository. */
 export type OnboardingFields = Partial<{
-  campusSlug: CampusSlug;
+  campusSlug: CampusSlug | null;
   consentState: 'accepted';
   consentVersion: typeof ONBOARDING_CONSENT_VERSION;
   displayName: string;
