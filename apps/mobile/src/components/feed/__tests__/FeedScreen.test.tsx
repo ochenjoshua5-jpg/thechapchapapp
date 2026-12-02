@@ -104,6 +104,60 @@ describe('FeedScreen', () => {
     expect(queryByText('A post about campus life.')).toBeNull();
   });
 
+  it('renders each approved ID once when the initial page repeats a post', async () => {
+    const repository = makeRepository([textPost, textPost, pollPost, pollPost]);
+    const { findByText, getAllByText } = await renderFeed(repository);
+
+    await findByText(textPost.body);
+    expect(getAllByText(textPost.body)).toHaveLength(1);
+    expect(getAllByText(pollPost.body)).toHaveLength(1);
+  });
+
+  it('deduplicates IDs across pages and within a later page', async () => {
+    const repository = makeRepository();
+    (repository.getCampusFeed as jest.Mock)
+      .mockResolvedValueOnce({ items: [textPost], nextCursor: 'page-two' })
+      .mockResolvedValue({ items: [textPost, pollPost, pollPost], nextCursor: null });
+    const { findByText, findByRole, getAllByText } = await renderFeed(repository);
+
+    await findByText(textPost.body);
+    const button = await findByRole('button', { name: 'Load more posts' });
+    await fireEvent.press(button);
+    await findByText(pollPost.body);
+    expect(getAllByText(textPost.body)).toHaveLength(1);
+    expect(getAllByText(pollPost.body)).toHaveLength(1);
+  });
+
+  it('refreshes from the first page after a non-advancing cursor', async () => {
+    const repository = makeRepository();
+    (repository.getCampusFeed as jest.Mock)
+      .mockResolvedValueOnce({ items: [textPost], nextCursor: 'stuck' })
+      .mockResolvedValueOnce({ items: [pollPost], nextCursor: 'stuck' })
+      .mockResolvedValueOnce({ items: [pollPost], nextCursor: null });
+    const { findByText, findByRole, queryByText } = await renderFeed(repository);
+    await findByText(textPost.body);
+    await fireEvent.press(await findByRole('button', { name: 'Load more posts' }));
+    await findByText('The next page did not advance. Refresh the feed to try again.');
+    expect(queryByText(pollPost.body)).toBeNull();
+    await fireEvent.press(await findByRole('button', { name: 'Refresh feed' }));
+    await findByText(pollPost.body);
+    expect(repository.getCampusFeed).toHaveBeenNthCalledWith(3, null, 20);
+  });
+
+  it('hides an unapproved later page and preserves previously loaded content', async () => {
+    const unapproved = { ...pollPost, moderationState: 'rejected' } as unknown as CampusFeedItem;
+    const repository = makeRepository();
+    (repository.getCampusFeed as jest.Mock)
+      .mockResolvedValueOnce({ items: [textPost], nextCursor: 'page-two' })
+      .mockResolvedValueOnce({ items: [unapproved], nextCursor: null });
+    const { findByText, findByRole, queryByText, getByText } = await renderFeed(repository);
+    await findByText(textPost.body);
+    await fireEvent.press(await findByRole('button', { name: 'Load more posts' }));
+    await findByText('Unapproved content was hidden. Refresh the feed to try again.');
+    expect(getByText(textPost.body)).toBeTruthy();
+    expect(queryByText(pollPost.body)).toBeNull();
+  });
+
   it('shows an offline banner and retries the feed successfully', async () => {
     const repository = makeRepository();
     (repository.getCampusFeed as jest.Mock)

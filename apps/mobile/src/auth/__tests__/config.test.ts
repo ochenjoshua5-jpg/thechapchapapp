@@ -54,14 +54,20 @@ describe('auth runtime configuration', () => {
     expect(configuration.mode).toBe('demo');
   });
 
-  it('falls back to offline demo data when optional local Supabase is not configured', () => {
+  it('fails closed when requested local Supabase is not configured', () => {
     const configuration = resolveAuthConfiguration({
       ...baseEnvironment,
       backendMode: 'local-supabase',
     });
 
-    expect(configuration.mode).toBe('demo');
-    expect(configuration.configurationNotice).toContain('The app is using the offline guest session and catalogue');
+    expect(configuration.mode).toBe('unavailable');
+    expect(configuration.demoLoginAvailable).toBe(false);
+    expect(configuration.configurationNotice).toContain('No demo data was loaded');
+  });
+
+  it.each([undefined, 'unknown'])('never implicitly selects a demo for mode %s', (backendMode) => {
+    expect(resolveAuthConfiguration({ ...baseEnvironment, backendMode }))
+      .toMatchObject({ mode: 'unavailable', demoLoginAvailable: false });
   });
 
   it('does not activate demo mode in a release build even when explicitly requested', () => {
@@ -131,9 +137,9 @@ describe('auth runtime configuration', () => {
       supabasePublishableKey: 'sb_publishable_public-key',
     });
 
-    expect(serviceRole.mode).toBe('demo');
+    expect(serviceRole.mode).toBe('unavailable');
     expect(serviceRole.configurationNotice).toContain('service-role');
-    expect(hosted.mode).toBe('demo');
+    expect(hosted.mode).toBe('unavailable');
     expect(hosted.configurationNotice).toContain('remote host');
   });
 

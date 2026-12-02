@@ -95,7 +95,12 @@ export function SafetyCentre({ mode, repository = safetyRepository, onBack }: Sa
       <View style={styles.releaseGate}>
         <Text style={styles.releaseTitle}>Need urgent help?</Text>
         <Text style={styles.releaseBody}>
-          Reports may not receive a response, and no response time is guaranteed. This app is not an emergency service. If someone is in immediate danger, contact local emergency services or a trusted adult.
+          This prototype has no staffed review schedule and is not an emergency service. No response time is promised.
+          Demo reports are not sent to the safety owner. Public launch requires staffed coverage and reviewed safety procedures.
+        </Text>
+        <Text style={styles.releaseBody}>Designated safety owner: Ochen Joshua</Text>
+        <Text selectable accessibilityLabel="Safety owner email: ochenjoshua5 at gmail dot com" style={styles.releaseBody}>
+          ochenjoshua5@gmail.com
         </Text>
       </View>
 

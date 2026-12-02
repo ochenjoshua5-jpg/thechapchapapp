@@ -99,6 +99,35 @@ describe('demo chat repository', () => {
     await expectFailureCode(repository.sendMessage(messageInput), 'FORBIDDEN');
   });
 
+  it('rechecks an open synthetic thread after a block without logging message content', async () => {
+    const storage = new MemoryStorage();
+    const { repository } = await createAcceptedAriFixture(storage);
+    const log = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const body = 'Synthetic private message sentinel';
+    try {
+      await repository.getConversation(ARI_CONVERSATION_ID);
+      await new DemoSafetyRepository(storage).blockTarget({
+        type: 'profile', id: DEMO_CHAT_FIXTURES[0]!.peerUserId, label: 'Ari Example',
+      });
+      await expectFailureCode(repository.getConversation(ARI_CONVERSATION_ID), 'FORBIDDEN');
+      await expectFailureCode(repository.markRead(ARI_CONVERSATION_ID), 'FORBIDDEN');
+      await expectFailureCode(repository.sendMessage({
+        conversationId: ARI_CONVERSATION_ID,
+        body,
+        idempotencyKey: '10000000-0000-4000-8000-000000000006',
+      }), 'FORBIDDEN');
+      for (const spy of [log, warn, error]) {
+        expect(JSON.stringify(spy.mock.calls)).not.toContain(body);
+      }
+    } finally {
+      log.mockRestore();
+      warn.mockRestore();
+      error.mockRestore();
+    }
+  });
+
   it('uses the same idempotency key to replay one persisted message after a lost write acknowledgement', async () => {
     const storage = new CommitThenFailStorage();
     const { repository } = await createAcceptedAriFixture(storage);

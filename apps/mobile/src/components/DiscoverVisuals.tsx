@@ -53,7 +53,7 @@ export function DiscoverHero({ compact = false }: { compact?: boolean }) {
         </View>
       </View>
       <SafeArtworkImage
-        accessibilityLabel="Illustrated school courtyard with trees, books, and a football"
+        accessibilityLabel="Students and a teacher in school uniform standing in front of the Naalya S.S. Bweyogerere campus crest"
         fallbackColor={designTokens.colors.artwork.heroFallback}
         source={heroArtwork}
         style={[styles.heroImage, compact && styles.heroImageCompact]}
@@ -190,7 +190,7 @@ const campusMomentIdeas: readonly Moment[] = [
     title: 'Study, side by side',
     description: 'A calm corner for shared focus.',
     category: 'READ & LEARN',
-    accessibilityLabel: 'Illustrated campus library desk with open books',
+    accessibilityLabel: 'Three students in school uniform reading together at a library bookshelf',
     source: studyMomentArtwork,
     fallbackColor: designTokens.colors.artwork.studyFallback,
   },
@@ -199,7 +199,7 @@ const campusMomentIdeas: readonly Moment[] = [
     title: 'Pitch-side energy',
     description: 'Friendly games and good team spirit.',
     category: 'MOVE TOGETHER',
-    accessibilityLabel: 'Illustrated school football pitch with a ball and goal',
+    accessibilityLabel: 'School hockey team in black kit posing with their trophy and medals',
     source: sportMomentArtwork,
     fallbackColor: designTokens.colors.artwork.sportFallback,
   },
@@ -227,7 +227,7 @@ export function CampusMoments() {
         </View>
       </View>
       <Text style={styles.momentsDisclaimer}>
-        Illustrated ideas only — not live posts or event listings.
+        Sample ideas only — not live posts or event listings.
       </Text>
       <ScrollView
         horizontal

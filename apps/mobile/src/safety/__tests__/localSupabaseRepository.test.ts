@@ -94,6 +94,10 @@ describe('local Supabase Safety Centre repository', () => {
       details: 'x'.repeat(501),
       blockSubject: false,
     })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    for (const details of ['\nleading', 'inside\ttext', 'trailing\r', 'a\u007fb', 'a\u0085b']) {
+      await expect(repository.createReport({ target: profileTarget, category: 'other', details, blockSubject: false }))
+        .rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    }
     expect(rpc).not.toHaveBeenCalled();
   });
 

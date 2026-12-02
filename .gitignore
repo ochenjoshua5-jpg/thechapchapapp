@@ -19,6 +19,16 @@ supabase/seed.private.*
 # Drive reference screenshots are design inputs only, not app assets
 /google_drive/
 
-# Expo prebuild output; native projects are generated as part of the Android CI build
+# Expo CNG (continuous native generation) prebuild output.
+# `expo prebuild --clean` regenerates these; they must never be committed.
 /apps/mobile/android/
 /apps/mobile/ios/
+
+# Local Gradle/Metro build state under the generated projects (belt and braces)
+/apps/mobile/android/.gradle/
+/apps/mobile/android/app/build/
+/apps/mobile/android/build/
+
+# Prepared image exports staged for manual upload. These are working copies, not
+# app assets — the real files live in apps/mobile/assets/images/.
+/assets-ready/

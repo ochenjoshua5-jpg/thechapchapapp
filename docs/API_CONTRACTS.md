@@ -2,6 +2,76 @@
 
 Status: the broad product API remains provisional because the actual ChapChap PRD v3 has not been located. The Day 9 text/poll UGC subset is now implemented in migration `20261129000600_day9_safe_ugc.sql` with a typed client adapter; see the Day 9 contract below. Do not infer unreviewed PRD-dependent fields or features from this slice.
 
+## Day 1 audience and gates decision
+
+See [ADR-001](ADR-001-audience-and-gates.md) for the proposed teen-safe, non-romantic audience policy, reserved gate names, and pending human sign-off. The listed gate names are **not implemented flags**: prohibited real-user features are absent, and non-demo chat uses a disabled adapter. Future server endpoints must enforce default-deny and minor hard-off policy independently of client visibility, with authorization tests. Synthetic person-card swipe prototypes require a server-side false-by-default gate and synthetic-only access before they can exist.
+
+The existing mobile tab shell and shared token module are UI-only and add no API authorization. Typography family names in the token module are design targets, not bundled fonts. A verified badge remains deferred: the current server workflow cannot approve verification, and no client-provided value can establish it.
+
+## Isolated staging plan — proposed only
+
+`ISOLATED_STAGING_PLAN.md` identifies the decisions and approvals required before a dedicated synthetic staging project is provisioned or changed, and the subsequent release-isolation, server authorization and end-to-end work. No remote service or API contract has been activated by this plan.
+
+## Prompt 3 Android readiness review
+
+`PROMPT3_ANDROID_READINESS_HANDOFF.md` records current local tests, blocked-shell JS inspection, current CI status, unrun staged/device checks and official Play-policy references. The owner requested a full real APK but declined a synthetic preview. No APK was built or delivered in this session; no real-user backend, moderation or release gate was enabled. Real-user pilot and production remain NO-GO.
+
+## Prompt 2 announcement DTO foundation — not a live feed
+
+The owner is willing to consider a read-only moderator-published announcements pilot **after** access and safeguarding gates are approved; that is not permission to launch, deploy or provision staging. `apps/mobile/src/announcements/parsePage.ts` is an unwired, proposed client-side parser for a published-only page. It preserves a real empty result, checks bounded shape and projects three fields. It does not fetch data, verify publisher status, enforce access, sanitize server responses before transmission, create a database, implement moderation, or enable a route. The server must authorize and minimize DTOs independently. No new grants or migrations were added. Real-user pilot remains NO-GO. See `PROMPT2_FEED_SAFETY_HANDOFF.md`.
+
+## Prompt 1 isolated blocked-shell foundation
+
+`apps/mobile/src/release/entry.ts` is an explicitly selected, standalone Android JS-bundle inspection entry. It displays only an unavailable screen and does not load account, backend, storage, configuration or demo repositories. It is **not** selected by the existing `package.json` Expo Router entry, EAS profiles or APK workflow; those remain synthetic-preview paths and can contain fixtures. No production build configuration, hosted endpoint, real sign-in or feed has been implemented. The shell must not be represented as a production APK. See `PROMPT1_RELEASE_FOUNDATION_HANDOFF.md` for actual Metro graph results, limitations and outstanding approvals.
+
+## Day 3 release readiness audit
+
+No production release artifact or hosted real-user feed was verified. Current source and preview build still include demo repositories/fixtures; explicit demo preview remains labeled and missing configuration fails closed. Local mobile checks and the deliberately disabled verification-handler tests passed, but device QA, current native database tests, staged two-account tests, real moderation/report delivery and complete deletion remain unverified. See `DAY3_RELEASE_READINESS_HANDOFF.md`; real-user rollout remains blocked.
+
+## Day 2 local catalog dependency boundary
+
+The local Supabase catalog adapter imports its existing pagination default and local preference key from fixture-independent `src/backend/catalogConstants.ts` instead of importing the demo repository. Values and stored keys are unchanged; demo mode and local authorization behavior are unchanged. This is **not** a fixture-free release bundle: the shared runtime still imports demo repositories and the feed still imports demo catalog data. No hosted configuration, feed migration, real-user posts or safeguards were enabled. See `DAY2_RELEASE_ISOLATION_HANDOFF.md` for design, test gaps and rollback.
+
+## Day 1 owner decisions and deletion-copy correction
+
+The owner confirmed a single community with no student-selected campus and wants student-authored posts as the eventual first real-user experience. These are **not implemented**: onboarding, feed and discovery still depend on campus in the prototype, and posts are not approved for real users. Do not remove backend scope checks or enable posts before an approved replacement, moderation operations and safeguards exist. See `DAY1_STUDENT_JOURNEY_HANDOFF.md`.
+
+The local deletion screen now acknowledges that posts and safety records exist and that their deletion/retention and backups have not been fully reviewed or tested. This is a copy correction, not an implementation or legal approval of deletion. The Edge Function deletes the authenticated Auth user; success does not establish complete erasure of other data.
+
+## Runtime selection update — explicit synthetic mode only
+
+An explicitly selected `demo` remains an honest synthetic preview (development, or the separately opted-in synthetic preview build). Missing, invalid, unknown or rejected backend configuration now returns unavailable rather than falling back to demo, including development. A valid local Supabase configuration remains local-only; hosted real-user access is still rejected. Demo modules and fixtures remain in the source/bundle; this is not yet a demo-free production artifact. No signup, access or safeguarding gate has been opened. Historical fallback descriptions below and in older handoffs are superseded.
+
+## Current owner direction — ages 17–20 without verification
+
+The owner now requests ages 17–20 and no school or identity verification. The previous 13–19 school-challenge design below is historical and superseded as product direction. This does not enable real signup, establish age eligibility, authorize age-specific features or waive safeguards for 17-year-olds. The demo does not collect or check age. A legally reviewed, privacy-preserving access and safeguarding model remains unresolved; student-selected campus and profile fields are not proof of identity, school affiliation or age. Existing pending-only fields, the 503 endpoint, demo/local-only runtime and disabled real-user chat remain unchanged until a deliberate, tested migration and release review. See `FOUR_HOUR_17_20_ANDROID_PLAYBOOK.md`.
+
+## Historical Day 2 proposed onboarding boundary — superseded; not implemented
+
+The supplied Day 2 specification is a proposed product design pending legal and operational approval; draft `consent_v1.0` has unresolved controller, contact, effective date and hosting disclosures and is not approved legal copy. Real student signup and community access must remain closed until those approvals and server-side safeguards exist. The current demo notice `chapchap-onboarding-notice-v1` is not parental permission or the proposed consent document.
+
+The proposed flow uses email and password, not phone or email OTP. A school-controlled process must establish age band and, for minors, guardian permission **before account information is collected**. A campus selected by a student is only a request; a trusted school verification process alone assigns an approved campus. Unique random campus-bound challenges must be hashed, expire, be single-use and consumed atomically; outcomes are `approved`, `pending` or `rejected`, with no evidence or roster in responses. No email ownership or school membership may be inferred from sign-in. Authenticated access alone must not unlock community features; server authorization must require current consent, applicable guardian permission, approved membership, active account and required safety controls.
+
+Do not collect exact DOB, phone, admission number, guardian contact or raw ID evidence in ChapChap. Email remains private in Auth. Age band, permission references, token hashes and audit data would require restricted server-side storage and approved retention/deletion rules; none is implemented by this Day 2 slice. User-editable metadata is never authoritative. Account withdrawal and deletion must immediately restrict server access, remove ordinary data and handle narrowly justified safety exceptions only after the applicable process is approved and implemented.
+
+**Existing prototype gap:** `profiles.campus_slug` can currently be changed by the owner through allow-listed onboarding/profile RPCs; it is not an approved campus. Existing community RPCs do not enforce the proposed membership and guardian-permission gates. A pending-only verification field and client routing are not sufficient authorization. Do not use this stack with real students or expose it as a live pilot. Main corrected the schema mismatch in the school-challenge migration; a follow-up migration removes client grants and policies without deleting records, and the Edge Function returns 503 for POST. No authoritative membership flow exists. Existing remote installations require separate inspection and reconciliation. Consent receipts and authoritative access enforcement remain outstanding. No live service configuration was changed.
+
+## Day 1 eligibility foundation — inert, not an access gate
+
+Migration `20261201000400_school_eligibility_foundation.sql` adds a private draft table with forced RLS and no client or service-role grants. It permits only pending assessment and unrecorded guardian permission; no functional verification writer, challenge, approval, permission receipt, redemption, or access decision is implemented. Do not populate it with real data. The profile's pending-only verification constraint and the verification endpoint's 503 remain in effect. The endpoint handler has local Deno and loopback HTTP regression tests; these do not test deployed Edge routing, JWT middleware, or database side effects in a full Supabase environment. Crucially, existing prototype community RPCs are **not** wired to this table and must not be exposed for real students: their authoritative access gate remains outstanding. See `DAY1_ELIGIBILITY_FOUNDATION_HANDOFF.md` and `DAY1_VERIFICATION_ENDPOINT_TESTS.md`.
+
+## Safety queue read audit — prototype only
+
+Migration `20261201000500_audit_safety_queue_reads.sql` appends one `report_queue_viewed` event for each successful authorized queue read, with moderator identity, filter and returned count but no copied report evidence or reporter identity. Invalid or unauthorized reads do not become successful-read events. The existing queue remains globally visible to any assigned active moderator and is **not campus-scoped**; the migration does not establish staffed reporting, delivery, escalation or a production audit/retention policy. Native pgTAP tests and a full synthetic integration journey are still required for this slice. See `DAY2_SAFETY_AUDIT_HANDOFF.md`.
+
+## Safety report detail hardening
+
+Migration `20261201000300_report_control_characters.sql` updates `create_safety_report` to reject C0, DEL and C1 controls in the original details before trimming; this includes tabs and line breaks. The demo and local Supabase adapters apply the same rule, and the report form requests a single line. The existing 500-code-point / 2000-byte server limits and report permissions remain in force. This validation does not deliver demo reports or establish staffed moderation. Native pgTAP and deployment of this migration remain release gates; see `SAFETY_REPORT_HARDENING.md`.
+
+## Day 7 release status
+
+See [Day 7 acceptance](DAY7_RELEASE_ACCEPTANCE.md) and [Play listing draft](PLAY_STORE_DRAFT.md). Current checkout is a synthetic preview, not approved for real-student Internal Testing. The incompatible verification path has been disabled rather than enabled; a reviewed implementation and full database testing are still required; real-user chat, media and operational safeguarding remain gated. Web export and component tests do not establish database, Android, legal or store readiness.
+
 ## Boundary rule
 
 UI screens depend on typed repositories, not on Supabase tables or client calls directly. The implemented group-discovery boundary is a data-only `BackendRepository`, with `DemoBackendRepository` (deterministic fixture/local persistence) and `LocalSupabaseBackendRepository` (catalogue plus filtered discovery RPC). `AuthRepository` remains separate; `createRuntimeRepositories` selects them from the same `EXPO_PUBLIC_BACKEND_MODE` configuration and shares one client in local Supabase mode. Day 9 adds `LocalSupabaseUgcRepository` as a separate text/poll API adapter; it does not add feed UI or change the Day 8 screen runtime. Other broad product API sketches remain provisional until PRD v3 is reviewed.
@@ -137,7 +207,7 @@ The Day 1 `SessionProfile` shape above remains provisional; PRD-dependent onboar
 
 ## Day 3 runtime implementation note
 
-`apps/mobile/src/backend/types.ts` implements a compact `BackendRepository` for campus options, interests, curated community groups, and the local campus-filter preference. `DemoBackendRepository` reads bundled catalogue fixtures and uses the local key-value storage abstraction; it performs no network calls. `LocalSupabaseBackendRepository` reads campuses and interests and uses the `discover_community` RPC for curated groups. The separate read-only `community_members` directory table is not queried by the current mobile discovery screen. `EXPO_PUBLIC_BACKEND_MODE=demo` selects the offline path; `local-supabase` is optional and falls back to the offline path in development when local settings are unavailable. The app presents neutral guest and community copy without a backend-mode banner. See `docs/DAY3_BACKEND.md` for local-stack instructions, the fallback decision, schema details, and current validation limits.
+`apps/mobile/src/backend/types.ts` implements a compact `BackendRepository` for campus options, interests, groups, fictional member examples, and the local campus-filter preference. `DemoBackendRepository` reads deterministic in-app fixtures and uses the existing local key-value storage abstraction; it performs no network calls. `LocalSupabaseBackendRepository` reads the synthetic catalog tables, shares the same Supabase client as local Auth, and stores the campus filter locally rather than on a user profile. `EXPO_PUBLIC_BACKEND_MODE=demo` explicitly selects the offline fixture; missing or invalid local settings now fail closed instead of falling back. The backend mode banner distinguishes the fixture from local database mode. `docs/DAY3_BACKEND.md` describes historical setup; its fallback statements are superseded by the runtime selection update above.
 
 ## Day 6 private profile/settings implementation note
 
@@ -167,6 +237,14 @@ export interface Page<T> {
 
 The DTO is deliberately group-only. It does not contain a user/profile/author ID, member roster/count, display name, exact DOB, phone/email/private contact, school/admission ID, the profile owner's campus, precise location, moderation metadata, popularity/attractiveness score, compatibility score, or a romantic action. Provider JSON is runtime-projected into this allow-list; unknown server keys are discarded. The offline repository returns the same shape.
 
+### Day 3 scope and release limitations
+
+The synthetic UI suppresses duplicate IDs both on the first page and on subsequent pages, ignores stale requests, prevents concurrent requests for the same page and retries a failed page with its original cursor. A component regression test covers repeated load-more taps while the next page is unresolved; it is not an Android device test. This is defensive presentation behavior, not server authorization or a guarantee of snapshot-consistent pages when data changes between requests.
+
+The implemented DTO deliberately omits membership counts, remote preview media and moderation metadata. Artwork is bundled and has an error fallback; there are no signed media reads in this slice. Results are approved groups only; campus and interest are filters and the existing sort is alphabetical with an ID tie-break, **not** a campus-diversity/shared-interest ranking. No person recommendations are made. Do not infer a student’s age from the absence of person recommendations.
+
+Real-user eligibility and permission controls described in the Day 2 boundary remain unimplemented. The existing database has no suspended-campus model or general automatic report-exclusion policy. Owner suspension, group moderation status, visibility and bidirectional user blocks are filtered by the existing RPC, but these gaps prevent real-user deployment. A report alone is not a moderation decision. Adding these policies requires a reviewed model and database allow/deny tests; client filtering cannot substitute.
+
 ### Discovery policy and ordering
 
 - Local Supabase calls `public.discover_community(p_campus, p_interest, p_cursor, p_page_size)`; the RPC requires an authenticated, active profile. Anonymous RPC/table reads are denied. The mobile client never reads `interest_groups`, `group_memberships`, `user_blocks`, or a public profile scan directly.
@@ -188,6 +266,12 @@ The DTO is deliberately group-only. It does not contain a user/profile/author ID
 | `BACKEND_UNAVAILABLE` | Network or generic backend failure, without provider detail. | Yes. |
 
 The original PRD v3 itself is still not present in the accessible workspace; implementation follows the reviewed Day 7 requirements in the build playbooks and the teen-safe boundary. See `docs/DAY7_DISCOVERY.md` for reviewed image notes, repository research, the exact schema/RLS choices, and validation limitations.
+
+## Day 4 feed safety and scope
+
+The agreed prototype content scope is text and polls; photos remain unavailable until private Storage, signed reads, moderation and their authorization tests are implemented. Video, music, disappearing media, stories and story replies are not enabled. The existing feed UI fails closed on a page containing unapproved content and deduplicates IDs on initial, refreshed and subsequent pages. A non-advancing cursor stops pagination and offers a fresh first-page reload; a failed page does not discard earlier cards. This defensive client behavior is not a substitute for server visibility authorization or snapshot-consistent pagination.
+
+**Real-user release gate:** the current UGC RPCs rely on prototype onboarding consent and a user-selectable campus, not authoritative school approval, guardian permission or the required staffed safeguarding model. Do not deploy or enable freeform student content until those controls and server-side authorization are implemented and tested. Owner post edit/delete, private media, and Storage policies are not implemented by this slice. See `DAY2_ONBOARDING_HANDOFF.md` and `DAY4_FEED_HANDOFF.md`.
 
 ## Day 9 — minimum safe UGC data and API
 
@@ -240,6 +324,16 @@ For this slice, both parties must have an active profile, completed onboarding, 
 The teen romantic feature flags `dating_swipe`, `dating_like`, `dating_match`, and `super_nkusiimye` are stored privately and constrained to `false`. An internal server guard fails closed for every `teen*` mode; it is not client-executable. **No public romantic action RPC or mobile repository method exists** in this build. The daily two-per-day Super Nkusiimye limit is not implemented; it is only a possible future adult-only rule, pending separate legal/privacy and app-store review.
 
 The focused suite is `supabase/tests/database/day11_community_connections_authorization.test.sql`. See `docs/DAY11_CONNECTIONS.md` for the eligibility decision, reference screenshot/source review, anti-repeat behavior, and validation boundary.
+
+## Day 5 chat decision
+
+The product owner requested eventual real-user one-to-one chat for accepted connections, now targets ages 17–20 with no verification, and previously chose to separate minors from adults in future one-to-one chat until safeguarding review decides otherwise. Trusted age eligibility and this separation are not implemented. This is a product direction, **not** school, legal or safeguarding approval of a staffed safety model. Real-user chat remains OFF; stranger messaging is never permitted. `real_user_chat_enabled` is a reserved default-off server gate name, **not an implemented feature flag**. Non-demo runtime uses the disabled adapter; no server messaging or private Realtime implementation exists. Before any real-user activation, implement and test current membership, accepted-connection and bidirectional block authorization for every operation and subscription, immediate revocation, rate limits, idempotency and a reviewed staffed safeguarding model. Client checks cannot provide these guarantees.
+
+The synthetic repository's block/re-read/send/mark-read and console-output tests exercise only local fixtures. They do not establish real-time revocation, non-member database denial, private channel policies, or a general absence of sensitive logging in future infrastructure.
+
+## Day 6 safety operations boundary
+
+The product owner supplied Ochen Joshua and `ochenjoshua5@gmail.com` as the designated safety contact. The app displays the supplied contact without claiming independent verification or response coverage. Synthetic reports remain on-device and are not delivered to that contact. Staffing, legal review of evidence handling, and school safeguarding operations remain release prerequisites. Proposed five-minute alerts, review targets, appeals, retention automation and queue-read audit coverage are not implemented or tested; see [Day 6 handoff](DAY6_SAFETY_HANDOFF.md). The existing server report categories are the seven listed there. This documentation and UI do not create an operational moderation service.
 
 ## Day 13 — local synthetic chat and in-app notices
 

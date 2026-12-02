@@ -37,7 +37,7 @@ export function WelcomeComplete({
           <Sparkles color={designTokens.colors.white} size={34} />
         </View>
         <Text style={styles.celebrationTitle}>You’re all set to explore</Text>
-        <Text style={styles.celebrationCopy}>Your profile is ready to explore ChapChap.</Text>
+        <Text style={styles.celebrationCopy}>This is a synthetic prototype, not access to a live community.</Text>
       </View>
 
       <View style={styles.summaryCard}>
@@ -48,15 +48,15 @@ export function WelcomeComplete({
         </View>
         <View style={styles.summaryRow}>
           <View style={styles.pendingDot} />
-          <Text style={styles.summaryLabel}>School verification</Text>
-          <Text style={styles.pendingValue} testID="verification-status">Pending</Text>
+          <Text style={styles.summaryLabel}>Community access</Text>
+          <Text style={styles.pendingValue} testID="community-access-status">Demo only</Text>
         </View>
       </View>
 
       <View accessibilityRole="text" style={styles.pendingNotice}>
-        <Text style={styles.pendingNoticeTitle}>Verification is not available</Text>
+        <Text style={styles.pendingNoticeTitle}>Synthetic preview only</Text>
         <Text style={styles.pendingNoticeCopy}>
-          School verification is not available yet. Your status remains pending until a school process is complete.
+          This preview does not check age or provide real-user access. Please use fictional information only.
         </Text>
       </View>
     </OnboardingPage>

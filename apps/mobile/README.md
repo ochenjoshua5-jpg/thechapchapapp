@@ -72,12 +72,15 @@ Database tests are in `supabase/tests/database/`. `day3_catalog_readonly.test.sq
 Run checks from `apps/mobile/`:
 
 ```sh
+npm run check:assets
 npm run typecheck
 npm run lint
 npm test
 npm run check
 EXPO_PUBLIC_BACKEND_MODE=demo npx expo export --platform web
 ```
+
+`npm run check:assets` (repo script `scripts/check-assets.mjs`, also part of `npm run check`) verifies every bundled image in `assets/images/` for format, dimensions, aspect ratio and file-size budget, and that no `require()` points at a missing file. See [`docs/ASSET_REPLACEMENT_GUIDE.md`](../../docs/ASSET_REPLACEMENT_GUIDE.md) before swapping any artwork.
 
 The export is a bundle check; interactive demo auth is gated by `__DEV__` unless the explicit release-preview opt-in is set. Automated tests cover explicit demo-mode selection, offline fixture reads, local campus preference persistence, safe local Supabase parsing, accessible Discover filters and retry state, session behavior, route gating, and auth error mapping. They do not substitute for Supabase pgTAP or Android/device screen-reader testing.
 

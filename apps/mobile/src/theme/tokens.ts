@@ -4,6 +4,7 @@
  * so screen-level styles stay consistent and reduced-motion friendly.
  */
 const spacing = {
+  none: 0,
   xxs: 2,
   xs: 4,
   sm: 8,
@@ -181,7 +182,11 @@ export const designTokens = {
   dimensions,
   spacing,
   radii,
+  radius: { control: radii.control, pill: radii.pill },
   typography: {
+    displayFamilyTarget: 'Manrope',
+    uiFamilyTarget: 'Inter',
+    size: { caption: 12, body: 16, title: 20, display: 28 },
     button: 16,
     body: 16,
     bodyLineHeight: 22,

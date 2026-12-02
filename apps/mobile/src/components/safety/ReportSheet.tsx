@@ -205,7 +205,7 @@ export function ReportSheet({
                   accessibilityLabel="Additional report details"
                   editable={!isSubmitting}
                   maxLength={500}
-                  multiline
+                  accessibilityHint="Use a single line without line breaks."
                   onChangeText={setDetails}
                   placeholder="Share only what is needed to explain the concern."
                   placeholderTextColor={designTokens.colors.muted}

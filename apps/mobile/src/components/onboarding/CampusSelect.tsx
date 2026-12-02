@@ -72,8 +72,9 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
           </View>
         ) : null}
       </View>
-      <View style={styles.verificationNote}>
-        <Text style={styles.verificationCopy}>Choosing a campus does not verify school membership.</Text>
+      <View style={styles.syntheticNote}>
+        <Text style={styles.syntheticTitle}>Prototype only</Text>
+        <Text style={styles.syntheticCopy}>This is a sample choice only. Selecting a campus does not verify school membership or grant real student access.</Text>
       </View>
     </OnboardingPage>
   );
@@ -147,6 +148,22 @@ const styles = StyleSheet.create({
     padding: designTokens.spacing.md,
   },
   verificationCopy: {
+    color: designTokens.provisional.colors.mutedForeground,
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  syntheticNote: {
+    backgroundColor: designTokens.colors.successSurface,
+    borderRadius: designTokens.radii.control,
+    gap: designTokens.spacing.xs,
+    padding: 14,
+  },
+  syntheticTitle: {
+    color: designTokens.colors.successStrong,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  syntheticCopy: {
     color: designTokens.provisional.colors.mutedForeground,
     fontSize: 13,
     lineHeight: 19,

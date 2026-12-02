@@ -86,12 +86,19 @@ function requireApprovedPage(page: { items: CampusFeedItem[]; nextCursor: string
   if (approvedItems.length !== page.items.length) {
     throw new UgcFailure('INVALID_DATA', 'Unapproved content was hidden. Refresh the feed to try again.');
   }
-  return approvedItems;
+  return appendUnique([], approvedItems);
 }
 
 function appendUnique(existing: CampusFeedItem[], incoming: CampusFeedItem[]): CampusFeedItem[] {
   const ids = new Set(existing.map((item) => item.id));
-  return [...existing, ...incoming.filter((item) => !ids.has(item.id))];
+  const additions: CampusFeedItem[] = [];
+  for (const item of incoming) {
+    if (!ids.has(item.id)) {
+      ids.add(item.id);
+      additions.push(item);
+    }
+  }
+  return [...existing, ...additions];
 }
 
 function getCampusLabel(slug: string | null): string | null {
@@ -485,12 +492,13 @@ export function FeedScreen({
         setFeedState((current) => current.repository === repository
           ? {
             ...current,
+            nextCursor: null,
             isLoadingMore: false,
             failure: {
               message: 'The next page did not advance. Refresh the feed to try again.',
               retryable: true,
               offline: false,
-              scope: 'page',
+              scope: 'feed',
             },
           }
           : current);

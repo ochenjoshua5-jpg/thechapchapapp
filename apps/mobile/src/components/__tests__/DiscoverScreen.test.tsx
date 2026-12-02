@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo, Animated } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -81,10 +81,14 @@ describe('Discover safe community groups', () => {
     const { findByText, getByRole, getByTestId, getByText, queryByText } = await renderScreen(repository);
 
     expect(queryByText(/LOCAL SUPABASE/i)).toBeNull();
-    expect(queryByText(/\b(?:fictional|demo|sample|example)\b/i)).toBeNull();
+    expect(queryByText(/\b(?:fictional|demo|example)\b/i)).toBeNull();
     expect(await findByText('Study Sprint Circle')).toBeTruthy();
     expect(getByRole('header', { name: 'Find your campus community.' })).toBeTruthy();
-    expect(getByRole('image', { name: 'Illustrated school courtyard with trees, books, and a football' })).toBeTruthy();
+    expect(
+      getByRole('image', {
+        name: 'Students and a teacher in school uniform standing in front of the Naalya S.S. Bweyogerere campus crest',
+      }),
+    ).toBeTruthy();
     expect(getByTestId('discover-group-grid-2-column')).toBeTruthy();
     expect(getByText('Choose a campus')).toBeTruthy();
     expect(getByRole('button', { name: 'All campuses' })).toBeTruthy();
@@ -94,7 +98,7 @@ describe('Discover safe community groups', () => {
     expect(getByRole('checkbox', { name: 'All interests' })).toBeTruthy();
     expect(getByRole('header', { name: 'Interest groups' })).toBeTruthy();
     expect(getByRole('header', { name: 'Campus moments' })).toBeTruthy();
-    expect(getByText('Illustrated ideas only — not live posts or event listings.')).toBeTruthy();
+    expect(getByText('Sample ideas only — not live posts or event listings.')).toBeTruthy();
     expect(getByText('Groups are listed A–Z by title. No popularity or profile scores are used.')).toBeTruthy();
     expect(queryByText('Ari')).toBeNull();
   });
@@ -223,6 +227,46 @@ describe('Discover safe community groups', () => {
     expect(getAllByText('Study Sprint Circle')).toHaveLength(1);
     expect(getAllByText('Weekend Football')).toHaveLength(1);
     expect(requestedCursors).toEqual([null, 'page-two', 'page-two']);
+  });
+
+  it('does not issue duplicate requests while a next page is in flight', async () => {
+    const demoRepository = new DemoBackendRepository(new MemoryStorage());
+    let resolvePage: ((page: { items: CommunityDiscoveryItem[]; nextCursor: null }) => void) | undefined;
+    const pendingPage = new Promise<{ items: CommunityDiscoveryItem[]; nextCursor: null }>((resolve) => {
+      resolvePage = resolve;
+    });
+    const requestedCursors: (string | null)[] = [];
+    const repository = wrapDemoRepository(demoRepository, {
+      discoverCommunity: async (_campus, _interest, cursor) => {
+        requestedCursors.push(cursor);
+        return cursor === null ? { items: [groupOne], nextCursor: 'page-two' } : pendingPage;
+      },
+    });
+    const { findByRole, findByText, getAllByText } = await renderScreen(repository);
+    await findByText(groupOne.title);
+    const loadMore = await findByRole('button', { name: 'Load more groups' });
+    await fireEvent.press(loadMore);
+    await fireEvent.press(loadMore);
+    expect(requestedCursors).toEqual([null, 'page-two']);
+    await act(async () => {
+      resolvePage?.({ items: [groupTwo], nextCursor: null });
+      await pendingPage;
+    });
+    expect(await findByText(groupTwo.title)).toBeTruthy();
+    expect(getAllByText(groupTwo.title)).toHaveLength(1);
+    expect(requestedCursors).toEqual([null, 'page-two']);
+  });
+
+  it('deduplicates repeated IDs on the first page before rendering', async () => {
+    const demoRepository = new DemoBackendRepository(new MemoryStorage());
+    const repository = wrapDemoRepository(demoRepository, {
+      discoverCommunity: async () => ({ items: [groupOne, groupOne, groupTwo], nextCursor: null }),
+    });
+    const { findByText, getAllByText } = await renderScreen(repository);
+
+    await findByText(groupOne.title);
+    expect(getAllByText(groupOne.title)).toHaveLength(1);
+    expect(getAllByText(groupTwo.title)).toHaveLength(1);
   });
 
   it('deduplicates repeated IDs, including duplicates within a returned page', async () => {

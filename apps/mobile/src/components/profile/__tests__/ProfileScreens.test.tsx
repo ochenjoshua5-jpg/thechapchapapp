@@ -134,6 +134,15 @@ describe('profile and settings screens', () => {
     expect(onNotifications).toHaveBeenCalledTimes(1);
   });
 
+  it('does not claim related content and safety records are fully deleted for local accounts', async () => {
+    const { repository } = makeRepository();
+    const { findByText } = await renderSafe(
+      <DeleteAccountScreen mode="local-supabase" onBack={jest.fn()} onDeleted={jest.fn()} repository={repository} />,
+    );
+    expect(await findByText(/handling of related content, safety records and backups has not been fully reviewed or tested/i)).toBeTruthy();
+    expect(await findByText(/posts and safety records exist in the prototype/i)).toBeTruthy();
+  });
+
   it('requires both exact typed confirmation and acknowledgement before local deletion', async () => {
     const { repository, deleteMyAccount } = makeRepository();
     const onDeleted = jest.fn();
