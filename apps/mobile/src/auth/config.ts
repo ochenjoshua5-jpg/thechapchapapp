@@ -169,7 +169,7 @@ export function resolveAuthConfiguration(environment: AuthEnvironment): AuthConf
     if (url && clientKey && (isHostedSupabaseUrl(url) || localUrl) && hasAnonymousClientRole(clientKey)) {
       return {
         mode: 'supabase', url, clientKey,
-        canSignUp: environment.signupEnabled?.trim().toLowerCase() !== 'false',
+        canSignUp: environment.signupEnabled?.trim().toLowerCase() === 'true',
         demoLoginAvailable: false, configurationNotice: null,
       };
     }

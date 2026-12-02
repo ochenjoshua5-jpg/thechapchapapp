@@ -14,17 +14,18 @@ export function ModerationQueue({ repository, onBack }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reports, setReports] = useState<ReviewReport[]>([]);
+  const [mayHaveMore, setMayHaveMore] = useState(false);
   const [inspection, setInspection] = useState<{ id: string; body: string | null } | null>(null);
   const [pending, setPending] = useState<{ id: string; decision: ReviewDecision } | null>(null);
   const [busy, setBusy] = useState(false);
   const generation = useRef(0);
   const load = useCallback(async () => {
     const current = ++generation.current;
-    setAuthorized(false); setReports([]); setInspection(null); setPending(null); setBusy(false); setLoading(true); setError(null);
+    setAuthorized(false); setReports([]); setMayHaveMore(false); setInspection(null); setPending(null); setBusy(false); setLoading(true); setError(null);
     try {
       if (!repository || !await repository.amIModerator()) return;
       const result = await repository.listReports();
-      if (generation.current === current) { setReports(result); setAuthorized(true); }
+      if (generation.current === current) { setReports(result); setMayHaveMore(result.length === 50); setAuthorized(true); }
     } catch {
       if (generation.current === current) setError('The moderation queue could not be opened. Try again.');
     } finally {
@@ -43,7 +44,7 @@ export function ModerationQueue({ repository, onBack }: Props) {
     try {
       const result = await repository.inspect(id);
       if (generation.current === current) setInspection({ id, body: result.body });
-    } catch { if (generation.current === current) setError('Content could not be opened. Try again.'); }
+    } catch { if (generation.current === current) { setAuthorized(false); setReports([]); setInspection(null); setPending(null); setError('Content could not be opened. Refresh to check access and try again.'); } }
     finally { if (generation.current === current) setBusy(false); }
   };
   const confirm = async () => {
@@ -53,7 +54,7 @@ export function ModerationQueue({ repository, onBack }: Props) {
     try {
       await repository.review(pending.id, pending.decision);
       if (generation.current === current) { setReports((items) => items.filter((item) => item.reportId !== pending.id)); setPending(null); setInspection(null); }
-    } catch { if (generation.current === current) setError('This action could not be completed. Refresh and try again.'); }
+    } catch { if (generation.current === current) { setAuthorized(false); setReports([]); setInspection(null); setPending(null); setError('This action could not be completed. Refresh to check access and try again.'); } }
     finally { if (generation.current === current) setBusy(false); }
   };
   return (
@@ -61,7 +62,8 @@ export function ModerationQueue({ repository, onBack }: Props) {
       {loading ? <Text>Checking moderator access…</Text> : null}
       {error ? <><Text accessibilityRole="alert">{error}</Text><Button onPress={() => void load()} variant="secondary">Refresh</Button></> : null}
       {!loading && !authorized && !error ? <Text>Moderation is not available for this account.</Text> : null}
-      {authorized && reports.length === 0 ? <Text>No open reports.</Text> : null}
+      {authorized && mayHaveMore ? <Text accessibilityRole="alert">Only the first 50 reports are shown. More may be waiting; pagination is not yet available. Refresh after reviewing.</Text> : null}
+      {authorized && reports.length === 0 && !mayHaveMore ? <Text>No open reports.</Text> : null}
       {authorized ? reports.map((report) => (
         <SurfaceCard key={report.reportId}>
           <View style={{ gap: 10 }}>
