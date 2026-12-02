@@ -158,6 +158,21 @@ describe('Mukwanos community connections screen', () => {
     expect(attempt).toBe(2);
   });
 
+  it('reuses the same idempotency key after a network failure', async () => {
+    const { repository } = makeRepository();
+    const request = jest.fn()
+      .mockRejectedValueOnce(new ConnectionFailure('BACKEND_UNAVAILABLE', 'Try again.', true))
+      .mockResolvedValueOnce({ requestId, status: 'pending', idempotent: true });
+    repository.requestConnection = request;
+    const ui = await renderScreen(repository);
+    const button = await ui.findByRole('button', { name: 'Send community request to Kito Sample' });
+    await fireEvent.press(button);
+    await ui.findByText('Request not completed');
+    await fireEvent.press(button);
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    expect(request.mock.calls[0]![0].idempotencyKey).toBe(request.mock.calls[1]![0].idempotencyKey);
+  });
+
   it('prevents overlapping mutation actions while a request is still pending', async () => {
     const { repository } = makeRepository();
     let resolveRequest: ((value: { requestId: string; status: 'pending'; idempotent: false }) => void) | undefined;

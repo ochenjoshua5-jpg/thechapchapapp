@@ -142,6 +142,7 @@ export function MukwanosScreen({ repository = connectionsRepository, safety = sa
   const [reportTarget, setReportTarget] = useState<SafetyTarget | null>(null);
   const [blockTarget, setBlockTarget] = useState<{ target: SafetyTarget; displayName: string } | null>(null);
   const requestSequence = useRef(0);
+  const retryKeys = useRef(new Map<string, string>());
   const isMounted = useRef(true);
 
   const loadConnections = useCallback(async (showLoading = true) => {
@@ -166,6 +167,7 @@ export function MukwanosScreen({ repository = connectionsRepository, safety = sa
 
   useEffect(() => {
     isMounted.current = true;
+    retryKeys.current.clear();
     const timer = setTimeout(() => void loadConnections(), 0);
     return () => {
       clearTimeout(timer);
@@ -179,25 +181,29 @@ export function MukwanosScreen({ repository = connectionsRepository, safety = sa
     setPendingAction(action);
     setFailure(null);
     setFeedback(null);
+    const actionKey = `${action.kind}:${action.key}`;
+    const idempotencyKey = retryKeys.current.get(actionKey) ?? createIdempotencyKey();
+    retryKeys.current.set(actionKey, idempotencyKey);
     try {
       let result;
       if (action.kind === 'request') {
         result = await repository.requestConnection({
           targetUserId: action.key,
-          idempotencyKey: createIdempotencyKey(),
+          idempotencyKey,
         });
       } else if (action.kind === 'accept') {
         result = await repository.acceptRequest({
           requestId: action.key,
-          idempotencyKey: createIdempotencyKey(),
+          idempotencyKey,
         });
       } else {
         result = await repository.rejectRequest({
           requestId: action.key,
-          idempotencyKey: createIdempotencyKey(),
+          idempotencyKey,
         });
       }
 
+      retryKeys.current.delete(actionKey);
       if (isMounted.current) {
         setFeedback(action.kind === 'request'
           ? result.idempotent ? 'A request is already pending with this person.' : 'Community request sent.'

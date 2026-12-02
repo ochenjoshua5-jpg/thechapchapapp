@@ -202,9 +202,7 @@ export function PostComposerSheet({
                       textColor="#5B3BD2"
                     />
                     <ContentTile color="#F1F0F6" description="Paused" disabled label="Photo" textColor="#777482" />
-                    <ContentTile color="#F1F0F6" description="Paused" disabled label="Video" textColor="#777482" />
                     <ContentTile color="#F1F0F6" description="Open replies paused" disabled label="Daily question" textColor="#777482" />
-                    <ContentTile color="#F1F0F6" description="Paused" disabled label="Music share" textColor="#777482" />
                   </View>
                   <Text style={styles.safetyNote}>
                     Photos, video, music, stories and public replies are paused until moderation is operational.

@@ -40,9 +40,7 @@ describe('PostComposerSheet', () => {
     expect(textPost.props.accessibilityState.disabled).toBe(false);
     expect(poll.props.accessibilityState.disabled).toBe(false);
     expect(getByRole('button', { name: 'Photo, paused' }).props.accessibilityState.disabled).toBe(true);
-    expect(getByRole('button', { name: 'Video, paused' }).props.accessibilityState.disabled).toBe(true);
     expect(getByRole('button', { name: 'Daily question, paused' }).props.accessibilityState.disabled).toBe(true);
-    expect(getByRole('button', { name: 'Music share, paused' }).props.accessibilityState.disabled).toBe(true);
 
     await fireEvent.press(textPost);
     expect(onDraftChange).toHaveBeenCalledWith(expect.objectContaining({ kind: 'text', body: '' }));
