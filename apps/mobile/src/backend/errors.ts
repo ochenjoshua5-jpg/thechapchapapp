@@ -21,7 +21,7 @@ export class BackendFailure extends Error {
 export function backendUnavailableFailure(): BackendFailure {
   return new BackendFailure(
     'BACKEND_UNAVAILABLE',
-    'The local catalogue is unavailable. Retry, or select EXPO_PUBLIC_BACKEND_MODE=demo for offline sample data.',
+    'The campus catalogue is unavailable. Check your connection and try again.',
     true,
   );
 }

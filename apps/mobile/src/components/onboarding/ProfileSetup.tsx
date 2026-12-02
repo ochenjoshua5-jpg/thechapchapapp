@@ -56,13 +56,13 @@ export function ProfileSetup({
       onContinue={save}
       step="profile"
       title="Set up your space"
-      description="Prototype only: use synthetic details, never real student information. Choose what to share."
+      description="Choose a display name and details you’re comfortable sharing. Avoid private contact or school ID details."
     >
       <View style={styles.avatarBlock}>
-        <View accessible accessibilityLabel="Synthetic profile image placeholder" style={styles.avatarPlaceholder}>
+        <View accessible accessibilityLabel="Profile image placeholder" style={styles.avatarPlaceholder}>
           <UserRound color={designTokens.verified.colors.primary} size={34} />
         </View>
-        <Text style={styles.avatarNote}>Photo upload is not part of this prototype.</Text>
+        <Text style={styles.avatarNote}>Photo uploads are not available yet.</Text>
       </View>
 
       <TextField

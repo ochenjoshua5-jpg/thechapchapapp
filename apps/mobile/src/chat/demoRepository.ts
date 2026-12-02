@@ -166,12 +166,12 @@ async function readState(storage: KeyValueStorage): Promise<DemoChatState> {
   try {
     const parsed = parseState(JSON.parse(raw) as unknown);
     if (!parsed) {
-      throw new ChatFailure('INVALID_DATA', 'The local demo conversation could not be opened safely. No messages were changed.');
+      throw new ChatFailure('INVALID_DATA', 'This conversation could not be opened safely. No messages were changed.');
     }
     return parsed;
   } catch (error) {
     if (error instanceof ChatFailure) throw error;
-    throw new ChatFailure('INVALID_DATA', 'The local demo conversation could not be opened safely. No messages were changed.');
+    throw new ChatFailure('INVALID_DATA', 'This conversation could not be opened safely. No messages were changed.');
   }
 }
 
@@ -186,7 +186,7 @@ async function persistState(storage: KeyValueStorage, state: DemoChatState): Pro
 async function requireDemoActor(storage: KeyValueStorage): Promise<string> {
   try {
     if (await storage.getItem(DEMO_SESSION_KEY) !== DEMO_USER_ID) {
-      throw new ChatFailure('NOT_AUTHENTICATED', 'Sign in to the synthetic demo account to open local conversations.');
+      throw new ChatFailure('NOT_AUTHENTICATED', 'Sign in to your account to open conversations.');
     }
     return DEMO_USER_ID;
   } catch (error) {
@@ -335,7 +335,7 @@ export class DemoChatRepository implements ChatRepository {
       if (replay) {
         const savedMessage = state.messages.find((message) => message.id === replay.messageId);
         if (!savedMessage) {
-          throw new ChatFailure('INVALID_DATA', 'The local demo retry record is incomplete. No message was changed.');
+          throw new ChatFailure('INVALID_DATA', 'The saved retry record is incomplete. No message was changed.');
         }
         if (savedMessage.conversationId !== authorized.conversationId || savedMessage.body !== body) {
           throw new ChatFailure('CONFLICT', 'That retry key was already used for a different message.');
@@ -346,7 +346,7 @@ export class DemoChatRepository implements ChatRepository {
       const messagesInConversation = state.messages.filter((message) => message.conversationId === authorized.conversationId);
       const seededCount = authorized.messages.length;
       if (seededCount + messagesInConversation.length >= DEMO_CHAT_MAX_MESSAGES_PER_CONVERSATION) {
-        throw new ChatFailure('UNAVAILABLE', 'This local demo conversation has reached its message limit.');
+        throw new ChatFailure('UNAVAILABLE', 'This conversation has reached its message limit.');
       }
 
       const message: ChatMessage = {

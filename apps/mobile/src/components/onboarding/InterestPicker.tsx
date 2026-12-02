@@ -63,7 +63,7 @@ export function InterestPicker({
         })}
         {interests.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>Sample interests are unavailable right now. Retry before continuing.</Text>
+            <Text style={styles.emptyText}>Interest options are unavailable right now. Retry before continuing.</Text>
             {onRetryCatalog ? <Button disabled={loading} onPress={onRetryCatalog} variant="secondary">Retry interests</Button> : null}
           </View>
         ) : null}

@@ -1,4 +1,3 @@
-import { Sparkles } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,7 +20,7 @@ function BrandMark() {
 
 export function WelcomeFlow() {
   const router = useRouter();
-  const { restoreError, retryRestore, demoLoginAvailable } = useAuth();
+  const { restoreError, retryRestore } = useAuth();
 
   return (
     <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.safeArea}>
@@ -55,14 +54,6 @@ export function WelcomeFlow() {
           <Button onPress={() => router.push('/auth/sign-in')} variant="dark" testID="welcome-sign-in">
             I already have an account
           </Button>
-          {demoLoginAvailable ? (
-            <View style={styles.devNote}>
-              <Sparkles color={designTokens.provisional.colors.accentTeal} size={16} />
-              <Text style={styles.devNoteText}>Development build · synthetic local account only</Text>
-            </View>
-          ) : (
-            <Text style={styles.devNoteText}>Prototype access only · verification is not active</Text>
-          )}
         </View>
       </View>
     </SafeAreaView>
@@ -217,18 +208,5 @@ const styles = StyleSheet.create({
   retryLabel: {
     color: '#D3C5FF',
     fontWeight: '700',
-  },
-  devNote: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 7,
-    justifyContent: 'center',
-    paddingTop: 2,
-  },
-  devNoteText: {
-    color: designTokens.provisional.colors.authMuted,
-    fontSize: 11,
-    fontWeight: '600',
-    textAlign: 'center',
   },
 });

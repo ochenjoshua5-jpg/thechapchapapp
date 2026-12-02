@@ -17,7 +17,7 @@ const initialSnapshot: CommunityConnectionSnapshot = {
   accepted: [],
   incoming: [{ requestId, userId: ariId, displayName: 'Ari Example', createdAt }],
   outgoing: [],
-  candidates: [{ userId: kitoId, displayName: 'Kito Sample' }],
+  candidates: [{ userId: kitoId, displayName: 'Kito' }],
 };
 
 function makeRepository(initial: CommunityConnectionSnapshot = initialSnapshot) {
@@ -30,7 +30,7 @@ function makeRepository(initial: CommunityConnectionSnapshot = initialSnapshot) 
       outgoing: [...snapshot.outgoing, {
         requestId: '00000000-0000-4000-8000-000000000124',
         userId: targetUserId,
-        displayName: 'Kito Sample',
+        displayName: 'Kito',
         createdAt,
       }],
     };
@@ -84,7 +84,7 @@ describe('Mukwanos community connections screen', () => {
     expect(await findByRole('header', { name: 'Requests to you' })).toBeTruthy();
     expect(await findByRole('button', { name: 'Accept community request from Ari Example' })).toBeTruthy();
     expect(await findByRole('button', { name: 'Decline community request from Ari Example' })).toBeTruthy();
-    expect(await findByRole('button', { name: 'Send community request to Kito Sample' })).toBeTruthy();
+    expect(await findByRole('button', { name: 'Send community request to Kito' })).toBeTruthy();
     expect(queryByText(/dating|romantic|match/i)).toBeNull();
     expect(queryByText(/last message|online now|active now/i)).toBeNull();
   });
@@ -119,7 +119,7 @@ describe('Mukwanos community connections screen', () => {
   it('sends an explicit request and shows it as pending rather than as an accepted connection', async () => {
     const { repository, requestConnection } = makeRepository();
     const { findByText, findByRole, queryByText } = await renderScreen(repository);
-    const sendButton = await findByRole('button', { name: 'Send community request to Kito Sample' });
+    const sendButton = await findByRole('button', { name: 'Send community request to Kito' });
 
     await fireEvent.press(sendButton);
 
@@ -127,7 +127,7 @@ describe('Mukwanos community connections screen', () => {
     expect(await findByText('Community request sent.')).toBeTruthy();
     expect(await findByRole('header', { name: 'Sent requests' })).toBeTruthy();
     expect(await findByText('Request sent · Waiting for a response')).toBeTruthy();
-    expect(queryByText('Kito Sample')).toBeTruthy();
+    expect(queryByText('Kito')).toBeTruthy();
     expect(queryByText('Accepted community connection')).toBeNull();
   });
 
@@ -166,7 +166,7 @@ describe('Mukwanos community connections screen', () => {
     }));
     repository.requestConnection = requestMock;
     const { findByRole, findByText } = await renderScreen(repository);
-    const sendButton = await findByRole('button', { name: 'Send community request to Kito Sample' });
+    const sendButton = await findByRole('button', { name: 'Send community request to Kito' });
 
     await fireEvent.press(sendButton);
     await waitFor(() => expect(sendButton.props.accessibilityState).toMatchObject({ disabled: true, busy: true }));

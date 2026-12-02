@@ -1,7 +1,7 @@
 export const DEMO_SAFETY_PEOPLE = [
   { userId: '00000000-0000-4000-8000-000000000005', displayName: 'Ari Example' },
-  { userId: '00000000-0000-4000-8000-000000000006', displayName: 'Kito Sample' },
-  { userId: '00000000-0000-4000-8000-000000000007', displayName: 'Nia Demo' },
+  { userId: '00000000-0000-4000-8000-000000000006', displayName: 'Kito' },
+  { userId: '00000000-0000-4000-8000-000000000007', displayName: 'Nia' },
   { userId: '00000000-0000-4000-8000-000000000008', displayName: 'Lumi Example' },
 ] as const;
 

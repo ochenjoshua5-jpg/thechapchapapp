@@ -12,8 +12,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import type { BackendMode } from '@/src/backend/types';
-import { BackendModeBanner } from '@/src/components/BackendModeBanner';
 import { designTokens } from '@/src/theme/tokens';
 
 type HeaderAction = {
@@ -26,7 +24,6 @@ type HeaderAction = {
 type ProfileScreenFrameProps = {
   title: string;
   subtitle?: string;
-  mode: BackendMode;
   children: ReactNode;
   onBack?: () => void;
   headerAction?: HeaderAction;
@@ -37,7 +34,6 @@ type ProfileScreenFrameProps = {
 export function ProfileScreenFrame({
   title,
   subtitle,
-  mode,
   children,
   onBack,
   headerAction,
@@ -74,7 +70,6 @@ export function ProfileScreenFrame({
         ) : null}
       </View>
       <View style={styles.headerDivider} />
-      <BackendModeBanner mode={mode} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardArea} testID="profile-keyboard-avoiding">
         <ScrollView
           contentContainerStyle={styles.scrollContent}

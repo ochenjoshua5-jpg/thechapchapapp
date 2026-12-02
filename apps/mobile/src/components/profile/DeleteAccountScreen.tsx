@@ -9,10 +9,10 @@ import { ProfileScreenFrame } from '@/src/components/profile/ProfileScreenFrame'
 import { ProfileFailure } from '@/src/profile/errors';
 import type { ProfileRepository } from '@/src/profile/types';
 
-const demoDeletionItems = [
-  'The demo session saved on this device',
-  'Your local demo profile and preference settings',
-  'Your local onboarding and consent progress',
+const onDeviceDeletionItems = [
+  'Your guest session saved on this device',
+  'Your profile and preference settings',
+  'Your onboarding and consent progress',
   'The campus filter saved on this device',
 ];
 
@@ -57,11 +57,10 @@ export function DeleteAccountScreen({ mode, repository, onBack, onDeleted }: Del
     await onDeleted();
   };
 
-  const deletionItems = mode === 'demo' ? demoDeletionItems : localDeletionItems;
+  const deletionItems = mode === 'demo' ? onDeviceDeletionItems : localDeletionItems;
 
   return (
     <ProfileScreenFrame
-      mode={mode}
       onBack={completed ? undefined : onBack}
       subtitle="Pause here and review what will be removed"
       title="Delete account"
@@ -72,7 +71,7 @@ export function DeleteAccountScreen({ mode, repository, onBack, onDeleted }: Del
         <Text style={styles.warningTitle}>We’ll miss you.</Text>
         <Text style={styles.warningText}>
           {mode === 'demo'
-            ? 'This clears the local demo account from this device. It does not delete or change a Supabase account.'
+            ? 'This removes your guest session and saved data from this device. It does not affect another account.'
             : 'This permanently deletes the signed-in account and the profile data currently stored for it.'}
         </Text>
       </View>
@@ -87,8 +86,8 @@ export function DeleteAccountScreen({ mode, repository, onBack, onDeleted }: Del
         ))}
         <Text style={styles.scopeFootnote}>
           {mode === 'demo'
-            ? 'The sample catalogue itself stays in the app; it is not personal account data.'
-            : 'This prototype has no user photo storage, posts, matches, or chat tables. This contract does not claim to delete data in future systems or other services.'}
+            ? 'Campus and interest options are shared app content and are not removed with your account.'
+            : 'This request covers only the account data listed above. It does not remove data held by other services.'}
         </Text>
       </View>
 

@@ -1,7 +1,6 @@
 import { Bell, ChevronRight, ShieldCheck, Trash2, UserRound } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { BackendMode } from '@/src/backend/types';
 import { Button } from '@/src/components/Button';
 import {
   ChoiceButton,
@@ -17,11 +16,10 @@ import { designTokens } from '@/src/theme/tokens';
 
 const visibilityOptions = [
   { value: 'restricted' as const, label: 'Restricted', description: 'Only you can see your account profile here.' },
-  { value: 'campus' as const, label: 'Campus only', description: 'A future campus surface may use this preference.' },
+  { value: 'campus' as const, label: 'Campus only', description: 'Your campus visibility preference is saved; profiles are not currently searchable.' },
 ];
 
 type SettingsScreenProps = {
-  mode: BackendMode;
   hasSession: boolean;
   repository: ProfileRepository;
   onBack: () => void;
@@ -32,7 +30,6 @@ type SettingsScreenProps = {
 };
 
 export function SettingsScreen({
-  mode,
   hasSession,
   repository,
   onBack,
@@ -53,7 +50,6 @@ export function SettingsScreen({
 
   return (
     <ProfileScreenFrame
-      mode={mode}
       onBack={onBack}
       subtitle="Privacy and in-app choices"
       title="Your settings"
@@ -86,7 +82,7 @@ export function SettingsScreen({
               <View style={styles.sectionIcon}><ShieldCheck color="#6944CE" size={18} /></View>
               <View style={styles.sectionCopy}>
                 <Text style={styles.cardTitle}>Profile visibility</Text>
-                <Text style={styles.mutedText}>This prototype does not have a public profile browser.</Text>
+                <Text style={styles.mutedText}>Public profile browsing is not available yet.</Text>
               </View>
             </View>
             <View style={styles.choiceList}>
@@ -102,14 +98,14 @@ export function SettingsScreen({
               ))}
             </View>
             <PreferenceSwitch
-              description="Keep your campus name hidden from a future profile card."
+              description="Save whether your campus can be shown on a profile."
               disabled={saving}
               onChange={(showCampus) => void change({ showCampus })}
               title="Show my campus"
               value={profile.showCampus}
             />
             <PreferenceSwitch
-              description="Keep your selected interests off a future profile card."
+              description="Save whether your selected interests can be shown on a profile."
               disabled={saving}
               onChange={(showInterests) => void change({ showInterests })}
               title="Show my interests"
@@ -129,7 +125,7 @@ export function SettingsScreen({
             <ChevronRight color="#8A8493" size={20} />
           </Pressable>
 
-          <SectionHeading title="In-app notifications" detail="Optional preferences only; this build has no background delivery." />
+          <SectionHeading title="In-app notifications" detail="Choose the in-app updates you would like to receive. Background delivery is not available." />
           <SurfaceCard style={styles.sectionCard}>
             <View style={styles.sectionIntro}>
               <View style={[styles.sectionIcon, styles.bellIcon]}><Bell color="#5B4A92" size={17} /></View>
@@ -152,13 +148,13 @@ export function SettingsScreen({
               title="Profile tips"
               value={profile.inAppNotifications.profileTips}
             />
-            <Text style={styles.deliveryNote}>No push, SMS, or email notification service is installed. These switches do not start background delivery.</Text>
+            <Text style={styles.deliveryNote}>These preferences are saved, but push, SMS, and email notifications are not available.</Text>
           </SurfaceCard>
           <Pressable accessibilityRole="button" onPress={onNotifications} style={styles.safetyRow} testID="open-notices">
             <View style={[styles.sectionIcon, styles.bellIcon]}><Bell color="#5B4A92" size={17} /></View>
             <View style={styles.sectionCopy}>
               <Text style={styles.cardTitle}>What’s new</Text>
-              <Text style={styles.mutedText}>Open the private in-app notice list. Synthetic notices are local-demo-only.</Text>
+              <Text style={styles.mutedText}>Open your private notices saved on this device.</Text>
             </View>
             <ChevronRight color="#8A8493" size={20} />
           </Pressable>

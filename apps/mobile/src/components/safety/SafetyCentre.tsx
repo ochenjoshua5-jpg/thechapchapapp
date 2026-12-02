@@ -78,7 +78,6 @@ export function SafetyCentre({ mode, repository = safetyRepository, onBack }: Sa
 
   return (
     <ProfileScreenFrame
-      mode={mode}
       onBack={onBack}
       subtitle="Your private reports and blocks"
       title="Safety Centre"
@@ -92,15 +91,14 @@ export function SafetyCentre({ mode, repository = safetyRepository, onBack }: Sa
       </View>
 
       <View style={styles.releaseGate}>
-        <Text style={styles.releaseTitle}>Important release information</Text>
+        <Text style={styles.releaseTitle}>Need urgent help?</Text>
         <Text style={styles.releaseBody}>
-          This build has no staffed review schedule and is not an emergency service. No response time is promised.
-          A child-safety contact and a named safety operations owner are required before public launch; neither is configured here.
+          Reports may not receive a response, and no response time is guaranteed. This app is not an emergency service. If someone is in immediate danger, contact local emergency services or a trusted adult.
         </Text>
       </View>
 
       {mode === 'demo' ? (
-        <PrivateNote>Demo reports and blocks are stored on this device only. They are not sent to a moderator or shared with another user.</PrivateNote>
+        <PrivateNote>Your reports and blocks are saved only on this device. They are not sent to a moderator or shared with anyone.</PrivateNote>
       ) : null}
 
       {loading && snapshot === null ? (
@@ -136,7 +134,7 @@ export function SafetyCentre({ mode, repository = safetyRepository, onBack }: Sa
             </SurfaceCard>
           ))}
 
-          <SectionHeading title="Blocked people" detail="Blocked pairs are filtered from Discover, Feed, and Connections. Chat is not enabled in this build." />
+          <SectionHeading title="Blocked people" detail="Blocked pairs are filtered from Discover, Feed, and Connections. Messaging is not available yet." />
           {snapshot.blockedUsers.length === 0 ? (
             <SurfaceCard><Text style={styles.muted}>Your block list is empty.</Text></SurfaceCard>
           ) : snapshot.blockedUsers.map((person) => (

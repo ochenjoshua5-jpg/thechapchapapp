@@ -18,3 +18,7 @@ supabase/seed.private.*
 
 # Drive reference screenshots are design inputs only, not app assets
 /google_drive/
+
+# Expo prebuild output; native projects are generated as part of the Android CI build
+/apps/mobile/android/
+/apps/mobile/ios/

@@ -70,7 +70,7 @@ export function BlockConfirmation({
           {blocked ? (
             <>
               <Text style={styles.body}>Their content is filtered from Discover and Feed, and blocked connections are unavailable.</Text>
-              <Text style={styles.note}>Chats are not enabled in this build. The app is not an emergency service.</Text>
+              <Text style={styles.note}>Messaging is not available yet. For urgent help, contact local emergency services or a trusted adult.</Text>
               <Button onPress={close} variant="primary">Done</Button>
             </>
           ) : (

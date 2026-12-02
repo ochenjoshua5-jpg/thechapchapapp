@@ -152,7 +152,7 @@ export function CommunityGroupCard({ group, campusLabel, interestLabels, onRepor
           <InterestIcon color={palette.accent} size={23} strokeWidth={1.9} />
         </View>
         <Pressable
-          accessibilityHint="Opens community safety information. No report is sent from this sample listing."
+          accessibilityHint="Opens reporting information for this community group."
           accessibilityLabel={`Report ${group.title}`}
           accessibilityRole="button"
           hitSlop={4}
@@ -334,11 +334,11 @@ export function ReportInfoModal({ group, reduceMotion, onClose }: ReportInfoModa
           {group ? <Text style={styles.modalGroupName}>{group.title}</Text> : null}
           <Text style={styles.modalDescription}>
             {group
-              ? 'These are sample community listings. Reports cannot be submitted from this preview, and nothing has been sent.'
-              : 'Reports cannot be submitted from this preview, and nothing has been sent.'}
+              ? 'Reporting this group is not available yet. Nothing has been sent.'
+              : 'Reporting is not available yet. Nothing has been sent.'}
           </Text>
           <Text style={styles.modalSupport}>
-            If you have an immediate safety concern in a real community, speak with a trusted school safeguarding lead.
+            For immediate danger, contact local emergency services or a trusted adult.
           </Text>
           <Button onPress={onClose} variant="secondary">Close</Button>
         </View>

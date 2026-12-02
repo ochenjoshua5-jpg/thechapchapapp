@@ -57,7 +57,7 @@ describe('chat screens', () => {
     );
 
     expect(await findByTestId('chat-disabled-gate')).toBeTruthy();
-    expect(await findByText('Chat is off')).toBeTruthy();
+    expect(await findByText('Messaging unavailable')).toBeTruthy();
     expect(repository.listConversations).not.toHaveBeenCalled();
     expect(repository.getConversation).not.toHaveBeenCalled();
     expect(repository.sendMessage).not.toHaveBeenCalled();
@@ -81,7 +81,7 @@ describe('chat screens', () => {
     );
 
     expect(await findByRole('header', { name: 'No accepted conversations yet' })).toBeTruthy();
-    expect(await findByText(/no search-for-strangers or start-new-chat action/i)).toBeTruthy();
+    expect(await findByText(/start chats with people you haven’t connected with/i)).toBeTruthy();
     expect(queryByText(/new chat|message anyone|find people to message/i)).toBeNull();
     await fireEvent.press(await findByRole('button', { name: 'Open Mukwanos' }));
     expect(onOpenConnections).toHaveBeenCalledTimes(1);

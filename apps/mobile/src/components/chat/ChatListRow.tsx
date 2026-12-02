@@ -22,7 +22,7 @@ function formatTime(value: string): string {
 export function ChatListRow({ conversation, onPress }: ChatListRowProps) {
   return (
     <Pressable
-      accessibilityHint="Opens a private conversation with an accepted synthetic demo connection."
+      accessibilityHint="Opens a private conversation with an accepted connection."
       accessibilityLabel={`Conversation with ${conversation.displayName}${conversation.hasUnread ? ', unread' : ''}`}
       accessibilityRole="button"
       onPress={onPress}

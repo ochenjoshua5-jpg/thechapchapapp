@@ -19,6 +19,6 @@ describe('Chats tab screen', () => {
 
     expect(getByRole('header', { name: 'Chats' })).toBeTruthy();
     expect(getByTestId('chat-disabled-gate')).toBeTruthy();
-    expect(getByText('Chat is off')).toBeTruthy();
+    expect(getByText('Messaging unavailable')).toBeTruthy();
   });
 });

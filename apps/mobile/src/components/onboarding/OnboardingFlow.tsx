@@ -81,7 +81,7 @@ export function OnboardingFlow({
       if (request === catalogSequence.current) {
         setCampuses([]);
         setInterests([]);
-        setCatalogError('Sample campus and interest options are unavailable. Retry to continue.');
+        setCatalogError('Campus and interest options are unavailable. Retry to continue.');
       }
     } finally {
       if (request === catalogSequence.current) {
@@ -187,7 +187,7 @@ export function OnboardingFlow({
         />
       );
     case 'welcome': {
-      const campusName = campuses.find((campus) => campus.slug === state.campusSlug)?.label ?? 'Sample campus';
+      const campusName = campuses.find((campus) => campus.slug === state.campusSlug)?.label ?? 'Campus not selected';
       return (
         <WelcomeComplete
           campusName={campusName}

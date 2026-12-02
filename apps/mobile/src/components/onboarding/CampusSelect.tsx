@@ -37,7 +37,7 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
       }}
       step="campus"
       title="Which campus feels like yours?"
-      description="Choose one of the sample campuses. No student ID or school records are requested."
+      description="Choose the campus you identify with."
     >
       <View accessibilityLabel="Choose a campus" style={styles.options}>
         {campuses.map((campus) => {
@@ -57,7 +57,6 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
               </View>
               <View style={styles.copy}>
                 <Text style={styles.name}>{campus.label}</Text>
-                <Text style={styles.note}>Sample campus</Text>
               </View>
               <View style={[styles.radio, isSelected && styles.radioSelected]}>
                 {isSelected ? <View style={styles.radioDot} /> : null}
@@ -72,9 +71,8 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
           </View>
         ) : null}
       </View>
-      <View style={styles.syntheticNote}>
-        <Text style={styles.syntheticTitle}>Prototype only</Text>
-        <Text style={styles.syntheticCopy}>These options are synthetic placeholders and do not confirm school membership.</Text>
+      <View style={styles.verificationNote}>
+        <Text style={styles.verificationCopy}>Choosing a campus does not verify school membership.</Text>
       </View>
     </OnboardingPage>
   );
@@ -123,10 +121,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
   },
-  note: {
-    color: designTokens.provisional.colors.mutedForeground,
-    fontSize: 13,
-  },
   radio: {
     alignItems: 'center',
     borderColor: '#C8C4D2',
@@ -146,18 +140,12 @@ const styles = StyleSheet.create({
     height: 8,
     width: 8,
   },
-  syntheticNote: {
+  verificationNote: {
     backgroundColor: '#F3F8F7',
     borderRadius: 14,
-    gap: 4,
     padding: 14,
   },
-  syntheticTitle: {
-    color: '#087F74',
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  syntheticCopy: {
+  verificationCopy: {
     color: designTokens.provisional.colors.mutedForeground,
     fontSize: 13,
     lineHeight: 19,

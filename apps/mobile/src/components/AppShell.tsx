@@ -2,24 +2,19 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { backendRepository } from '@/src/backend/runtime';
-import type { BackendMode } from '@/src/backend/types';
-import { BackendModeBanner } from '@/src/components/BackendModeBanner';
 import { ChapHeader } from '@/src/components/ChapHeader';
 import { designTokens } from '@/src/theme/tokens';
 
 type AppShellProps = {
   title: string;
   subtitle?: string;
-  backendMode?: BackendMode;
   children: ReactNode;
 };
 
-export function AppShell({ title, subtitle, backendMode = backendRepository.mode, children }: AppShellProps) {
+export function AppShell({ title, subtitle, children }: AppShellProps) {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       <ChapHeader title={title} subtitle={subtitle} />
-      <BackendModeBanner mode={backendMode} />
       <View style={styles.content}>{children}</View>
     </SafeAreaView>
   );

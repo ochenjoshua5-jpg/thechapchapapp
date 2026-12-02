@@ -39,7 +39,7 @@ describe('fictional local community connections repository', () => {
       displayName: 'Ari Example',
     })]);
     expect(connections.candidates.map((person) => person.displayName)).toEqual([
-      'Kito Sample', 'Nia Demo', 'Lumi Example',
+      'Kito', 'Nia', 'Lumi Example',
     ]);
     expect(JSON.stringify(connections)).not.toContain('bio');
   });

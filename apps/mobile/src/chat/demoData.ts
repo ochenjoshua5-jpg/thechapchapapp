@@ -45,7 +45,7 @@ export const DEMO_CHAT_FIXTURES: readonly DemoChatFixture[] = [
   {
     conversationId: '00000000-0000-4000-8000-000013000002',
     peerUserId: kitoUserId,
-    displayName: 'Kito Sample',
+    displayName: 'Kito',
     campusLabel: 'Lugazi',
     memberUserIds: [DEMO_USER_ID, kitoUserId],
     connectionStatus: 'accepted',
@@ -54,7 +54,7 @@ export const DEMO_CHAT_FIXTURES: readonly DemoChatFixture[] = [
   {
     conversationId: '00000000-0000-4000-8000-000013000003',
     peerUserId: niaUserId,
-    displayName: 'Nia Demo',
+    displayName: 'Nia',
     campusLabel: 'Namugongo',
     memberUserIds: [DEMO_USER_ID, niaUserId],
     connectionStatus: 'accepted',

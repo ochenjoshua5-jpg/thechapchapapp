@@ -92,7 +92,7 @@ export function validateOnboardingFields(value: unknown): OnboardingFields {
     switch (key) {
       case 'campusSlug':
         if (!isCampusSlug(fieldValue)) {
-          invalid('Choose one of the available sample campuses.');
+          invalid('Choose one of the available campuses.');
         }
         fields.campusSlug = fieldValue;
         break;
@@ -133,7 +133,7 @@ export function validateOnboardingFields(value: unknown): OnboardingFields {
         break;
       case 'interestSlugs':
         if (!Array.isArray(fieldValue) || fieldValue.length > INTEREST_SLUGS.length || !fieldValue.every(isInterestSlug)) {
-          invalid('Choose only interests from the sample list.');
+          invalid('Choose only interests from the available options.');
         }
         if (new Set(fieldValue).size !== fieldValue.length) {
           invalid('Each interest can be selected once.');

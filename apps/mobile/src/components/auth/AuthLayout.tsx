@@ -54,7 +54,6 @@ export function AuthLayout({ title, step, onBack, children }: AuthLayoutProps) {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <Text style={styles.footer}>Local prototype · no phone, SMS, or paid email provider</Text>
     </SafeAreaView>
   );
 }
@@ -140,12 +139,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     letterSpacing: 0.5,
-  },
-  footer: {
-    color: designTokens.provisional.colors.authMuted,
-    fontSize: 12,
-    paddingBottom: 12,
-    paddingHorizontal: 20,
-    textAlign: 'center',
   },
 });

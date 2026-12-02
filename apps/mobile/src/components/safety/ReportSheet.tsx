@@ -142,10 +142,10 @@ export function ReportSheet({
                   </Text>
                 ) : null}
                 <Text style={styles.disclaimer}>
-                  This build has no staffed review schedule, so no response time is promised. It is not an emergency service.
+                  Reports may not receive a response, and no response time is guaranteed. This is not an emergency service. For immediate danger, contact local emergency services or a trusted adult.
                 </Text>
                 {mode === 'demo' ? (
-                  <Text style={styles.disclaimer}>Demo reports stay on this device; they are not sent to a moderator.</Text>
+                  <Text style={styles.disclaimer}>Your report is saved only on this device and is not sent to a moderator.</Text>
                 ) : null}
                 <Button onPress={resetAndClose} variant="primary">Done</Button>
               </ScrollView>
@@ -240,8 +240,8 @@ export function ReportSheet({
                   <LockKeyhole color="#5F47B9" size={17} />
                   <Text style={styles.privacyText}>Only you can see your report status. The person you report cannot see your identity or evidence.</Text>
                 </View>
-                <Text style={styles.disclaimer}>No staffed review schedule is configured in this build. No response time is promised.</Text>
-                {mode === 'demo' ? <Text style={styles.disclaimer}>Demo reports are saved on this device only.</Text> : null}
+                <Text style={styles.disclaimer}>Reports may not receive a response, and no response time is guaranteed. This is not an emergency service. For immediate danger, contact local emergency services or a trusted adult.</Text>
+                {mode === 'demo' ? <Text style={styles.disclaimer}>Your report is saved only on this device and is not sent to a moderator.</Text> : null}
                 {failure ? <Text accessibilityRole="alert" style={styles.errorText}>{failure}</Text> : null}
                 <Button
                   accessibilityLabel="Submit report"

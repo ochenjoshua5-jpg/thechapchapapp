@@ -172,17 +172,16 @@ export function NotificationsScreen({
         onPress: () => void markAllRead(),
         disabled: saving || loading,
       } : undefined}
-      mode={mode}
       onBack={onBack}
-      subtitle={enabled ? 'Private, on-device demo notices' : 'No real-account delivery is configured'}
+      subtitle={enabled ? 'Private notices saved on this device' : 'In-app notices are not available yet'}
       title="What’s new"
       testID="notifications-screen"
     >
       {!enabled ? (
         <View style={styles.disabledCard}>
           <Bell color="#6D51B4" size={25} />
-          <Text accessibilityRole="header" style={styles.emptyTitle}>In-app notices are off</Text>
-          <Text style={styles.bodyText}>This build does not deliver notifications to real accounts. Synthetic notices are available only in the local demo.</Text>
+          <Text accessibilityRole="header" style={styles.emptyTitle}>In-app notices unavailable</Text>
+          <Text style={styles.bodyText}>In-app notices are not available for this account yet.</Text>
         </View>
       ) : loading ? (
         <View accessible accessibilityLabel="Loading in-app notices" accessibilityRole="progressbar" style={styles.loading}>
@@ -217,7 +216,7 @@ export function NotificationsScreen({
           ) : (
             <View style={styles.emptyCard}>
               <Text accessibilityRole="header" style={styles.emptyTitle}>No notices in this section</Text>
-              <Text style={styles.bodyText}>Choose another category to see the local demo notices.</Text>
+              <Text style={styles.bodyText}>Choose another category to view your notices.</Text>
             </View>
           )}
           <PrivateNote>

@@ -17,12 +17,12 @@ const VISIBILITY_OPTIONS: { value: ProfileVisibility; title: string; description
   {
     value: 'restricted',
     title: 'Only you · recommended',
-    description: 'Your profile stays restricted and is not included in a public profile DTO.',
+    description: 'Your profile is private and cannot be found by other people.',
   },
   {
     value: 'campus',
     title: 'Campus community',
-    description: 'A future campus-only profile may include your display name, bio, pronouns, campus, and selected interests.',
+    description: 'This preference is saved, but campus profile search is not available yet.',
   },
 ];
 
@@ -65,7 +65,7 @@ export function PrivacySetup({ initialVisibility, onContinue, onBack, loading = 
       </View>
       <View style={styles.safetyNote}>
         <Text style={styles.safetyIcon}>✓</Text>
-        <Text style={styles.safetyCopy}>No location sharing. No online-status setting. No public profile search is enabled in this prototype.</Text>
+        <Text style={styles.safetyCopy}>Your location is not shared. Online status and public profile search are not available.</Text>
       </View>
     </OnboardingPage>
   );

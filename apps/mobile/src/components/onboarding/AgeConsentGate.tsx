@@ -25,21 +25,21 @@ export function AgeConsentGate({ previouslyAccepted, onContinue, onBack, loading
       onContinue={onContinue}
       step="age-consent"
       title="Age & consent"
-      description="A transparent notice, not an age check. This prototype does not confirm anyone’s age or eligibility."
+      description="This notice is not an age check. ChapChap does not verify age or school eligibility."
     >
       <View style={styles.noticeCard}>
-        <Text style={styles.noticeHeading}>What this prototype does not collect</Text>
+        <Text style={styles.noticeHeading}>Information we do not collect</Text>
         <View style={styles.bulletRow}>
           <Text accessibilityElementsHidden style={styles.bullet}>•</Text>
-          <Text style={styles.bulletCopy}>No age or date of birth</Text>
+          <Text style={styles.bulletCopy}>Your date of birth is not requested</Text>
         </View>
         <View style={styles.bulletRow}>
           <Text accessibilityElementsHidden style={styles.bullet}>•</Text>
-          <Text style={styles.bulletCopy}>No phone number, student ID, guardian details, or roster evidence</Text>
+          <Text style={styles.bulletCopy}>Phone number, student ID, guardian details, and school roster evidence are not requested</Text>
         </View>
         <View style={styles.bulletRow}>
           <Text accessibilityElementsHidden style={styles.bullet}>•</Text>
-          <Text style={styles.bulletCopy}>No school verification workflow. Account status stays pending.</Text>
+          <Text style={styles.bulletCopy}>School verification is not available yet. Your account status stays pending.</Text>
         </View>
       </View>
 

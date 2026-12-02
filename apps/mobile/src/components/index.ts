@@ -1,5 +1,4 @@
 export { AppShell } from '@/src/components/AppShell';
-export { BackendModeBanner } from '@/src/components/BackendModeBanner';
 export { Button } from '@/src/components/Button';
 export { CampusPill } from '@/src/components/CampusPill';
 export { ChapHeader } from '@/src/components/ChapHeader';

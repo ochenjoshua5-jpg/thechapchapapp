@@ -55,13 +55,15 @@ describe('resumable onboarding screens', () => {
     const ui = await renderFlow(repository);
 
     await ui.findByText('Which campus feels like yours?');
+    expect(ui.getByText('Choosing a campus does not verify school membership.')).toBeTruthy();
     await ui.findByTestId('campus-namugongo');
     await fireEvent.press(ui.getByTestId('campus-namugongo'));
     await waitFor(() => expect(ui.getByRole('button', { name: 'Continue to age & consent →' }).props.accessibilityState).toMatchObject({ disabled: false }));
     await fireEvent.press(ui.getByRole('button', { name: 'Continue to age & consent →' }));
 
     expect(await ui.findByText('Age & consent')).toBeTruthy();
-    expect(ui.getByText(/does not confirm anyone’s age/)).toBeTruthy();
+    expect(ui.getByText(/does not verify age or school eligibility/)).toBeTruthy();
+    expect(ui.getByText(/school verification is not available yet/i)).toBeTruthy();
     expect(ui.queryByLabelText('Date of birth')).toBeNull();
     expect(ui.queryByLabelText('Age')).toBeNull();
     const consent = ui.getByTestId('onboarding-consent-checkbox');
@@ -71,8 +73,9 @@ describe('resumable onboarding screens', () => {
     await fireEvent.press(ui.getByRole('button', { name: 'Continue to profile →' }));
 
     expect(await ui.findByText('Set up your space')).toBeTruthy();
-    await fireEvent.changeText(ui.getByLabelText('Display name'), 'Ayo Demo');
-    await fireEvent.changeText(ui.getByLabelText('Short bio · optional'), 'Synthetic account only.');
+    expect(ui.getByText(/avoid private contact or school ID details/i)).toBeTruthy();
+    await fireEvent.changeText(ui.getByLabelText('Display name'), 'Ayo');
+    await fireEvent.changeText(ui.getByLabelText('Short bio · optional'), 'I enjoy music and coding.');
     await fireEvent.press(ui.getByRole('radio', { name: 'They/Them' }));
     await fireEvent.press(ui.getByRole('button', { name: 'Continue to interests →' }));
 
@@ -84,11 +87,11 @@ describe('resumable onboarding screens', () => {
     expect(ui.getByRole('radio', { name: 'Only you · recommended' }).props.accessibilityState).toMatchObject({ checked: true });
     await fireEvent.press(ui.getByRole('button', { name: 'Review and finish →' }));
 
-    expect(await ui.findByText('Welcome, Ayo Demo!')).toBeTruthy();
+    expect(await ui.findByText('Welcome, Ayo!')).toBeTruthy();
     expect(ui.getByTestId('welcome-campus').props.children).toBe('Namugongo');
     expect(ui.getByTestId('verification-status').props.children).toBe('Pending');
     expect(ui.queryByText('Verified today')).toBeNull();
-    expect(ui.getByText(/no verified badge is shown/)).toBeTruthy();
+    expect(ui.getByText(/status remains pending until a school process is complete/)).toBeTruthy();
 
     await fireEvent.press(ui.getByRole('button', { name: 'Continue to ChapChap →' }));
     await waitFor(async () => expect((await repository.getState(USER_ID)).isComplete).toBe(true));

@@ -759,7 +759,7 @@ export function FeedScreen({
   );
 
   return (
-    <AppShell backendMode={backendMode} title="Home" subtitle="Approved posts from your campus">
+    <AppShell title="Home" subtitle="Approved posts from your campus">
       <View style={styles.screenContent}>
         <FeedList
           emptyMessage={contentFilter === 'polls'
@@ -779,7 +779,6 @@ export function FeedScreen({
           renderPost={(post) => (
             <FeedPostCard
               key={post.id}
-              isDemoSample={backendMode === 'demo'}
               onReact={(postId) => void handleReaction(postId)}
               onReport={handleReport}
               onVote={(postId, optionId) => void handleVote(postId, optionId)}

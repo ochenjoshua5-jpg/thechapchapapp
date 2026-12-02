@@ -6,14 +6,14 @@ export const DEMO_NOTIFICATION_FIXTURES: readonly Omit<SafeNotification, 'isRead
     id: 'demo-notice-community-1',
     kind: 'community',
     title: 'A community update is ready',
-    body: 'Open Home to see the latest synthetic campus notice.',
+    body: 'Open Home to see the latest campus update.',
     createdAt: '2026-11-29T10:00:00.000Z',
   },
   {
     id: 'demo-notice-inbox-1',
     kind: 'inbox',
     title: 'Your private inbox is available',
-    body: 'Chats in this demo are limited to accepted synthetic connections.',
+    body: 'Chats are limited to people you have accepted as connections.',
     createdAt: '2026-11-29T09:45:00.000Z',
   },
   {

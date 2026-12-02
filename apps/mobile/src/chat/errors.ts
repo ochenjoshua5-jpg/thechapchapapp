@@ -20,9 +20,9 @@ export class ChatFailure extends Error {
 }
 
 export function disabledChatFailure(): ChatFailure {
-  return new ChatFailure('DISABLED', 'Chat is turned off for real accounts in this build.');
+  return new ChatFailure('DISABLED', 'Messaging is not available for this account yet.');
 }
 
 export function unavailableChatFailure(): ChatFailure {
-  return new ChatFailure('UNAVAILABLE', 'The local demo could not save this message. Retry it safely.', true);
+  return new ChatFailure('UNAVAILABLE', 'Your message could not be sent. Please try again.', true);
 }

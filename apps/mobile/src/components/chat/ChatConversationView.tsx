@@ -81,7 +81,7 @@ export function ChatConversationView({
       setThread(null);
       setLoadFailure(error instanceof ChatFailure
         ? error.message
-        : 'This conversation could not be opened. Check the local demo and try again.');
+        : 'This conversation could not be opened. Try again.');
     } finally {
       if (loadSequence.current === request) setLoading(false);
     }
@@ -171,14 +171,14 @@ export function ChatConversationView({
         </View>
         <View style={styles.headerCopy}>
           <Text accessibilityRole="header" numberOfLines={1} style={styles.personName}>{thread?.displayName ?? 'Conversation'}</Text>
-          <Text style={styles.headerNote}>Private synthetic demo conversation</Text>
+          <Text style={styles.headerNote}>Private conversation</Text>
         </View>
       </View>
 
       {loading ? (
         <View accessible accessibilityLabel="Loading conversation" accessibilityRole="progressbar" style={styles.loading}>
           <ActivityIndicator color={designTokens.verified.colors.primary} />
-          <Text style={styles.mutedText}>Opening the private demo conversation…</Text>
+          <Text style={styles.mutedText}>Opening conversation…</Text>
         </View>
       ) : loadFailure ? (
         <View style={styles.errorState}>
@@ -196,12 +196,12 @@ export function ChatConversationView({
             testID="chat-message-list"
           >
             <View style={styles.privateHint}>
-              <Text style={styles.privateHintText}>Only text messages in this local demo. No calls or attachments.</Text>
+              <Text style={styles.privateHintText}>Text messages only. Calls and attachments are not available.</Text>
             </View>
             {renderedMessages.length === 0 ? (
               <View style={styles.emptyThread}>
                 <Text accessibilityRole="header" style={styles.emptyTitle}>No messages yet</Text>
-                <Text style={styles.mutedText}>This accepted demo connection has a private text thread ready when you are.</Text>
+                <Text style={styles.mutedText}>Your private conversation is ready when you are.</Text>
               </View>
             ) : renderedMessages.map((message) => (
               <MessageBubble

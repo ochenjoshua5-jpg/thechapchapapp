@@ -37,7 +37,7 @@ export function WelcomeComplete({
           <Sparkles color="#FFFFFF" size={34} />
         </View>
         <Text style={styles.celebrationTitle}>You’re all set to explore</Text>
-        <Text style={styles.celebrationCopy}>This is a prototype welcome screen, not a school verification result.</Text>
+        <Text style={styles.celebrationCopy}>Your profile is ready to explore ChapChap.</Text>
       </View>
 
       <View style={styles.summaryCard}>
@@ -56,7 +56,7 @@ export function WelcomeComplete({
       <View accessibilityRole="text" style={styles.pendingNotice}>
         <Text style={styles.pendingNoticeTitle}>Verification is not available</Text>
         <Text style={styles.pendingNoticeCopy}>
-          There is no authorized school workflow in this prototype. Your status stays pending; no verified badge is shown.
+          School verification is not available yet. Your status remains pending until a school process is complete.
         </Text>
       </View>
     </OnboardingPage>

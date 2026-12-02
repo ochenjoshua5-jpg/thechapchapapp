@@ -80,7 +80,7 @@ describe('Discover safe community groups', () => {
     const repository = new DemoBackendRepository(new MemoryStorage());
     const { findByText, getByRole, getByTestId, getByText, queryByText } = await renderScreen(repository);
 
-    expect(getByText('DEMO MODE · SYNTHETIC FIXTURES')).toBeTruthy();
+    expect(queryByText(/DEMO MODE|LOCAL SUPABASE|SYNTHETIC FIXTURES/i)).toBeNull();
     expect(await findByText('Study Sprint Circle')).toBeTruthy();
     expect(getByRole('header', { name: 'Find your campus community.' })).toBeTruthy();
     expect(getByRole('image', { name: 'Illustrated school courtyard with trees, books, and a football' })).toBeTruthy();
@@ -330,7 +330,8 @@ describe('Discover safe community groups', () => {
     expect(await findByRole('header', { name: 'Report this group' })).toBeTruthy();
     expect(await findByRole('radio', { name: /Harassment/i })).toBeTruthy();
     expect(await findByText(/only you can see your report status/i)).toBeTruthy();
-    expect(await findByText(/no staffed review schedule is configured/i)).toBeTruthy();
+    expect(await findByText(/no response time is guaranteed/i)).toBeTruthy();
+    expect(await findByText(/for immediate danger, contact local emergency services or a trusted adult/i)).toBeTruthy();
     expect(await findByRole('button', { name: 'Close report sheet' })).toBeTruthy();
   });
 

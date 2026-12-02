@@ -348,7 +348,6 @@ export function DiscoverScreen({ repository = backendRepository, safety = safety
 
   return (
     <AppShell
-      backendMode={repository.mode}
       title="Discover"
       subtitle="Campus communities and shared interests"
     >
@@ -360,12 +359,6 @@ export function DiscoverScreen({ repository = backendRepository, safety = safety
         showsVerticalScrollIndicator={false}
         testID={columns === 1 ? 'discover-group-grid-1-column' : 'discover-group-grid-2-column'}
         ListHeaderComponent={<View style={styles.listSection}>
-          {repository.configurationNotice ? (
-            <View accessibilityLiveRegion="polite" style={styles.notice}>
-              <Text style={styles.noticeText}>{repository.configurationNotice}</Text>
-            </View>
-          ) : null}
-
           <DiscoverHero compact={compactLayout} />
 
           <View style={styles.filterSection}>

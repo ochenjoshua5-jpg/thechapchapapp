@@ -141,6 +141,7 @@ describe('FeedScreen', () => {
     const { findByRole, getByRole, queryByText, findByText, getByText } = await renderFeed(repository);
 
     await findByText('A sample text post for campus.');
+    expect(queryByText('SAMPLE')).toBeNull();
     await fireEvent.press(getByRole('button', { name: 'Polls' }));
     expect(queryByText('A sample text post for campus.')).toBeNull();
     expect(getByRole('radio', { name: 'Vote for Mathematics' })).toBeTruthy();
@@ -157,7 +158,9 @@ describe('FeedScreen', () => {
     expect(await findByText('Report this campus post')).toBeTruthy();
     expect(getByRole('radio', { name: /Spam/i })).toBeTruthy();
     expect(getByText(/only you can see your report status/i)).toBeTruthy();
-    expect(getByText(/no staffed review schedule is configured/i)).toBeTruthy();
+    expect(getByText(/no response time is guaranteed/i)).toBeTruthy();
+    expect(getByText(/for immediate danger, contact local emergency services or a trusted adult/i)).toBeTruthy();
+    expect(getByText(/your report is saved only on this device and is not sent to a moderator/i)).toBeTruthy();
   });
 
   it('creates a text post with a retry key and shows its private pending author state', async () => {

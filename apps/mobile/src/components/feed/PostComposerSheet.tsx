@@ -309,7 +309,7 @@ export function PostComposerSheet({
                         />
                       ))}
                     </View>
-                    <Text style={styles.helperText}>Interest tags are a local preview only; this post service does not publish tags yet.</Text>
+                    <Text style={styles.helperText}>Interest tags are not published with this post yet.</Text>
                   </View>
 
                   <Pressable

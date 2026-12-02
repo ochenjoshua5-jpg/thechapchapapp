@@ -1,0 +1,162 @@
+name: Android APK CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_profile:
+        description: Standalone Android build profile
+        required: true
+        type: choice
+        default: preview-demo
+        options:
+          - preview-demo
+  push:
+    branches:
+      - main
+      - "arena/ed578fab-thechapchapapp"
+  pull_request:
+    branches:
+      - main
+      - "arena/ed578fab-thechapchapapp"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-rls:
+    name: Quality and PostgreSQL RLS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Install mobile dependencies
+        working-directory: apps/mobile
+        run: npm ci
+
+      - name: Check TypeScript, ESLint, and Jest
+        working-directory: apps/mobile
+        run: npm run check
+
+      - name: Install Supabase CLI 3.4.0
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+
+      - name: Start local Supabase
+        run: supabase start
+
+      - name: Reset database and apply migrations
+        run: supabase db reset
+
+      - name: Run PostgreSQL authorization tests
+        run: supabase test db supabase/tests/database
+
+  build-standalone-apk:
+    name: Build standalone demo APK
+    runs-on: ubuntu-24.04
+    needs: quality-and-rls
+    timeout-minutes: 60
+    env:
+      BUILD_PROFILE: ${{ github.event.inputs.build_profile || 'preview-demo' }}
+      EXPO_PUBLIC_BACKEND_MODE: demo
+      EXPO_PUBLIC_DEMO_AUTH: "true"
+      EXPO_PUBLIC_ALLOW_PREVIEW_DEMO: "true"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Validate selected build profile
+        run: |
+          if [[ "$BUILD_PROFILE" != "preview-demo" ]]; then
+            echo "::error::Unsupported build profile: $BUILD_PROFILE"
+            exit 1
+          fi
+
+      - name: Raise inotify limits for the Metro bundle step
+        run: |
+          sudo sysctl --write fs.inotify.max_user_watches=524288
+          sudo sysctl --write fs.inotify.max_user_instances=1024
+          sudo sysctl --write fs.inotify.max_queued_events=32768
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Set up Gradle caching
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Install mobile dependencies
+        working-directory: apps/mobile
+        run: npm ci
+
+      - name: Generate a clean Expo Android project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Install Expo SDK 58 Android build tools
+        run: |
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-37" \
+            "build-tools;37.0.0" \
+            "cmake;3.30.5" \
+            "ndk;27.1.12297006"
+
+      - name: Assemble standalone release APK for supported ABIs
+        working-directory: apps/mobile/android
+        run: |
+          ./gradlew --no-daemon --stacktrace :app:assembleRelease \
+            -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Rename and stage standalone APK
+        working-directory: apps/mobile/android
+        run: |
+          mapfile -t apk_files < <(find app/build/outputs/apk -type f -name '*.apk' -print | sort)
+          if [[ "${#apk_files[@]}" -ne 1 ]]; then
+            echo "::error::Expected exactly one release APK, found ${#apk_files[@]}"
+            printf '%s\n' "${apk_files[@]}"
+            exit 1
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          install -m 0644 "${apk_files[0]}" \
+            "$GITHUB_WORKSPACE/artifacts/chapchap-${BUILD_PROFILE}-android.apk"
+
+      - name: Verify APK contents and scan for credentials
+        run: python3 apps/mobile/scripts/check_android_apk.py "artifacts/chapchap-${BUILD_PROFILE}-android.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: chapchap-${{ env.BUILD_PROFILE }}-android-apk
+          path: artifacts/chapchap-${{ env.BUILD_PROFILE }}-android.apk
+          if-no-files-found: error
+          retention-days: 14

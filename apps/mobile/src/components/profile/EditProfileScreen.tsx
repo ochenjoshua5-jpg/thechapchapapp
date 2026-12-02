@@ -46,13 +46,12 @@ type DraftProfile = {
 };
 
 type EditProfileScreenProps = {
-  mode: 'demo' | 'local-supabase' | 'unavailable';
   hasSession: boolean;
   repository: ProfileRepository;
   onBack: () => void;
 };
 
-export function EditProfileScreen({ mode, hasSession, repository, onBack }: EditProfileScreenProps) {
+export function EditProfileScreen({ hasSession, repository, onBack }: EditProfileScreenProps) {
   const { profile, loading, saving, error, reload, update } = useMyProfile(repository, hasSession);
   const [draftOverride, setDraftOverride] = useState<DraftProfile | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -111,7 +110,6 @@ export function EditProfileScreen({ mode, hasSession, repository, onBack }: Edit
   return (
     <ProfileScreenFrame
       headerAction={{ label: 'Save', onPress: () => void save(), disabled: loading || !draft, loading: saving }}
-      mode={mode}
       onBack={onBack}
       subtitle="Keep the details that feel like you"
       title="Edit your space"
@@ -134,8 +132,8 @@ export function EditProfileScreen({ mode, hasSession, repository, onBack }: Edit
               {draft.displayName ? <Text style={styles.initial}>{draft.displayName.trim().slice(0, 1).toUpperCase()}</Text> : <UserRound color="#7049D8" size={32} />}
             </View>
             <View style={styles.avatarCopy}>
-              <Text style={styles.avatarTitle}>A simple avatar, just for this prototype</Text>
-              <Text style={styles.mutedText}>Photo uploads are not enabled.</Text>
+              <Text style={styles.avatarTitle}>Profile photo</Text>
+              <Text style={styles.mutedText}>Photo uploads are not available yet.</Text>
             </View>
           </SurfaceCard>
 
@@ -151,12 +149,11 @@ export function EditProfileScreen({ mode, hasSession, repository, onBack }: Edit
           </SurfaceCard>
 
           <SurfaceCard>
-            <SectionHeading title="Your campus" detail="Choose from the sample campuses in this prototype." />
+            <SectionHeading title="Your campus" detail="Choose the campus shown on your profile. This does not verify school membership." />
             <View style={styles.campusList}>
               {campuses.map((campus) => (
                 <ChoiceButton
                   key={campus.slug}
-                  description="Sample campus"
                   label={campus.label}
                   onPress={() => patchDraft({ campusSlug: campus.slug })}
                   selected={draft.campusSlug === campus.slug}

@@ -1,7 +1,7 @@
 import { Bell, ChevronRight, Heart, ShieldCheck, Sparkles, UserRound } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { BackendMode, CampusSlug, InterestSlug } from '@/src/backend/types';
+import type { CampusSlug, InterestSlug } from '@/src/backend/types';
 import { Button } from '@/src/components/Button';
 import { ProfileScreenFrame } from '@/src/components/profile/ProfileScreenFrame';
 import { PrivateNote, SectionHeading, SurfaceCard } from '@/src/components/profile/ProfilePrimitives';
@@ -27,7 +27,6 @@ const interestLabels: Record<InterestSlug, string> = {
 };
 
 type ProfileOverviewScreenProps = {
-  mode: BackendMode;
   hasSession: boolean;
   repository: ProfileRepository;
   onEdit: () => void;
@@ -41,7 +40,6 @@ type ProfileOverviewScreenProps = {
 };
 
 export function ProfileOverviewScreen({
-  mode,
   hasSession,
   repository,
   onEdit,
@@ -57,7 +55,6 @@ export function ProfileOverviewScreen({
 
   return (
     <ProfileScreenFrame
-      mode={mode}
       subtitle="A space that belongs to you"
       title="My Space"
       testID="profile-overview-scroll"
@@ -114,7 +111,7 @@ export function ProfileOverviewScreen({
             <View style={styles.notificationsCopy}>
               <Text style={styles.notificationsTitle}>What’s new</Text>
               <Text style={styles.notificationsDescription}>
-                {isDemoSession ? 'Private, on-device demo notices.' : 'In-app notices are off for real accounts.'}
+                {isDemoSession ? 'Private notices saved on this device.' : 'In-app notices are not available for this account yet.'}
               </Text>
             </View>
             {isDemoSession && unreadNotificationCount > 0 ? (
@@ -167,7 +164,7 @@ export function ProfileOverviewScreen({
           )}
 
           <PrivateNote>
-            This prototype has no public profile browsing, visitor list, or online-status indicator. Your campus visibility choice is saved as a preference only.
+            Public profile browsing, visitor lists, and online status are not available. Your campus visibility choice is saved as a preference only.
           </PrivateNote>
 
           {signOutError ? <Text accessibilityRole="alert" style={styles.errorText}>{signOutError}</Text> : null}

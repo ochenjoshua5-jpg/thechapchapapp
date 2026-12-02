@@ -8,7 +8,6 @@ import { designTokens } from '@/src/theme/tokens';
 
 type FeedPostCardProps = {
   post: CampusFeedItem;
-  isDemoSample: boolean;
   reaction?: ReactionViewState;
   vote?: VoteViewState;
   onReact: (postId: string) => void;
@@ -24,7 +23,6 @@ function formatPostTime(value: string): string {
 
 export function FeedPostCard({
   post,
-  isDemoSample,
   reaction,
   vote,
   onReact,
@@ -45,14 +43,11 @@ export function FeedPostCard({
           <Text style={styles.avatarLetter}>C</Text>
         </View>
         <View style={styles.authorCopy}>
-          <View style={styles.authorTitleRow}>
-            <Text style={styles.authorName}>Campus community</Text>
-            {isDemoSample ? <Text style={styles.sampleBadge}>SAMPLE</Text> : null}
-          </View>
+          <Text style={styles.authorName}>Campus community</Text>
           <Text style={styles.timestamp}>{formatPostTime(post.createdAt)}</Text>
         </View>
         <Pressable
-          accessibilityHint="Opens information about reporting. This prototype does not send reports."
+          accessibilityHint="Opens reporting options for this post."
           accessibilityLabel="Report post"
           accessibilityRole="button"
           hitSlop={6}
@@ -156,27 +151,10 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 3,
   },
-  authorTitleRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 7,
-  },
   authorName: {
     color: designTokens.provisional.colors.foreground,
     fontSize: 14,
     fontWeight: '700',
-  },
-  sampleBadge: {
-    backgroundColor: '#F0ECFF',
-    borderRadius: 999,
-    color: designTokens.verified.colors.primary,
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.4,
-    overflow: 'hidden',
-    paddingHorizontal: 7,
-    paddingVertical: 3,
   },
   timestamp: {
     color: designTokens.provisional.colors.mutedForeground,
