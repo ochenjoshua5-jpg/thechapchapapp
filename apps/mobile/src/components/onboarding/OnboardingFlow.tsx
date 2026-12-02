@@ -7,15 +7,12 @@ import { backendRepository as defaultBackendRepository } from '@/src/backend/run
 import type { BackendRepository, CampusOption, InterestOption } from '@/src/backend/types';
 import { Button } from '@/src/components/Button';
 import { AgeConsentGate } from '@/src/components/onboarding/AgeConsentGate';
-import { CampusSelect } from '@/src/components/onboarding/CampusSelect';
 import { InterestPicker } from '@/src/components/onboarding/InterestPicker';
-import { PrivacySetup } from '@/src/components/onboarding/PrivacySetup';
 import { ProfileSetup } from '@/src/components/onboarding/ProfileSetup';
-import { WelcomeComplete } from '@/src/components/onboarding/WelcomeComplete';
 import { onboardingRepository as defaultOnboardingRepository } from '@/src/onboarding/runtime';
 import { OnboardingFailure } from '@/src/onboarding/errors';
 import { useOnboardingProgress } from '@/src/onboarding/useOnboardingProgress';
-import type { OnboardingFields, OnboardingRepository, OnboardingStep } from '@/src/onboarding/types';
+import type { OnboardingFields, OnboardingRepository } from '@/src/onboarding/types';
 import { ONBOARDING_CONSENT_VERSION } from '@/src/onboarding/types';
 import { designTokens } from '@/src/theme/tokens';
 
@@ -63,6 +60,7 @@ export function OnboardingFlow({
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const catalogSequence = useRef(0);
+  const [page, setPage] = useState<'profile' | 'interests' | 'guidelines' | null>(null);
 
   const loadCatalog = useCallback(async () => {
     const request = ++catalogSequence.current;
@@ -81,7 +79,7 @@ export function OnboardingFlow({
       if (request === catalogSequence.current) {
         setCampuses([]);
         setInterests([]);
-        setCatalogError('Sample campus and interest options are unavailable. Retry to continue.');
+        setCatalogError('Campus and interest options are unavailable. Retry to continue.');
       }
     } finally {
       if (request === catalogSequence.current) {
@@ -98,20 +96,25 @@ export function OnboardingFlow({
     };
   }, [loadCatalog]);
 
-  const saveStep = (nextStep: OnboardingStep, fields: OnboardingFields = {}) => {
+  const saveAndMove = async (fields: OnboardingFields, nextPage: 'profile' | 'interests' | 'guidelines') => {
     setActionError(null);
-    void progress.saveStep(nextStep, fields).catch((error: unknown) => {
-      setActionError(safeActionError(error));
-    });
+    try {
+      // The legacy step name allows a draft without recording consent prematurely.
+      await progress.saveStep('age-consent', fields);
+      setPage(nextPage);
+    } catch (error) { setActionError(safeActionError(error)); }
   };
 
-  const goBack = (step: OnboardingStep, fields: OnboardingFields = {}) => saveStep(step, fields);
-
-  const finish = () => {
+  const finish = async (visibility: 'restricted' | 'campus') => {
     setActionError(null);
-    void progress.complete()
-      .then(() => router.replace('/(tabs)'))
-      .catch((error: unknown) => setActionError(safeActionError(error)));
+    try {
+      await progress.saveStep('welcome', {
+        profileVisibility: visibility,
+        consentState: 'accepted', consentVersion: ONBOARDING_CONSENT_VERSION,
+      });
+      await progress.complete();
+      router.replace('/(tabs)');
+    } catch (error) { setActionError(safeActionError(error)); }
   };
 
   if (progress.loading) {
@@ -127,82 +130,28 @@ export function OnboardingFlow({
   const state = progress.state;
   const error = actionError ?? catalogError;
 
-  switch (state.step) {
-    case 'campus':
-      return (
-        <CampusSelect
-          campuses={campuses}
-          error={error}
-          loading={progress.saving || catalogLoading}
-          onContinue={(campusSlug) => saveStep('age-consent', { campusSlug })}
-          onRetryCatalog={() => void loadCatalog()}
-          selectedCampus={state.campusSlug}
-        />
-      );
-    case 'age-consent':
-      return (
-        <AgeConsentGate
-          error={actionError}
-          loading={progress.saving}
-          onBack={() => goBack('campus')}
-          onContinue={() => saveStep('profile', {
-            consentState: 'accepted',
-            consentVersion: ONBOARDING_CONSENT_VERSION,
-          })}
-          previouslyAccepted={state.consentState === 'accepted' && state.consentVersion === ONBOARDING_CONSENT_VERSION}
-        />
-      );
-    case 'profile':
-      return (
-        <ProfileSetup
-          error={actionError}
-          initialBio={state.bio}
-          initialDisplayName={state.displayName}
-          initialPronouns={state.pronouns}
-          loading={progress.saving}
-          onBack={() => goBack('age-consent')}
-          onContinue={(fields) => saveStep('interests', fields)}
-        />
-      );
-    case 'interests':
-      return (
-        <InterestPicker
-          error={error}
-          initialSelection={state.interestSlugs}
-          interests={interests}
-          loading={progress.saving || catalogLoading}
-          onBack={() => goBack('profile')}
-          onContinue={(interestSlugs) => saveStep('privacy', { interestSlugs })}
-          onRetryCatalog={() => void loadCatalog()}
-        />
-      );
-    case 'privacy':
-      return (
-        <PrivacySetup
-          error={actionError}
-          initialVisibility={state.profileVisibility}
-          loading={progress.saving}
-          onBack={() => goBack('interests', { interestSlugs: state.interestSlugs })}
-          onContinue={(profileVisibility) => saveStep('welcome', { profileVisibility })}
-        />
-      );
-    case 'welcome': {
-      const campusName = campuses.find((campus) => campus.slug === state.campusSlug)?.label ?? 'Sample campus';
-      return (
-        <WelcomeComplete
-          campusName={campusName}
-          displayName={state.displayName ?? 'friend'}
-          error={actionError}
-          loading={progress.saving}
-          onBack={() => goBack('privacy', { profileVisibility: state.profileVisibility })}
-          onContinue={finish}
-        />
-      );
-    }
+  const currentPage = page ?? (
+    state.step === 'campus' || state.step === 'profile' ? 'profile'
+      : state.step === 'interests' ? 'interests'
+      : state.step === 'age-consent' ? (state.displayName ? (state.interestSlugs.length ? 'guidelines' : 'interests') : 'profile')
+      : 'guidelines'
+  );
+  if (currentPage === 'profile') {
+    return <ProfileSetup campuses={campuses} initialCampus={state.campusSlug}
+      initialBio={state.bio} initialDisplayName={state.displayName} initialPronouns={state.pronouns}
+      error={error} loading={progress.saving || catalogLoading}
+      onContinue={(fields) => void saveAndMove(fields, 'interests')} />;
   }
+  if (currentPage === 'interests') {
+    return <InterestPicker interests={interests} initialSelection={state.interestSlugs} error={error}
+      loading={progress.saving || catalogLoading} onBack={() => setPage('profile')}
+      onContinue={(interestSlugs) => void saveAndMove({ interestSlugs }, 'guidelines')}
+      onRetryCatalog={() => void loadCatalog()} />;
+  }
+  return <AgeConsentGate error={actionError} loading={progress.saving}
+    initialVisibility={state.profileVisibility} hasCampus={state.campusSlug !== null}
+    onBack={() => setPage('interests')} onContinue={(visibility) => void finish(visibility)} />;
 
-  // The database parser already validates this union; this fallback is defensive for future route changes.
-  return <ProgressError message="This onboarding step is not supported." onRetry={() => void progress.reload()} />;
 }
 
 const styles = StyleSheet.create({

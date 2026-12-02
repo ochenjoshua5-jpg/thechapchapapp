@@ -5,14 +5,17 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { TextField } from '@/src/components/TextField';
 import { OnboardingPage } from '@/src/components/onboarding/OnboardingPage';
 import { designTokens } from '@/src/theme/tokens';
+import type { CampusOption, CampusSlug } from '@/src/backend/types';
 import type { OnboardingFields, PronounChoice } from '@/src/onboarding/types';
 
 type ProfileSetupProps = {
+  campuses: CampusOption[];
+  initialCampus: CampusSlug | null;
   initialDisplayName: string | null;
   initialPronouns: PronounChoice | null;
   initialBio: string | null;
-  onContinue: (fields: Pick<OnboardingFields, 'displayName' | 'pronouns' | 'bio'>) => void;
-  onBack: () => void;
+  onContinue: (fields: Pick<OnboardingFields, 'displayName' | 'pronouns' | 'bio' | 'campusSlug'>) => void;
+  onBack?: () => void;
   loading?: boolean;
   error?: string | null;
 };
@@ -24,6 +27,8 @@ const PRONOUNS: { value: PronounChoice; label: string }[] = [
 ];
 
 export function ProfileSetup({
+  campuses,
+  initialCampus,
   initialDisplayName,
   initialPronouns,
   initialBio,
@@ -32,6 +37,7 @@ export function ProfileSetup({
   loading = false,
   error,
 }: ProfileSetupProps) {
+  const [campus, setCampus] = useState<CampusSlug | null>(initialCampus);
   const [displayName, setDisplayName] = useState(initialDisplayName ?? '');
   const [pronouns, setPronouns] = useState<PronounChoice | null>(initialPronouns);
   const [bio, setBio] = useState(initialBio ?? '');
@@ -40,6 +46,7 @@ export function ProfileSetup({
   const save = () => {
     if (!cleanName) return;
     onContinue({
+      campusSlug: campus,
       displayName: cleanName,
       pronouns,
       bio,
@@ -56,13 +63,13 @@ export function ProfileSetup({
       onContinue={save}
       step="profile"
       title="Set up your space"
-      description="Prototype only: use synthetic details, never real student information. Choose what to share."
+      description="Make it yours. For now, please use fictional details, not real student information."
     >
       <View style={styles.avatarBlock}>
         <View accessible accessibilityLabel="Synthetic profile image placeholder" style={styles.avatarPlaceholder}>
           <UserRound color={designTokens.verified.colors.primary} size={34} />
         </View>
-        <Text style={styles.avatarNote}>Photo upload is not part of this prototype.</Text>
+        <Text style={styles.avatarNote}>Profile photos aren’t available yet.</Text>
       </View>
 
       <TextField
@@ -76,6 +83,19 @@ export function ProfileSetup({
         value={displayName}
       />
       <Text style={styles.helper}>What should people call you? This is not an official name check.</Text>
+
+      <View style={styles.section}>
+        <Text style={styles.fieldLabel}>Campus · optional</Text>
+        <Text style={styles.campusHint}>Some campus features need a campus selection. This does not verify school membership.</Text>
+        <View style={styles.pronouns}>
+          {[...campuses.map((item) => ({ value: item.slug as CampusSlug | null, label: item.label })), { value: null, label: 'Prefer not to say' }].map((option) => (
+            <Pressable key={option.value ?? 'none'} accessibilityRole="radio" accessibilityState={{ checked: campus === option.value }}
+              onPress={() => setCampus(option.value)} style={[styles.pronoun, campus === option.value && styles.pronounSelected]}>
+              <Text style={[styles.pronounText, campus === option.value && styles.pronounTextSelected]}>{option.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
 
       <View style={styles.section}>
         <Text style={styles.fieldLabel}>Pronouns · optional</Text>
@@ -137,6 +157,7 @@ const styles = StyleSheet.create({
     color: designTokens.provisional.colors.mutedForeground,
     fontSize: 12,
   },
+  campusHint: { color: designTokens.provisional.colors.mutedForeground, fontSize: 12, lineHeight: 18 },
   helper: {
     color: designTokens.provisional.colors.mutedForeground,
     fontSize: 12,

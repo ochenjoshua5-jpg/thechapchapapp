@@ -74,6 +74,16 @@ describe('onboarding access guard', () => {
     expect(ui.queryByTestId('route-redirect')).toBeNull();
   });
 
+  it('allows completion without campus but does not claim verification', async () => {
+    const repository = new DemoOnboardingRepository(new MemoryStorage());
+    await repository.saveStep(USER_ID, { nextStep: 'age-consent', fields: { campusSlug: null, displayName: 'Ayo' } });
+    await repository.saveStep(USER_ID, { nextStep: 'welcome', fields: { consentState: 'accepted', consentVersion: 'chapchap-onboarding-notice-v1' } });
+    await repository.complete(USER_ID);
+    const ui = await renderGate(repository, <Text>Protected tabs</Text>);
+    expect(await ui.findByText('Protected tabs')).toBeTruthy();
+    expect((await repository.getState(USER_ID)).verificationStatus).toBe('pending');
+  });
+
   it('fails closed and offers a retry when the onboarding state cannot be checked', async () => {
     const repository: OnboardingRepository = {
       mode: 'local-supabase',

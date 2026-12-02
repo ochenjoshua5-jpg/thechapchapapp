@@ -47,7 +47,7 @@ describe('onboarding allow-lists and public DTO', () => {
     expect(() => validateOnboardingFields({ bio: 'x'.repeat(201) })).toThrow('Your short bio must be 200 characters or fewer.');
     expect(() => validateOnboardingFields({ interestSlugs: ['unknown'] })).toThrow('Choose only interests from the sample list.');
     expect(() => validateOnboardingFields({ interestSlugs: ['music', 'music'] })).toThrow('Each interest can be selected once.');
-    expect(() => validateOnboardingFields({ campusSlug: 'unknown' })).toThrow('Choose one of the available sample campuses.');
+    expect(() => validateOnboardingFields({ campusSlug: 'unknown' })).toThrow('Choose one of the available campuses.');
     expect(() => validateOnboardingFields({ profileVisibility: 'everyone' })).toThrow('Choose one of the available privacy settings.');
   });
 

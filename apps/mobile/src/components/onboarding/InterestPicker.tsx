@@ -30,11 +30,12 @@ export function InterestPicker({
   const toggle = (slug: InterestSlug) => {
     setSelected((current) => current.includes(slug)
       ? current.filter((item) => item !== slug)
-      : [...current, slug]);
+      : current.length < 5 ? [...current, slug] : current);
   };
 
   return (
     <OnboardingPage
+      continueDisabled={selected.length < 1 || selected.length > 5}
       continueLabel="Continue to privacy →"
       error={error}
       loading={loading}
@@ -42,7 +43,7 @@ export function InterestPicker({
       onContinue={() => onContinue(selected)}
       step="interests"
       title="What do you enjoy?"
-      description="Pick any interests that feel like you, or continue with none."
+      description="Pick 1–5 things you enjoy."
     >
       <View style={styles.chips}>
         {interests.map((interest) => {
@@ -50,8 +51,10 @@ export function InterestPicker({
           return (
             <Pressable
               key={interest.slug}
+              accessibilityLabel={interest.label}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: isSelected }}
+              accessibilityState={{ checked: isSelected, disabled: !isSelected && selected.length >= 5 }}
+              disabled={!isSelected && selected.length >= 5}
               onPress={() => toggle(interest.slug)}
               style={({ pressed }) => [styles.chip, isSelected && styles.chipSelected, pressed && styles.pressed]}
             >
@@ -63,7 +66,7 @@ export function InterestPicker({
         })}
         {interests.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>Sample interests are unavailable right now. Retry before continuing.</Text>
+            <Text style={styles.emptyText}>Interests are unavailable right now. Retry before continuing.</Text>
             {onRetryCatalog ? <Button disabled={loading} onPress={onRetryCatalog} variant="secondary">Retry interests</Button> : null}
           </View>
         ) : null}

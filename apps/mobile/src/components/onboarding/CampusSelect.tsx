@@ -37,7 +37,7 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
       }}
       step="campus"
       title="Which campus feels like yours?"
-      description="Choose one of the sample campuses. No student ID or school records are requested."
+      description="Choose a campus to continue. No student ID or school records are requested."
     >
       <View accessibilityLabel="Choose a campus" style={styles.options}>
         {campuses.map((campus) => {
@@ -57,7 +57,7 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
               </View>
               <View style={styles.copy}>
                 <Text style={styles.name}>{campus.label}</Text>
-                <Text style={styles.note}>Sample campus</Text>
+                <Text style={styles.note}>Campus</Text>
               </View>
               <View style={[styles.radio, isSelected && styles.radioSelected]}>
                 {isSelected ? <View style={styles.radioDot} /> : null}
@@ -73,7 +73,7 @@ export function CampusSelect({ campuses, selectedCampus, onContinue, onBack, onR
         ) : null}
       </View>
       <View style={styles.syntheticNote}>
-        <Text style={styles.syntheticTitle}>Prototype only</Text>
+        <Text style={styles.syntheticTitle}>A quick note</Text>
         <Text style={styles.syntheticCopy}>This is a sample choice only. Selecting a campus does not verify school membership or grant real student access.</Text>
       </View>
     </OnboardingPage>

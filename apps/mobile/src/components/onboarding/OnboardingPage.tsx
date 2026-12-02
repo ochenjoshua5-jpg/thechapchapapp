@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
 import type { OnboardingStep } from '@/src/onboarding/types';
-import { ONBOARDING_STEPS } from '@/src/onboarding/types';
+
 import { Button } from '@/src/components/Button';
 import { designTokens } from '@/src/theme/tokens';
 
@@ -43,7 +43,8 @@ export function OnboardingPage({
   error,
   children,
 }: OnboardingPageProps) {
-  const stepIndex = ONBOARDING_STEPS.indexOf(step);
+  const stepIndex = step === 'profile' || step === 'campus' ? 0 : step === 'interests' ? 1 : 2;
+  const displaySteps = ['profile', 'interests', 'privacy'];
 
   return (
     <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.safeArea}>
@@ -72,9 +73,9 @@ export function OnboardingPage({
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.page}>
-          <View accessible accessibilityLabel={`Step ${stepIndex + 1} of ${ONBOARDING_STEPS.length}`} style={styles.progressWrap}>
+          <View accessible accessibilityLabel={`Step ${stepIndex + 1} of ${displaySteps.length}`} style={styles.progressWrap}>
             <View style={styles.progressBars}>
-              {ONBOARDING_STEPS.map((item, index) => (
+              {displaySteps.map((item, index) => (
                 <View
                   key={item}
                   style={[styles.progressBar, index <= stepIndex && styles.progressBarActive]}
@@ -82,7 +83,7 @@ export function OnboardingPage({
               ))}
             </View>
             <Text style={styles.stepLabel}>
-              STEP {stepIndex + 1} OF {ONBOARDING_STEPS.length} · {STEP_LABELS[step]}
+              STEP {stepIndex + 1} OF {displaySteps.length} · {STEP_LABELS[step]}
             </Text>
           </View>
 

@@ -91,10 +91,10 @@ export function validateOnboardingFields(value: unknown): OnboardingFields {
 
     switch (key) {
       case 'campusSlug':
-        if (!isCampusSlug(fieldValue)) {
-          invalid('Choose one of the available sample campuses.');
+        if (fieldValue !== null && !isCampusSlug(fieldValue)) {
+          invalid('Choose one of the available campuses.');
         }
-        fields.campusSlug = fieldValue;
+        fields.campusSlug = fieldValue as CampusSlug | null;
         break;
       case 'consentState':
         if (fieldValue !== 'accepted') {
@@ -172,9 +172,6 @@ export function assertCanSaveOnboardingStep(step: OnboardingStep, state: Onboard
   if (state.isComplete) {
     throw new OnboardingFailure('NOT_READY', 'This onboarding profile is already complete.');
   }
-  if (step !== 'campus' && !state.campusSlug) {
-    throw new OnboardingFailure('NOT_READY', 'Choose a campus before continuing.');
-  }
   if (['profile', 'interests', 'privacy', 'welcome'].includes(step)
     && (state.consentState !== 'accepted' || state.consentVersion !== ONBOARDING_CONSENT_VERSION)) {
     throw new OnboardingFailure('NOT_READY', 'Review the onboarding notice before continuing.');
@@ -189,7 +186,6 @@ export function assertCanCompleteOnboarding(state: OnboardingState): void {
     return;
   }
   if (state.step !== 'welcome'
-    || !state.campusSlug
     || state.consentState !== 'accepted'
     || state.consentVersion !== ONBOARDING_CONSENT_VERSION
     || !state.displayName?.trim()) {
@@ -244,8 +240,7 @@ export function parseOnboardingState(value: unknown): OnboardingState {
 
   if (state.isComplete) {
     if (state.step !== 'welcome'
-      || !state.campusSlug
-      || state.consentState !== 'accepted'
+        || state.consentState !== 'accepted'
       || state.consentVersion !== ONBOARDING_CONSENT_VERSION
       || !state.displayName) {
       throw new OnboardingFailure('INVALID_DATA', 'The saved onboarding state is inconsistent.');

@@ -1,0 +1,21 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
+values ('00000000-0000-4000-8000-000000000781', 'authenticated', 'authenticated', 'optional-campus@example.test', '', now(), '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb);
+select plan(10);
+set local role anon;
+select throws_ok($$select public.save_my_onboarding_step('age-consent', '{}'::jsonb)$$, '42501', null, 'anonymous cannot save onboarding');
+reset role;
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000781';
+select lives_ok($$select public.save_my_onboarding_step('age-consent', '{"campus_slug":null,"display_name":"Example"}'::jsonb)$$, 'owner can save profile without campus');
+select is((select campus_slug from public.profiles), null::text, 'no campus is stored');
+select throws_ok($$select public.save_my_onboarding_step('welcome', '{}'::jsonb)$$, 'P0001', null, 'consent is still required');
+select throws_ok($$select public.complete_my_onboarding()$$, 'P0001', null, 'completion still requires consent');
+select throws_ok($$select public.save_my_onboarding_step('age-consent', '{"campus_slug":"not-a-campus"}'::jsonb)$$, '22023', null, 'invalid campus remains rejected');
+select lives_ok($$select public.save_my_onboarding_step('welcome', '{"consent_state":"accepted","consent_version":"chapchap-onboarding-notice-v1"}'::jsonb)$$, 'owner accepts the versioned notice');
+select lives_ok($$select public.complete_my_onboarding()$$, 'owner completes onboarding without a campus');
+select is((select verification_status from public.profiles), 'pending', 'onboarding does not verify eligibility');
+select throws_ok($$select public.get_campus_feed()$$, '42501', null, 'campus-dependent feed remains fail-closed without campus');
+select * from finish();
+rollback;
