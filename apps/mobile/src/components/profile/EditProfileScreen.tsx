@@ -46,7 +46,7 @@ type DraftProfile = {
 };
 
 type EditProfileScreenProps = {
-  mode: 'demo' | 'local-supabase' | 'unavailable';
+  mode: 'demo' | 'supabase' | 'local-supabase' | 'unavailable';
   hasSession: boolean;
   repository: ProfileRepository;
   onBack: () => void;

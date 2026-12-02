@@ -158,3 +158,24 @@ describe('auth runtime configuration', () => {
     expect(configuration.canSignUp).toBe(false);
   });
 });
+
+
+describe('hosted Supabase mode', () => {
+  it.each(['android', 'ios', 'web'] as const)('accepts hosted HTTPS and enables signup on %s', (platform) => {
+    expect(resolveAuthConfiguration({ isDevelopmentBuild: false, platform, backendMode: 'supabase',
+      supabaseUrl: 'https://project.supabase.co', supabaseAnonKey: makeAnonKey() }))
+      .toMatchObject({ mode: 'supabase', canSignUp: true });
+    expect(resolveAuthConfiguration({ isDevelopmentBuild: false, platform, backendMode: 'supabase',
+      supabaseUrl: 'https://project.supabase.co', supabaseAnonKey: 'sb_publishable_public', signupEnabled: 'false' }))
+      .toMatchObject({ mode: 'supabase', canSignUp: false });
+  });
+  it.each(['http://project.supabase.co', 'https://project.supabase.co.evil.example', 'http://fc-example.com', 'https://user@project.supabase.co', 'https://project.supabase.co/path'])('rejects unsafe URL %s', (supabaseUrl) => {
+    expect(resolveAuthConfiguration({ ...baseEnvironment, backendMode: 'supabase', supabaseUrl, supabaseAnonKey: makeAnonKey() }).mode).toBe('unavailable');
+  });
+  it.each(['sb_secret_credential', makeAnonKey('service_role'), 'garbage'])('rejects secret or invalid key %s', (supabaseAnonKey) => {
+    expect(resolveAuthConfiguration({ ...baseEnvironment, backendMode: 'supabase', supabaseUrl: 'https://project.supabase.co', supabaseAnonKey }).mode).toBe('unavailable');
+  });
+  it('allows local HTTP for testing', () => {
+    expect(resolveAuthConfiguration({ ...baseEnvironment, platform: 'web', backendMode: 'supabase', supabaseUrl: 'http://127.0.0.1:54321', supabaseAnonKey: makeAnonKey() }).mode).toBe('supabase');
+  });
+});

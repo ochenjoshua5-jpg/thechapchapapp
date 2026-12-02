@@ -13,14 +13,15 @@ export function BackendModeBanner({ mode }: BackendModeBannerProps) {
   }
 
   const isDemo = mode === 'demo';
+  const isHosted = mode === 'supabase';
 
   return (
     <View accessibilityLiveRegion="polite" style={[styles.banner, isDemo ? styles.demo : styles.local]}>
-      <Text style={styles.title}>{isDemo ? 'DEMO MODE · SYNTHETIC FIXTURES' : 'LOCAL SUPABASE · SYNTHETIC CATALOGUE'}</Text>
+      <Text style={styles.title}>{isDemo ? 'DEMO MODE · SYNTHETIC FIXTURES' : isHosted ? 'SUPABASE · PROTOTYPE' : 'LOCAL SUPABASE · SYNTHETIC CATALOGUE'}</Text>
       <Text style={styles.message}>
         {isDemo
           ? 'Offline sample content only. Names and groups are fictional, not real students.'
-          : 'This local database contains sample content only. No real student accounts are included.'}
+          : isHosted ? 'Hosted project configured. This prototype is not approved for real student data.' : 'This local database contains sample content only. No real student accounts are included.'}
       </Text>
     </View>
   );

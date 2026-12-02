@@ -12,11 +12,12 @@ export type AuthEnvironment = {
   supabasePublishableKey?: string;
   supabaseAnonKey?: string;
   localSignupEnabled?: string;
+  signupEnabled?: string;
 };
 
 export type AuthConfiguration =
   | {
-      mode: 'local-supabase';
+      mode: 'local-supabase' | 'supabase';
       url: string;
       clientKey: string;
       canSignUp: boolean;
@@ -68,7 +69,7 @@ function isPrivateIpv4(hostname: string): boolean {
 
 function isPrivateIpv6(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  return host === '::1' || host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80:');
+  return host.includes(':') && (host === '::1' || host.startsWith('fc') || host.startsWith('fd') || /^fe[89ab][0-9a-f]:/.test(host));
 }
 
 export function isLocalSupabaseUrl(value: string, platform: RuntimePlatform): boolean {
@@ -89,6 +90,16 @@ export function isLocalSupabaseUrl(value: string, platform: RuntimePlatform): bo
       && !parsed.search
       && !parsed.hash
       && localHost;
+  } catch {
+    return false;
+  }
+}
+
+export function isHostedSupabaseUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.supabase\.co$/.test(url.hostname)
+      && !url.username && !url.password && !url.port && !url.search && !url.hash && (url.pathname === '/' || url.pathname === '');
   } catch {
     return false;
   }
@@ -153,8 +164,21 @@ export function resolveAuthConfiguration(environment: AuthEnvironment): AuthConf
     };
   }
 
+  if (requestedMode === 'supabase') {
+    const localUrl = isLocalSupabaseUrl(url, environment.platform === 'web' ? 'other' : environment.platform);
+    if (url && clientKey && (isHostedSupabaseUrl(url) || localUrl) && hasAnonymousClientRole(clientKey)) {
+      return {
+        mode: 'supabase', url, clientKey,
+        canSignUp: environment.signupEnabled?.trim().toLowerCase() !== 'false',
+        demoLoginAvailable: false, configurationNotice: null,
+      };
+    }
+    return { mode: 'unavailable', demoLoginAvailable: false, canSignUp: false,
+      configurationNotice: 'Supabase settings were rejected. Use a hosted HTTPS or local URL and a public anon/publishable key; never a service-role key.' };
+  }
+
   if (requestedMode && requestedMode !== 'local-supabase') {
-    const notice = `Unknown backend mode "${requestedMode}". Choose demo or local-supabase.`;
+    const notice = `Unknown backend mode "${requestedMode}". Choose demo, supabase or local-supabase.`;
     return {
       mode: 'unavailable',
       demoLoginAvailable: false,
@@ -203,6 +227,7 @@ export function getBuildAuthEnvironment(): AuthEnvironment {
     supabasePublishableKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
     localSignupEnabled: process.env.EXPO_PUBLIC_LOCAL_SIGNUP_ENABLED,
+    signupEnabled: process.env.EXPO_PUBLIC_SIGNUP_ENABLED,
   };
 }
 

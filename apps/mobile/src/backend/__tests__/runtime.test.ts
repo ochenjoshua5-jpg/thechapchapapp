@@ -95,4 +95,12 @@ describe('shared backend runtime selection', () => {
     expect(repositories.chatRepository).toBeInstanceOf(DisabledChatRepository);
     expect(repositories.notificationsRepository).toBeInstanceOf(DisabledNotificationsRepository);
   });
+  it('wires hosted mode and signup to shared auth and backend repositories', () => {
+    const repos = createRuntimeRepositories({ isDevelopmentBuild: false, platform: 'web', backendMode: 'supabase',
+      supabaseUrl: 'https://project.supabase.co', supabasePublishableKey: 'sb_publishable_public' }, new MemoryStorage());
+    expect(repos.authRepository.mode).toBe('supabase');
+    expect(repos.authRepository.canSignUp).toBe(true);
+    expect(repos.backendRepository.mode).toBe('supabase');
+  });
+
 });

@@ -1,4 +1,4 @@
-export type AuthMode = 'demo' | 'local-supabase' | 'unavailable';
+export type AuthMode = 'demo' | 'supabase' | 'local-supabase' | 'unavailable';
 
 /** The only identity data exposed to route guards and app UI. */
 export type AuthSession = {

@@ -14,7 +14,7 @@ export function AuthMethodPicker() {
   const auth = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const canUseEmail = auth.mode === 'local-supabase';
+  const canUseEmail = (auth.mode === 'local-supabase' || auth.mode === 'supabase');
 
   const continueAsDemo = async () => {
     setError(null);
@@ -33,7 +33,7 @@ export function AuthMethodPicker() {
     <AuthLayout onBack={() => router.back()} step={1} title="Choose how to join">
       <View style={styles.intro}>
         <Text accessibilityRole="header" style={styles.heading}>Jangu, join the vibe</Text>
-        <Text style={styles.subheading}>Pick a local sign-in method. No phone codes or paid provider required.</Text>
+        <Text style={styles.subheading}>Pick a sign-in method. Phone codes are not configured.</Text>
       </View>
 
       {auth.configurationNotice ? (
@@ -44,7 +44,7 @@ export function AuthMethodPicker() {
       ) : null}
 
       <Pressable
-        accessibilityHint={canUseEmail ? 'Opens email and password sign-in' : 'Local Supabase is not configured'}
+        accessibilityHint={canUseEmail ? 'Opens email and password sign-in' : 'Supabase is not configured'}
         accessibilityRole="button"
         accessibilityState={{ disabled: !canUseEmail }}
         disabled={!canUseEmail}
@@ -56,7 +56,7 @@ export function AuthMethodPicker() {
         </View>
         <View style={styles.methodCopy}>
           <Text style={styles.methodTitle}>Email and password</Text>
-          <Text style={styles.methodSubtitle}>{canUseEmail ? 'Connect to your local Supabase account' : 'Available when local Supabase is configured'}</Text>
+          <Text style={styles.methodSubtitle}>{canUseEmail ? 'Connect to your Supabase account' : 'Available when Supabase is configured'}</Text>
         </View>
         <ArrowRight color={canUseEmail ? designTokens.verified.colors.primary : '#B8B5C2'} size={20} />
       </Pressable>
@@ -89,8 +89,8 @@ export function AuthMethodPicker() {
       <View style={styles.signupArea}>
         <Text style={styles.signupCopy}>
           {auth.canSignUp
-            ? 'Local test signup is enabled for this development build; real-user signup remains gated.'
-            : 'New account creation is off by default. Enable it only for a verified local test setup.'}
+            ? 'Email signup is enabled for the configured Supabase project.'
+            : 'New account creation is currently disabled.'}
         </Text>
         <Pressable
           accessibilityRole="button"

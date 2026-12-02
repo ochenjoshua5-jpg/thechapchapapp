@@ -93,7 +93,7 @@ describe('auth/onboarding screens', () => {
 
     expect(getByText('Phone number')).toBeTruthy();
     expect(getByText('SMS and OTP are intentionally not configured')).toBeTruthy();
-    expect(getByText('New account creation is off by default. Enable it only for a verified local test setup.')).toBeTruthy();
+    expect(getByText('New account creation is currently disabled.')).toBeTruthy();
     expect(getByRole('button', { name: 'Continue as synthetic demo account' })).toBeTruthy();
   });
 
@@ -102,7 +102,7 @@ describe('auth/onboarding screens', () => {
       <EmailAuthScreen mode="sign-up" />,
       makeRepository(),
     );
-    const submit = getByRole('button', { name: 'Create local account' });
+    const submit = getByRole('button', { name: 'Create account' });
 
     expect(submit.props.accessibilityState).toMatchObject({ disabled: true });
   });

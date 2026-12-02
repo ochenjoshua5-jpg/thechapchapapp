@@ -64,7 +64,7 @@ export function createRuntimeRepositories(
   };
   const configuration = resolveAuthConfiguration(environment);
 
-  if (configuration.mode === 'local-supabase') {
+  if (configuration.mode === 'local-supabase' || configuration.mode === 'supabase') {
     const client = createLocalSupabaseClient(configuration.url, configuration.clientKey, storage);
     const clearLocalData = async () => {
       const { data, error } = await client.auth.getSession();
@@ -73,7 +73,7 @@ export function createRuntimeRepositories(
       await dataStorage.removeItem(SELECTED_CAMPUS_KEY);
     };
     const localAuth = new LocalSupabaseAuthRepository(
-      client, configuration.canSignUp, configuration.configurationNotice, clearLocalData,
+      client, configuration.canSignUp, configuration.configurationNotice, clearLocalData, configuration.mode,
     );
     return {
       authRepository: localAuth,
@@ -81,6 +81,7 @@ export function createRuntimeRepositories(
         client,
         dataStorage,
         configuration.configurationNotice,
+        configuration.mode,
       ),
       onboardingRepository: new LocalSupabaseOnboardingRepository(
         client,
@@ -124,7 +125,7 @@ export function createRuntimeRepositories(
   }
 
   return {
-    authRepository: new UnavailableAuthRepository(configuration.configurationNotice),
+    authRepository: new UnavailableAuthRepository(configuration.configurationNotice ?? 'Backend unavailable.'),
     backendRepository: new UnavailableBackendRepository(configuration.configurationNotice),
     onboardingRepository: new UnavailableOnboardingRepository(configuration.configurationNotice),
     profileRepository: new UnavailableProfileRepository(configuration.configurationNotice),

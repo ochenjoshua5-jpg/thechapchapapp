@@ -1,4 +1,4 @@
-export type BackendMode = 'demo' | 'local-supabase' | 'unavailable';
+export type BackendMode = 'demo' | 'supabase' | 'local-supabase' | 'unavailable';
 
 export type CampusSlug = 'bweyogerere' | 'namugongo' | 'lugazi';
 

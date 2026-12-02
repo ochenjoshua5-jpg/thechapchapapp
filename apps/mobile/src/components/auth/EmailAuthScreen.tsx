@@ -29,7 +29,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
   const router = useRouter();
   const auth = useAuth();
   const isSignUp = mode === 'sign-up';
-  const emailAvailable = auth.mode === 'local-supabase';
+  const emailAvailable = (auth.mode === 'local-supabase' || auth.mode === 'supabase');
   const formAvailable = emailAvailable && (!isSignUp || auth.canSignUp);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -46,11 +46,11 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
     setInfoMessage(null);
 
     if (!emailAvailable) {
-      setFormError('Email and password require a local Supabase configuration. Use the synthetic demo account in development.');
+      setFormError('Email and password require a Supabase configuration.');
       return;
     }
     if (isSignUp && !auth.canSignUp) {
-      setFormError('New account creation is off by default. Use a local test account or enable signup only for a verified local setup.');
+      setFormError('New account creation is currently disabled.');
       return;
     }
 
@@ -74,7 +74,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
       if (isSignUp) {
         const result = await auth.signUpWithEmail(credentials);
         if (result.status === 'confirmation-required') {
-          setInfoMessage('If local confirmation is enabled, confirm the account in the local Supabase test inbox, then sign in.');
+          setInfoMessage('If confirmation is enabled, check your email and then sign in.');
           return;
         }
       } else {
@@ -104,7 +104,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
     }
   };
 
-  const title = isSignUp ? 'Create local account' : 'Email sign-in';
+  const title = isSignUp ? 'Create account' : 'Email sign-in';
 
   return (
     <AuthLayout onBack={() => router.back()} step={2} title={title}>
@@ -113,8 +113,8 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           <Text accessibilityRole="header" style={styles.heading}>{isSignUp ? 'Start with your email' : 'Welcome back'}</Text>
           <Text style={styles.subheading}>
             {isSignUp
-              ? 'Create a local test account using email and password. No school or phone details are collected here.'
-              : 'Sign in to your local account. Your password is sent only to the configured local Supabase Auth service.'}
+              ? 'Create an account using email and password.'
+              : 'Sign in to your configured Supabase account.'}
           </Text>
         </View>
 
@@ -190,14 +190,14 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           <View accessibilityRole="text" style={styles.gateBox}>
             <Text style={styles.gateText}>
               {isSignUp
-                ? 'Sign-up is off by default. Use a local test account; no paid email or custom OTP flow is enabled.'
-                : 'Email sign-in is available only with a local Supabase stack. No hosted auth endpoint is used.'}
+                ? 'Sign-up is currently disabled.'
+                : 'Email sign-in requires a configured Supabase project.'}
             </Text>
           </View>
         ) : null}
 
         <Button disabled={!formAvailable} loading={submitting} onPress={() => void submit()} testID="email-auth-submit">
-          {isSignUp ? 'Create local account' : 'Sign in'}
+          {isSignUp ? 'Create account' : 'Sign in'}
         </Button>
 
         {auth.demoLoginAvailable && !isSignUp ? (
@@ -208,11 +208,11 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
 
         {isSignUp ? (
           <Pressable accessibilityRole="button" onPress={() => router.replace('/auth/sign-in')} style={styles.linkButton}>
-            <Text style={styles.linkText}>Already have a local test account? Sign in</Text>
+            <Text style={styles.linkText}>Already have an account? Sign in</Text>
           </Pressable>
         ) : (
           <Pressable accessibilityRole="button" onPress={() => router.push('/auth/sign-up')} style={styles.linkButton}>
-            <Text style={styles.linkText}>{auth.canSignUp ? 'Create a local test account' : 'New account creation is gated'}</Text>
+            <Text style={styles.linkText}>{auth.canSignUp ? 'Create an account' : 'New account creation is gated'}</Text>
           </Pressable>
         )}
       </View>

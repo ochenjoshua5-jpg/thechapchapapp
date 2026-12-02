@@ -1,6 +1,8 @@
 # ChapChap mobile — offline demo and Day 14 stabilization
 
-Expo Router + React Native + TypeScript. This remains a local prototype, not a production-ready student app.
+Expo Router + React Native + TypeScript. This remains a prototype, not a production-ready student app.
+
+> Current configuration supports hosted Supabase with `EXPO_PUBLIC_BACKEND_MODE=supabase` on web and native. Set `EXPO_PUBLIC_SUPABASE_URL` to the project HTTPS URL and `EXPO_PUBLIC_SUPABASE_ANON_KEY` to a public anon/publishable key; see `.env.example`. Signup defaults to enabled in this mode; `EXPO_PUBLIC_SIGNUP_ENABLED=false` disables the app action (also enforce signup policy in Supabase). Web sessions use localStorage, which is accessible to scripts on the origin; native sessions use chunked SecureStore. Hosted mode sends credentials and data to the configured project. Configure migrations, RLS, email confirmation, redirect URLs and safeguards and validate them independently before use. This change does not approve use with real student data. No hosted end-to-end, email confirmation, or device testing is claimed. Supabase free-tier quotas and policies may change. Historical Day 14 results below describe the prior local-only state.
 
 ## Included
 
@@ -9,8 +11,8 @@ Expo Router + React Native + TypeScript. This remains a local prototype, not a p
 - **Visible demo state:** every `AppShell` screen shows a `DEMO MODE · SYNTHETIC FIXTURES` banner. Discover labels made-up people as fictional; the demo repository makes no Supabase/fetch calls.
 - **Optional local Supabase:** typed queries read a small versioned catalogue only. Static catalogue tables are RLS-enabled/read-only to `anon` and `authenticated`; synthetic members are separate from auth users and private `profiles`.
 - **WelcomeFlow**, **AuthMethodPicker**, **SignIn**, and **SignUp** routes follow the supplied screenshot hierarchy. Phone/SMS OTP and school verification are not implemented.
-- **Local-only auth:** local Supabase email/password is available only with a local URL and public anon/publishable key; otherwise the synthetic fixture is used in development or an explicitly opted-in preview build. Hosted Supabase URLs and service-role/secret keys are rejected.
-- **Session lifecycle:** native Supabase sessions use Expo SecureStore. The browser preview refuses Supabase endpoints and stores the development fixture marker in localStorage. Supabase refresh pauses in the background and resumes on foreground. Sign-out clears the local session and local account data.
+- **Auth modes:** explicit `supabase` mode accepts hosted HTTPS or local testing URLs and public anon/publishable keys. The legacy `local-supabase` mode remains local-only. Demo fixtures require explicit demo mode and a development build or preview opt-in; invalid settings fail closed. Service-role/secret keys are rejected.
+- **Session lifecycle:** native Supabase sessions use Expo SecureStore. The browser stores sessions and the development fixture marker in localStorage. Supabase refresh pauses in the background and resumes on foreground. Sign-out clears the local session and local account data.
 - **Route and profile boundary:** signed-out tabs are redirected, and the minimal `profiles.user_id` read relies on owner-only RLS. Profile/auth data remains separate from the demo catalogue.
 - Accessible loading, validation, bad-credential, offline/retry, empty, and backend-unavailable states. Raw provider/SQL error text is not displayed or logged.
 
@@ -29,7 +31,7 @@ Install JavaScript dependencies once; after that, the demo data and synthetic fi
 
 For a dedicated offline release preview, set both `EXPO_PUBLIC_BACKEND_MODE=demo` and `EXPO_PUBLIC_ALLOW_PREVIEW_DEMO=true` at bundle time. The banner remains visible and all fixtures are synthetic. Without the explicit preview flag, a release bundle requesting demo fails closed. Never use that flag for a production build; Expo public environment values are embedded in the bundle, not secrets.
 
-Native session credentials and the demo session marker use SecureStore. Larger non-secret local state uses AsyncStorage 2.2.0 (the version bundled in Expo SDK 58's compatibility manifest), with localStorage on web. AsyncStorage is persistent but **not encrypted**: use synthetic data only in demo/preview builds. Sign-out and demo account deletion remove local account state, including drafts. This does not migrate data from earlier SecureStore-based demo installs.
+Native session credentials and the demo session marker use chunked SecureStore. Larger non-secret local state uses AsyncStorage 2.2.0 (the version bundled in Expo SDK 58's compatibility manifest), with localStorage on web. AsyncStorage is persistent but **not encrypted**: use synthetic data only in demo/preview builds. Sign-out and demo account deletion remove local account state, including drafts. This does not migrate data from earlier SecureStore-based demo installs.
 
 ## Static web and Android build profiles
 
@@ -59,14 +61,14 @@ npx --yes supabase@3.4.0 stop
 
 See [`docs/DAY3_BACKEND.md`](../../docs/DAY3_BACKEND.md) for local start/stop/reset instructions, configuration, the Day 3 container attempt log, schema details, and the top-10 GitHub reference guide. The current sandbox has no Docker or Podman runtime; `supabase/config.toml` validates under Supabase CLI 3.4.0, but local migration/pgTAP execution remains pending.
 
-To use local Supabase from a native development build, switch to `EXPO_PUBLIC_BACKEND_MODE=local-supabase` and set `EXPO_PUBLIC_SUPABASE_URL` plus either `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` or `EXPO_PUBLIC_SUPABASE_ANON_KEY` in ignored `apps/mobile/.env`. Use only a public anon/publishable key; never add a service-role/secret key to the mobile app. Hosted Supabase URLs are deliberately refused.
+To use local Supabase from a native development build, switch to `EXPO_PUBLIC_BACKEND_MODE=local-supabase` and set `EXPO_PUBLIC_SUPABASE_URL` plus either `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` or `EXPO_PUBLIC_SUPABASE_ANON_KEY` in ignored `apps/mobile/.env`. Use only a public anon/publishable key; never add a service-role/secret key to the mobile app. Hosted URLs require explicit `supabase` mode, described above.
 
 - Android emulator: local Supabase is normally reachable at `http://10.0.2.2:54321`.
 - Physical Android device: use the development computer's private LAN IP, not `localhost`.
-- Browser builds reject all Supabase endpoints because this preview has no backend proxy; browser code never calls a local/private backend directly.
+- The legacy `local-supabase` mode rejects browser endpoints. Explicit `supabase` mode supports hosted HTTPS and local testing URLs in the browser, subject to browser mixed-content and CORS restrictions.
 - If local Supabase is requested but unavailable in a development build, the app falls back to demo fixtures with a visible configuration notice. Demo mode remains the recommended no-network path.
 
-Local account creation is gated by default. Only after confirming the local auth configuration is suitable for synthetic testing, set `EXPO_PUBLIC_LOCAL_SIGNUP_ENABLED=true` in the ignored development `.env`. The checked-in local Supabase config disables email confirmation and phone signup for the local stack only; this is not a production auth bypass and does not implement custom OTP. Real-user signup, paid email/SMS delivery, and production verification remain out of scope.
+Local account creation is gated by default. Only after confirming the local auth configuration is suitable for synthetic testing, set `EXPO_PUBLIC_LOCAL_SIGNUP_ENABLED=true` in the ignored development `.env`. The checked-in local Supabase config disables email confirmation and phone signup for the local stack only; this is not a production auth bypass and does not implement custom OTP. Hosted mode enables the signup action by default, but real-user rollout, email delivery setup, and production verification remain out of scope.
 
 Database tests are in `supabase/tests/database/`. `day3_catalog_readonly.test.sql` checks catalog reads and anonymous write denial. `profiles_owner_rls.test.sql` covers anonymous denial, owner read, and a second authenticated user's denied cross-read. They require a running local Supabase/Postgres stack and have **not** been executed in this sandbox.
 
