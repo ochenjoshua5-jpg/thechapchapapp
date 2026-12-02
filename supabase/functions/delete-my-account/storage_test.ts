@@ -30,3 +30,26 @@ Deno.test('fails if storage removal fails', async () => {
   try { await removeUserPostMedia(storage, id); } catch { failed = true; }
   assert(failed);
 });
+Deno.test('list failures prevent deleting any files', async () => {
+  let removed = false;
+  const storage: MediaStorage = { getBucket: async () => ({ error: null }), from: () => ({
+    list: async () => ({ data: null, error: new Error('unavailable') }),
+    remove: async () => { removed = true; return { error: null }; },
+  }) };
+  let failed = false;
+  try { await removeUserPostMedia(storage, id); } catch { failed = true; }
+  assert(failed && !removed);
+});
+Deno.test('a repeated cleanup can finish after a partial failure', async () => {
+  let files = ['one.jpg', 'two.jpg'];
+  let calls = 0;
+  const storage: MediaStorage = { getBucket: async () => ({ error: null }), from: () => ({
+    list: async () => ({ data: files.map((name) => ({ name, id: name })), error: null }),
+    remove: async () => { calls++; if (calls === 1) { files = ['two.jpg']; return { error: new Error('partial') }; } files = []; return { error: null }; },
+  }) };
+  let failed = false;
+  try { await removeUserPostMedia(storage, id); } catch { failed = true; }
+  assert(failed && files.length === 1);
+  await removeUserPostMedia(storage, id);
+  assert(files.length === 0 && calls === 2);
+});

@@ -161,9 +161,12 @@ describe('auth runtime configuration', () => {
 
 
 describe('hosted Supabase mode', () => {
-  it.each(['android', 'ios', 'web'] as const)('accepts hosted HTTPS and enables signup on %s', (platform) => {
+  it.each(['android', 'ios', 'web'] as const)('accepts hosted HTTPS but requires explicit signup opt-in on %s', (platform) => {
     expect(resolveAuthConfiguration({ isDevelopmentBuild: false, platform, backendMode: 'supabase',
       supabaseUrl: 'https://project.supabase.co', supabaseAnonKey: makeAnonKey() }))
+      .toMatchObject({ mode: 'supabase', canSignUp: false });
+    expect(resolveAuthConfiguration({ isDevelopmentBuild: false, platform, backendMode: 'supabase',
+      supabaseUrl: 'https://project.supabase.co', supabaseAnonKey: 'sb_publishable_public', signupEnabled: 'true' }))
       .toMatchObject({ mode: 'supabase', canSignUp: true });
     expect(resolveAuthConfiguration({ isDevelopmentBuild: false, platform, backendMode: 'supabase',
       supabaseUrl: 'https://project.supabase.co', supabaseAnonKey: 'sb_publishable_public', signupEnabled: 'false' }))
