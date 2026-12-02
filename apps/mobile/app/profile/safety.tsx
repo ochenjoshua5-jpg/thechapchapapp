@@ -7,5 +7,5 @@ export default function SafetyCentreRoute() {
   const router = useRouter();
   const { mode } = useAuth();
 
-  return <SafetyCentre mode={mode} onBack={() => router.back()} />;
+  return <SafetyCentre mode={mode} onBack={() => router.back()} onModeration={() => router.push('/profile/moderation')} />;
 }

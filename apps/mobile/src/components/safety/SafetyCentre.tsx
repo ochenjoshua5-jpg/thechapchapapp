@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { BackendMode } from '@/src/backend/types';
@@ -6,8 +7,12 @@ import { Button } from '@/src/components/Button';
 import { ProfileScreenFrame } from '@/src/components/profile/ProfileScreenFrame';
 import { PrivateNote, SectionHeading, SurfaceCard } from '@/src/components/profile/ProfilePrimitives';
 import { SafetyFailure } from '@/src/safety/errors';
-import { safetyRepository } from '@/src/backend/runtime';
+import { moderationRepository, safetyRepository } from '@/src/backend/runtime';
+import type { ModerationRepository } from '@/src/moderation/repository';
 import type { SafetyCentreSnapshot, SafetyRepository, SafetyReportStatus } from '@/src/safety/types';
+
+const configuredEmail = process.env.EXPO_PUBLIC_SAFETY_EMAIL?.trim() ?? '';
+const SAFETY_EMAIL = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(configuredEmail) ? configuredEmail : null;
 
 const STATUS_LABEL: Record<SafetyReportStatus, string> = {
   open: 'Open',
@@ -19,9 +24,12 @@ type SafetyCentreProps = {
   mode: BackendMode;
   repository?: SafetyRepository;
   onBack: () => void;
+  onModeration?: () => void;
+  moderatorRepository?: ModerationRepository | null;
 };
 
-export function SafetyCentre({ mode, repository = safetyRepository, onBack }: SafetyCentreProps) {
+export function SafetyCentre({ mode, repository = safetyRepository, onBack, onModeration, moderatorRepository = moderationRepository }: SafetyCentreProps) {
+  const [isModerator, setIsModerator] = useState(false);
   const [snapshot, setSnapshot] = useState<SafetyCentreSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState<string | null>(null);
@@ -58,6 +66,14 @@ export function SafetyCentre({ mode, repository = safetyRepository, onBack }: Sa
     };
   }, [load]);
 
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    if (moderatorRepository && mode !== 'demo') {
+      void moderatorRepository.amIModerator().then((allowed) => { if (active) setIsModerator(allowed); }).catch(() => { if (active) setIsModerator(false); });
+    }
+    return () => { active = false; setIsModerator(false); };
+  }, [moderatorRepository, mode]));
+
   const unblock = async (userId: string) => {
     if (busyUserId) return;
     setBusyUserId(userId);
@@ -92,16 +108,11 @@ export function SafetyCentre({ mode, repository = safetyRepository, onBack }: Sa
       </View>
 
       <View style={styles.releaseGate}>
-        <Text style={styles.releaseTitle}>Important release information</Text>
-        <Text style={styles.releaseBody}>
-          This prototype has no staffed review schedule and is not an emergency service. No response time is promised.
-          Demo reports are not sent to the safety owner. Public launch requires staffed coverage and reviewed safety procedures.
-        </Text>
-        <Text style={styles.releaseBody}>Designated safety owner: Ochen Joshua</Text>
-        <Text selectable accessibilityLabel="Safety owner email: ochenjoshua5 at gmail dot com" style={styles.releaseBody}>
-          ochenjoshua5@gmail.com
-        </Text>
+        <Text style={styles.releaseTitle}>Need help?</Text>
+        <Text style={styles.releaseBody}>Talk to a trusted adult if something feels wrong. If you are in immediate danger, contact local emergency services. We cannot promise a response time.</Text>
+        {SAFETY_EMAIL ? <Text selectable style={styles.releaseBody}>Contact: {SAFETY_EMAIL}</Text> : <Text style={styles.releaseBody}>A support email has not been configured.</Text>}
       </View>
+      {isModerator && onModeration ? <Button onPress={onModeration} variant="secondary">Open moderation queue</Button> : null}
 
       {mode === 'demo' ? (
         <PrivateNote>Demo reports and blocks are stored on this device only. They are not sent to a moderator or shared with another user.</PrivateNote>

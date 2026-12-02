@@ -38,6 +38,8 @@ import { DemoNotificationsRepository } from '@/src/notifications/demoRepository'
 import { LocalSupabaseNotificationsRepository } from '@/src/notifications/localSupabaseRepository';
 import { DisabledNotificationsRepository } from '@/src/notifications/disabledRepository';
 import type { NotificationsRepository } from '@/src/notifications/types';
+import { SupabaseModerationRepository } from '@/src/moderation/repository';
+import type { ModerationRepository } from '@/src/moderation/repository';
 
 export type RuntimeRepositories = {
   authRepository: AuthRepository;
@@ -49,6 +51,7 @@ export type RuntimeRepositories = {
   safetyRepository: SafetyRepository;
   chatRepository: ChatRepository;
   notificationsRepository: NotificationsRepository;
+  moderationRepository: ModerationRepository | null;
 };
 
 /** Resolve one mode for auth and data, sharing the same Supabase client when local mode is selected. */
@@ -99,6 +102,7 @@ export function createRuntimeRepositories(
       // Chat remains closed for every real/local-Supabase account until a reviewed server policy exists.
       chatRepository: new DisabledChatRepository(),
       notificationsRepository: new LocalSupabaseNotificationsRepository(client),
+      moderationRepository: new SupabaseModerationRepository(client),
     };
   }
 
@@ -122,6 +126,7 @@ export function createRuntimeRepositories(
       safetyRepository: new DemoSafetyRepository(demoStorage),
       chatRepository: new DemoChatRepository(demoStorage, connectionsRepository),
       notificationsRepository: new DemoNotificationsRepository(demoStorage),
+      moderationRepository: null,
     };
   }
 
@@ -135,6 +140,7 @@ export function createRuntimeRepositories(
     safetyRepository: new UnavailableSafetyRepository(),
     chatRepository: new DisabledChatRepository(),
     notificationsRepository: new DisabledNotificationsRepository(),
+    moderationRepository: null,
   };
 }
 
@@ -149,3 +155,4 @@ export const connectionsRepository = runtimeRepositories.connectionsRepository;
 export const safetyRepository = runtimeRepositories.safetyRepository;
 export const chatRepository = runtimeRepositories.chatRepository;
 export const notificationsRepository = runtimeRepositories.notificationsRepository;
+export const moderationRepository = runtimeRepositories.moderationRepository;
