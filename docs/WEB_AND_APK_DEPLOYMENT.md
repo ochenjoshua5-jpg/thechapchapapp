@@ -1,0 +1,7 @@
+# Web and APK deployment notes
+
+Vercel may use the root `vercel.json` to install and export `apps/mobile` to `apps/mobile/dist`. Configure `EXPO_PUBLIC_BACKEND_MODE`, public Supabase URL and anon/publishable key in the hosting project for a hosted build. Never use a service-role or secret key in public variables. Static pages at `/privacy.html` and `/delete-account.html` are drafts, not proof of store compliance: a monitored external deletion-request channel, accurate retention policy and legal review are still required.
+
+For manual Android CI choose `supabase-live` or `demo-preview`. Live builds require `SUPABASE_URL` and `SUPABASE_ANON_KEY` as repository variables or secrets. Push and PR builds default to demo preview. Optionally provide all four secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`; without them the generated debug key is not suitable for upgradeable distribution. Preserve the package ID and original release signing key when upgrading an existing installation. Protect the keystore and passwords; losing them can prevent upgrades. No APK has been signed or device-tested here.
+
+The keep-alive workflow runs on calendar days using `*/5` and can be run manually. GitHub scheduled jobs can be delayed or disabled, Supabase policies can change, and a REST request may not prevent pausing: this is best-effort, not a guarantee. It needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` repository secrets and never a service-role key.

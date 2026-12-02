@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ConnectionFailure } from '@/src/connections/errors';
@@ -72,6 +72,12 @@ async function renderScreen(repository: CommunityConnectionsRepository) {
     </SafeAreaProvider>,
   );
 }
+
+// VirtualizedList schedules a batched cell update after interactions. Let it
+// settle inside React's test boundary before the next test starts.
+afterEach(async () => {
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 100)); });
+});
 
 describe('Mukwanos community connections screen', () => {
   it('defines Mukwanos as accepted community connections and uses non-romantic wording', async () => {

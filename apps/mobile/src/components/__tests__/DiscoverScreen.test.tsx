@@ -75,6 +75,12 @@ const groupTwo: CommunityDiscoveryItem = {
   interestSlugs: ['football'],
 };
 
+// VirtualizedList schedules a batched cell update after interactions. Let it
+// settle inside React's test boundary before the next test starts.
+afterEach(async () => {
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 100)); });
+});
+
 describe('Discover safe community groups', () => {
   it('shows the campus hero, safe group cards, and clearly illustrative campus moments', async () => {
     const repository = new DemoBackendRepository(new MemoryStorage());

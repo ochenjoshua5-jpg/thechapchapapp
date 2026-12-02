@@ -1,0 +1,36 @@
+name: Supabase keep-alive
+on:
+  schedule:
+    - cron: '0 6 */5 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read a public campus row
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SUPABASE_URL" || -z "$SUPABASE_ANON_KEY" ]]; then
+            echo '::error::Set SUPABASE_URL and SUPABASE_ANON_KEY secrets.'; exit 1
+          fi
+          if [[ ! "$SUPABASE_URL" =~ ^https://[a-zA-Z0-9-]+\.supabase\.co/?$ ]]; then
+            echo '::error::SUPABASE_URL must be an HTTPS Supabase project URL.'; exit 1
+          fi
+          node <<'NODE'
+          const key = process.env.SUPABASE_ANON_KEY;
+          let valid = /^sb_publishable_[A-Za-z0-9_-]+$/.test(key);
+          if (!valid) {
+            try { const parts = key.split('.'); valid = parts.length === 3 && JSON.parse(Buffer.from(parts[1], 'base64url').toString()).role === 'anon'; } catch { valid = false; }
+          }
+          if (!valid) { console.error('::error::Use a public anon or publishable key only.'); process.exit(1); }
+          NODE
+          curl --fail --silent --show-error --max-time 20 --output /dev/null \
+            --header "apikey: $SUPABASE_ANON_KEY" \
+            --header "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "${SUPABASE_URL%/}/rest/v1/campuses?select=slug&limit=1"
