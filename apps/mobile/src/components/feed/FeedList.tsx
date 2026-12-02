@@ -1,8 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
+import { FlashList } from '@shopify/flash-list';
 import {
   ActivityIndicator,
-  FlatList,
-  Platform,
   RefreshControl,
   StyleSheet,
   Text,
@@ -129,10 +128,9 @@ export function FeedList({
   );
 
   return (
-    <FlatList
+    <FlashList
       contentContainerStyle={styles.content}
       data={items}
-      initialNumToRender={4}
       keyExtractor={(item) => item.id}
       ListEmptyComponent={isLoading
         ? <FeedLoadingState />
@@ -162,11 +160,9 @@ export function FeedList({
           tintColor={designTokens.verified.colors.primary}
         />
       )}
-      removeClippedSubviews={Platform.OS === 'android'}
       renderItem={({ item }) => renderPost(item)}
       showsVerticalScrollIndicator={false}
       testID={testID}
-      windowSize={5}
     />
   );
 }

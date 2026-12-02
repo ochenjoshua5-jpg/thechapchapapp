@@ -17,12 +17,12 @@ import {
   validatePostComposerDraft,
   type FeedFailure,
   type PostComposerDraft,
-  type ReactionViewState,
-  type VoteViewState,
 } from '@/src/components/feed/types';
 import type { BackendMode } from '@/src/backend/types';
 import type { UgcAuthorSubmission, UgcRepository, CampusFeedItem } from '@/src/ugc/types';
 import { UgcFailure } from '@/src/ugc/errors';
+import { describeFailure } from '@/src/components/feed/feedFailure';
+import { usePostActions } from '@/src/components/feed/usePostActions';
 import { createIdempotencyKey } from '@/src/ugc/idempotency';
 import { getUgcComposerDraftKey } from '@/src/ugc/draftStorage';
 import { backendRepository, safetyRepository, ugcRepository } from '@/src/backend/runtime';
@@ -68,17 +68,6 @@ function initialFeedState(repository: UgcRepository): FeedState {
   };
 }
 
-function describeFailure(error: unknown, scope: FeedFailure['scope'], fallback: string): FeedFailure {
-  if (error instanceof UgcFailure) {
-    return {
-      message: error.message,
-      retryable: error.retryable,
-      offline: error.code === 'BACKEND_UNAVAILABLE',
-      scope,
-    };
-  }
-  return { message: fallback, retryable: true, offline: true, scope };
-}
 
 function requireApprovedPage(page: { items: CampusFeedItem[]; nextCursor: string | null }): CampusFeedItem[] {
   const approvedItems = page.items.filter((item) => item.moderationState === 'approved');
@@ -267,15 +256,13 @@ export function FeedScreen({
   const [lastSubmission, setLastSubmission] = useState<UgcAuthorSubmission | null>(null);
   const [submissionStatusUnavailable, setSubmissionStatusUnavailable] = useState(false);
   const [submissionStatusAttempt, setSubmissionStatusAttempt] = useState(0);
-  const [reactions, setReactions] = useState<Record<string, ReactionViewState>>({});
-  const [votes, setVotes] = useState<Record<string, VoteViewState>>({});
   const [reportTarget, setReportTarget] = useState<SafetyTarget | null>(null);
   const [campusInfoVisible, setCampusInfoVisible] = useState(false);
   const feedRequestSequence = useRef(0);
   const paginationRequestCursor = useRef<string | null>(null);
   const isMounted = useRef(true);
+  const { reactions, votes, setReactions, setVotes, handleReaction, handleVote } = usePostActions(repository, isMounted);
   const submitInFlight = useRef(false);
-  const actionInFlight = useRef(new Set<string>());
   const composerDraftRef = useRef(composerDraft);
   const draftWriteQueue = useRef<Promise<void>>(Promise.resolve());
   const feed = feedState.repository === repository ? feedState : initialFeedState(repository);
@@ -334,7 +321,7 @@ export function FeedScreen({
     setSubmitFailure(null);
     setReactions({});
     setVotes({});
-  }, [repository, userId]);
+  }, [repository, userId, setReactions, setVotes]);
 
   useEffect(() => {
     let active = true;
@@ -600,91 +587,6 @@ export function FeedScreen({
     }
   }, [removeSavedDraft, refreshFeed, repository, writeDraft]);
 
-  const handleReaction = useCallback(async (postId: string) => {
-    const actionKey = `reaction:${postId}`;
-    if (actionInFlight.current.has(actionKey)) return;
-    const current = reactions[postId];
-    if (current?.status === 'saved' || current?.status === 'sending') return;
-    const idempotencyKey = current?.idempotencyKey ?? createIdempotencyKey();
-    actionInFlight.current.add(actionKey);
-    setReactions((items) => ({
-      ...items,
-      [postId]: { idempotencyKey, status: 'sending' },
-    }));
-    try {
-      await repository.reactToPost({ postId, reactionType: 'support', idempotencyKey });
-      if (isMounted.current) {
-        setReactions((items) => ({
-          ...items,
-          [postId]: { idempotencyKey, status: 'saved' },
-        }));
-      }
-    } catch (error) {
-      if (!isMounted.current) return;
-      if (error instanceof UgcFailure && error.code === 'CONFLICT') {
-        setReactions((items) => ({
-          ...items,
-          [postId]: {
-            idempotencyKey,
-            status: 'saved',
-            message: 'A support reaction was already recorded for this post.',
-          },
-        }));
-      } else {
-        const failure = describeFailure(error, 'feed', 'Your reaction could not be saved. You can retry safely.');
-        setReactions((items) => ({
-          ...items,
-          [postId]: { idempotencyKey, status: 'failed', message: failure.message },
-        }));
-      }
-    } finally {
-      actionInFlight.current.delete(actionKey);
-    }
-  }, [reactions, repository]);
-
-  const handleVote = useCallback(async (postId: string, optionId: string) => {
-    const actionKey = `vote:${postId}`;
-    if (actionInFlight.current.has(actionKey)) return;
-    const current = votes[postId];
-    if (current?.status === 'saved' || current?.status === 'sending' || current?.status === 'locked') return;
-    if (current && current.optionId !== optionId) return;
-    const idempotencyKey = current?.idempotencyKey ?? createIdempotencyKey();
-    actionInFlight.current.add(actionKey);
-    setVotes((items) => ({
-      ...items,
-      [postId]: { optionId, idempotencyKey, status: 'sending' },
-    }));
-    try {
-      await repository.voteInPoll({ postId, optionId, idempotencyKey });
-      if (isMounted.current) {
-        setVotes((items) => ({
-          ...items,
-          [postId]: { optionId, idempotencyKey, status: 'saved' },
-        }));
-      }
-    } catch (error) {
-      if (!isMounted.current) return;
-      if (error instanceof UgcFailure && error.code === 'CONFLICT') {
-        setVotes((items) => ({
-          ...items,
-          [postId]: {
-            optionId,
-            idempotencyKey,
-            status: 'locked',
-            message: 'A vote may already be recorded. Poll votes cannot be changed.',
-          },
-        }));
-      } else {
-        const failure = describeFailure(error, 'feed', 'Your vote could not be saved. You can retry the same option safely.');
-        setVotes((items) => ({
-          ...items,
-          [postId]: { optionId, idempotencyKey, status: 'failed', message: failure.message },
-        }));
-      }
-    } finally {
-      actionInFlight.current.delete(actionKey);
-    }
-  }, [repository, votes]);
 
   const startComposer = () => {
     if (!composerDraftLoaded || isSubmitting) return;
@@ -711,7 +613,7 @@ export function FeedScreen({
       <View style={styles.createCard}>
         <View style={styles.createCopy}>
           <Text style={styles.createTitle}>Share a thought</Text>
-          <Text style={styles.createSubtitle}>Text and polls only. New posts stay private while pending.</Text>
+          <Text style={styles.createSubtitle}>{backendMode === 'demo' ? 'Text and polls appear in your local demo.' : 'Text and polls only. New posts stay private while pending.'}</Text>
         </View>
         <Button
           accessibilityLabel="Create a text post or poll"
@@ -800,6 +702,7 @@ export function FeedScreen({
       </View>
 
       <PostComposerSheet
+        isDemo={backendMode === 'demo'}
         campusLabel={campusLabel}
         draft={composerDraft}
         interests={[...DEMO_INTERESTS]}

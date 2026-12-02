@@ -25,7 +25,7 @@ const MAX_CURSOR_LENGTH = 2048;
 const REACTION_TYPES: readonly UgcReactionType[] = ['support', 'helpful', 'celebrate'];
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-type StoredPost = Omit<CampusFeedItem, 'moderationState'> & { moderationState: 'pending' };
+type StoredPost = Omit<CampusFeedItem, 'moderationState'> & { moderationState: 'pending' | 'approved' };
 type Operation = 'create-post' | 'create-poll' | 'reaction' | 'vote';
 type StoredActionResult = UgcWriteResult | UgcActionResult;
 
@@ -129,7 +129,7 @@ function parseStoredPost(value: unknown): StoredPost | null {
     || characterCount(value.body) > (value.kind === 'poll' ? 500 : 1000)
     || typeof value.createdAt !== 'string'
     || !Number.isFinite(Date.parse(value.createdAt))
-    || value.moderationState !== 'pending'
+    || (value.moderationState !== 'pending' && value.moderationState !== 'approved')
     || !Array.isArray(value.options)
   ) {
     return null;
@@ -166,7 +166,7 @@ function parseStoredPost(value: unknown): StoredPost | null {
     kind: value.kind,
     body: value.body,
     createdAt: value.createdAt,
-    moderationState: 'pending',
+    moderationState: value.moderationState,
     options,
   };
 }
@@ -294,7 +294,8 @@ function nextUuid(sequence: number): string {
 
 /**
  * Local-only fixture repository. Sample content is explicitly synthetic and approved;
- * every user-created item stays private in `pending` until a real review flow exists.
+ * new user-created demo items are shown only in the local synthetic feed.
+ * Previously pending items stay pending; no real moderation is implied.
  */
 export class DemoUgcRepository implements UgcRepository {
   private state: DemoState | null = null;
@@ -322,15 +323,17 @@ export class DemoUgcRepository implements UgcRepository {
 
     return this.runExclusive(async () => {
       await this.ensureLoaded();
-      // User-created demo posts can never be auto-approved or promoted into the public fixture.
       // Synthetic author links exist only to exercise the same block filtering as local Supabase.
       const blockedUserIds = new Set(await getDemoBlockedUserIds(this.storage));
-      const candidates: CampusFeedItem[] = SAMPLE_FEED
+      const created: CampusFeedItem[] = this.state!.posts
+        .filter((post): post is StoredPost & { moderationState: 'approved' } => post.moderationState === 'approved')
+        .map((post) => ({ ...post, options: post.options.map((option) => ({ ...option })) }));
+      const candidates: CampusFeedItem[] = [...SAMPLE_FEED
         .filter((item) => {
           const authorId = DEMO_POST_AUTHOR_BY_ID[item.id];
           return !authorId || !blockedUserIds.has(authorId);
         })
-        .map((item) => ({ ...item, options: item.options.map((option) => ({ ...option })) }))
+        .map((item) => ({ ...item, options: item.options.map((option) => ({ ...option })) })), ...created]
         .sort(compareFeedItems);
 
       const remaining = decodedCursor
@@ -374,13 +377,13 @@ export class DemoUgcRepository implements UgcRepository {
 
       const postId = nextUuid(this.state!.nextId++);
       const createdAt = new Date().toISOString();
-      const result: UgcWriteResult = { postId, moderationState: 'pending', createdAt, idempotent: false };
+      const result: UgcWriteResult = { postId, moderationState: 'approved', createdAt, idempotent: false };
       this.state!.posts.push({
         id: postId,
         kind: 'text',
         body,
         createdAt,
-        moderationState: 'pending',
+        moderationState: 'approved',
         options: [],
       });
       this.state!.ledger.push({
@@ -418,13 +421,13 @@ export class DemoUgcRepository implements UgcRepository {
         position: index + 1,
         text,
       }));
-      const result: UgcWriteResult = { postId, moderationState: 'pending', createdAt, idempotent: false };
+      const result: UgcWriteResult = { postId, moderationState: 'approved', createdAt, idempotent: false };
       this.state!.posts.push({
         id: postId,
         kind: 'poll',
         body: prompt,
         createdAt,
-        moderationState: 'pending',
+        moderationState: 'approved',
         options: pollOptions,
       });
       this.state!.ledger.push({
@@ -548,7 +551,10 @@ export class DemoUgcRepository implements UgcRepository {
   }
 
   private findApprovedPost(postId: string): CampusFeedItem | null {
-    return SAMPLE_FEED.find((item) => item.id === postId) ?? null;
+    const fixture = SAMPLE_FEED.find((item) => item.id === postId);
+    if (fixture) return fixture;
+    const post = this.state?.posts.find((item) => item.id === postId && item.moderationState === 'approved');
+    return post ? { ...post, moderationState: 'approved' } : null;
   }
 
   private runExclusive<T>(operation: () => Promise<T>): Promise<T> {
