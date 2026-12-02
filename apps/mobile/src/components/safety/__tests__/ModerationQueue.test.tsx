@@ -33,3 +33,23 @@ it('requires confirmation before sending an audited review decision', async () =
   await waitFor(() => expect(repository.review).toHaveBeenCalledWith(reportId, 'suspend_account'));
   expect(await ui.findByText('No open reports.')).toBeTruthy();
 });
+it('warns when the queue might be truncated instead of presenting it as complete', async () => {
+  const repository = repo(true);
+  repository.listReports.mockResolvedValue(Array.from({ length: 50 }, (_, i) => ({
+    reportId: `report-${i}`, targetType: 'post', category: 'spam', details: null, subjectUserId: null,
+  })));
+  const ui = await screen(repository);
+  expect(await ui.findByText(/Only the first 50 reports are shown/)).toBeTruthy();
+});
+it('clears sensitive queue content when an action fails and requires a fresh access check', async () => {
+  const repository = repo(true);
+  repository.inspect.mockRejectedValueOnce(new Error('access revoked'));
+  repository.amIModerator.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+  const ui = await screen(repository);
+  await fireEvent.press(await ui.findByRole('button', { name: 'Inspect content' }));
+  expect(await ui.findByText(/Refresh to check access/)).toBeTruthy();
+  expect(ui.queryByText('post · spam')).toBeNull();
+  await fireEvent.press(ui.getByRole('button', { name: 'Refresh' }));
+  expect(await ui.findByText('Moderation is not available for this account.')).toBeTruthy();
+  expect(repository.listReports).toHaveBeenCalledTimes(1);
+});

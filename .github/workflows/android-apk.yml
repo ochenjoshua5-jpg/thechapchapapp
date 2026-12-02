@@ -14,6 +14,11 @@ name: Android APK
 on:
   workflow_dispatch:
     inputs:
+      force_unverified_preview:
+        description: "Skip quality/RLS gate for an unverified synthetic demo APK only"
+        required: true
+        type: boolean
+        default: false
       build_profile:
         description: "Standalone APK build profile"
         required: true
@@ -47,6 +52,7 @@ env:
 jobs:
   quality-and-rls:
     name: Quality checks and RLS verification
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.force_unverified_preview && inputs.build_profile == 'demo-preview') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -98,6 +104,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     needs: [quality-and-rls]
+    if: ${{ always() && !cancelled() && (needs.quality-and-rls.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.force_unverified_preview && inputs.build_profile == 'demo-preview' && needs.quality-and-rls.result == 'skipped')) }}
     env:
       # Manual live builds embed only public project configuration. PR/push builds use demo.
       EXPO_PUBLIC_BACKEND_MODE: ${{ inputs.build_profile == 'supabase-live' && 'supabase' || 'demo' }}
@@ -197,7 +204,7 @@ jobs:
           ./gradlew assembleRelease --no-daemon --console=plain --info -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 
       - name: Optionally sign with the release keystore
-        if: github.event_name != 'pull_request'
+        if: ${{ github.event_name != 'pull_request' && !inputs.force_unverified_preview }}
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -224,8 +231,8 @@ jobs:
           "$tools/apksigner" verify "$apk"
 
       - name: Note preview signing for pull requests
-        if: github.event_name == 'pull_request'
-        run: echo '::warning::PR builds do not access release signing secrets and use a debug signing key.'
+        if: ${{ github.event_name == 'pull_request' || inputs.force_unverified_preview }}
+        run: echo '::warning::This preview uses a generated debug signing key and is not reliably upgradeable. Forced previews skip quality and RLS checks; synthetic use only.'
 
       - name: Verify the standalone APK (security and bundle contents)
         run: bash scripts/verify-standalone-apk.sh apps/mobile/android/app/build/outputs/apk/release/app-release.apk
@@ -236,6 +243,7 @@ jobs:
           version="$(node -p "require('./apps/mobile/app.json').expo.version")"
           short_sha="${GITHUB_SHA:0:7}"
           build_profile="${{ inputs.build_profile || 'demo-preview' }}"
+          if [[ "${{ inputs.force_unverified_preview }}" == "true" ]]; then build_profile="UNVERIFIED-synthetic-preview"; fi
           apk_name="ChapChap-v${version}-${build_profile}-${short_sha}.apk"
           cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "${apk_name}"
           echo "apk_name=${apk_name}" >> "$GITHUB_OUTPUT"

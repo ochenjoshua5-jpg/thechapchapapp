@@ -1,5 +1,7 @@
 # ChapChap — Safeguarding Operations & Moderation Framework
 
+> **Historical draft, not an active operating agreement.** No staff, school, schedules, emergency contacts or legal approvals have been verified. Some statements below describe proposed arrangements or features, not confirmed capability or coverage. Use `PILOT_SAFETY_RELEASE_EVIDENCE.md` for current gaps; do not rely on this document as proof of a staffed service.
+
 **Product:** ChapChap — school-community pilot for Naalya Schools (Bweyogerene, Namugongo, Lugazi).
 **Audience:** Students aged 13–19 (teen-safe, non-romantic community mode).
 **Status:** Documentation only. Real-user chat remains OFF. No code changes accompany this document; `git diff --check` passed; no code tests were rerun for this documentation-only update.
