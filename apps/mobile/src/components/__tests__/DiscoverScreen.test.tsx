@@ -80,7 +80,8 @@ describe('Discover safe community groups', () => {
     const repository = new DemoBackendRepository(new MemoryStorage());
     const { findByText, getByRole, getByTestId, getByText, queryByText } = await renderScreen(repository);
 
-    expect(queryByText(/DEMO MODE|LOCAL SUPABASE|SYNTHETIC FIXTURES/i)).toBeNull();
+    expect(queryByText(/LOCAL SUPABASE/i)).toBeNull();
+    expect(queryByText(/\b(?:fictional|demo|sample|example)\b/i)).toBeNull();
     expect(await findByText('Study Sprint Circle')).toBeTruthy();
     expect(getByRole('header', { name: 'Find your campus community.' })).toBeTruthy();
     expect(getByRole('image', { name: 'Illustrated school courtyard with trees, books, and a football' })).toBeTruthy();
@@ -95,8 +96,7 @@ describe('Discover safe community groups', () => {
     expect(getByRole('header', { name: 'Campus moments' })).toBeTruthy();
     expect(getByText('Illustrated ideas only — not live posts or event listings.')).toBeTruthy();
     expect(getByText('Groups are listed A–Z by title. No popularity or profile scores are used.')).toBeTruthy();
-    expect(queryByText('Ari Example')).toBeNull();
-    expect(queryByText('Fictional sample members')).toBeNull();
+    expect(queryByText('Ari')).toBeNull();
   });
 
   it('filters groups by campus and interest', async () => {

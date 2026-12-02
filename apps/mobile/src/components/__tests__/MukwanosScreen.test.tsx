@@ -15,7 +15,7 @@ const createdAt = '2026-11-29T12:00:00.000Z';
 
 const initialSnapshot: CommunityConnectionSnapshot = {
   accepted: [],
-  incoming: [{ requestId, userId: ariId, displayName: 'Ari Example', createdAt }],
+  incoming: [{ requestId, userId: ariId, displayName: 'Ari', createdAt }],
   outgoing: [],
   candidates: [{ userId: kitoId, displayName: 'Kito' }],
 };
@@ -82,37 +82,38 @@ describe('Mukwanos community connections screen', () => {
     expect(await findByRole('header', { name: 'Your Mukwanos' })).toBeTruthy();
     expect(await findByText('No Mukwanos yet')).toBeTruthy();
     expect(await findByRole('header', { name: 'Requests to you' })).toBeTruthy();
-    expect(await findByRole('button', { name: 'Accept community request from Ari Example' })).toBeTruthy();
-    expect(await findByRole('button', { name: 'Decline community request from Ari Example' })).toBeTruthy();
+    expect(await findByRole('button', { name: 'Accept community request from Ari' })).toBeTruthy();
+    expect(await findByRole('button', { name: 'Decline community request from Ari' })).toBeTruthy();
     expect(await findByRole('button', { name: 'Send community request to Kito' })).toBeTruthy();
     expect(queryByText(/dating|romantic|match/i)).toBeNull();
     expect(queryByText(/last message|online now|active now/i)).toBeNull();
+    expect(queryByText(/\b(?:fictional|demo|sample|example)\b/i)).toBeNull();
   });
 
   it('accepts a received request and moves the person into the Mukwanos list', async () => {
     const { repository, acceptRequest, getConnections } = makeRepository();
     const { findByText, findByRole, queryByRole } = await renderScreen(repository);
-    const acceptButton = await findByRole('button', { name: 'Accept community request from Ari Example' });
+    const acceptButton = await findByRole('button', { name: 'Accept community request from Ari' });
 
     await fireEvent.press(acceptButton);
 
     expect(acceptRequest).toHaveBeenCalledWith(expect.objectContaining({ requestId }));
     expect(await findByText('Community request accepted.')).toBeTruthy();
     expect(await findByText('Accepted community connection')).toBeTruthy();
-    expect(queryByRole('button', { name: 'Accept community request from Ari Example' })).toBeNull();
+    expect(queryByRole('button', { name: 'Accept community request from Ari' })).toBeNull();
     expect(getConnections).toHaveBeenCalledTimes(2);
   });
 
   it('declines an incoming request without adding it to the accepted list', async () => {
     const { repository, rejectRequest } = makeRepository();
     const { findByText, findByRole, queryByText } = await renderScreen(repository);
-    const declineButton = await findByRole('button', { name: 'Decline community request from Ari Example' });
+    const declineButton = await findByRole('button', { name: 'Decline community request from Ari' });
 
     await fireEvent.press(declineButton);
 
     expect(rejectRequest).toHaveBeenCalledWith(expect.objectContaining({ requestId }));
     expect(await findByText('Community request declined.')).toBeTruthy();
-    expect(queryByText('Ari Example')).toBeNull();
+    expect(queryByText('Ari')).toBeNull();
     expect(await findByText('No Mukwanos yet')).toBeTruthy();
   });
 
@@ -154,7 +155,7 @@ describe('Mukwanos community connections screen', () => {
     expect(await findByText('Connections could not be loaded')).toBeTruthy();
     expect(queryByText('No Mukwanos yet')).toBeNull();
     await fireEvent.press(await findByRole('button', { name: 'Retry connections' }));
-    expect(await findByText('Ari Example')).toBeTruthy();
+    expect(await findByText('Ari')).toBeTruthy();
     expect(attempt).toBe(2);
   });
 

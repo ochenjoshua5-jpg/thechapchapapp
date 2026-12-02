@@ -27,7 +27,7 @@ describe('native app data storage integration', () => {
     const runtime = createRuntimeRepositories(environment, secure, appDataStorage);
     await runtime.authRepository.signInWithDemo();
     const incoming = (await runtime.connectionsRepository.getConnections()).incoming;
-    const ari = incoming.find((entry) => entry.displayName === 'Ari Example');
+    const ari = incoming.find((entry) => entry.displayName === 'Ari');
     if (!ari) throw new Error('missing synthetic connection');
     await runtime.connectionsRepository.acceptRequest({ requestId: ari.requestId, idempotencyKey: id(1) });
     for (let i = 0; i < 30; i++) {

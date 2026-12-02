@@ -39,7 +39,7 @@ function makeOnboardingRepository(): OnboardingRepository {
       campusSlug: 'bweyogerere',
       consentState: 'accepted',
       consentVersion: 'chapchap-onboarding-notice-v1',
-      displayName: 'Ayo Demo',
+      displayName: 'Ayo',
       bio: null,
       interestSlugs: ['music'],
     }),
@@ -55,7 +55,7 @@ describe('local demo profile repository', () => {
     const repository = new DemoProfileRepository(storage, makeOnboardingRepository());
 
     await expect(repository.getMyProfile()).resolves.toMatchObject({
-      displayName: 'Ayo Demo',
+      displayName: 'Ayo',
       campusSlug: 'bweyogerere',
       profileVisibility: 'restricted',
       showCampus: false,

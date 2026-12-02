@@ -91,13 +91,13 @@ select ok(
 select lives_ok(
   $$select public.save_my_onboarding_step(
     'interests',
-    '{"display_name":"Ayo Demo","pronouns":"they-them","bio":"A synthetic test profile."}'::jsonb
+    '{"display_name":"Ayo","pronouns":"they-them","bio":"A community profile."}'::jsonb
   )$$,
   'owner may save only allow-listed, validated profile fields'
 );
 select is(
   (select display_name from public.profiles),
-  'Ayo Demo',
+  'Ayo',
   'display name is persisted after trimming and validation'
 );
 select is(
@@ -107,7 +107,7 @@ select is(
 );
 select is(
   (select bio from public.profiles),
-  'A synthetic test profile.',
+  'A community profile.',
   'short bio is persisted'
 );
 

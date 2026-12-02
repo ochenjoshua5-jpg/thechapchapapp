@@ -61,7 +61,7 @@ describe('auth runtime configuration', () => {
     });
 
     expect(configuration.mode).toBe('demo');
-    expect(configuration.configurationNotice).toContain('Falling back to offline synthetic demo data');
+    expect(configuration.configurationNotice).toContain('The app is using the offline guest session and catalogue');
   });
 
   it('does not activate demo mode in a release build even when explicitly requested', () => {

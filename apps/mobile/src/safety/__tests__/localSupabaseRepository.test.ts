@@ -11,7 +11,7 @@ function makeClient(data: unknown, error: unknown = null) {
 const profileTarget = {
   type: 'profile' as const,
   id: '00000000-0000-4000-8000-000000000005',
-  label: 'Ari Example',
+  label: 'Ari',
 };
 
 describe('local Supabase Safety Centre repository', () => {
@@ -27,7 +27,7 @@ describe('local Supabase Safety Centre repository', () => {
       }],
       blockedUsers: [{
         userId: '00000000-0000-4000-8000-000000000005',
-        displayName: 'Ari Example',
+        displayName: 'Ari',
         createdAt: '2026-11-29T10:00:00.000Z',
         reporterUserId: 'must-not-be-projected',
       }],
@@ -43,7 +43,7 @@ describe('local Supabase Safety Centre repository', () => {
         createdAt: '2026-11-29T10:00:00.000Z',
         updatedAt: '2026-11-29T10:00:00.000Z',
       }],
-      blockedUsers: [{ userId: '00000000-0000-4000-8000-000000000005', displayName: 'Ari Example' }],
+      blockedUsers: [{ userId: '00000000-0000-4000-8000-000000000005', displayName: 'Ari' }],
     });
     expect(JSON.stringify(snapshot)).not.toMatch(/must-not-be-projected|details|reporterUserId/i);
   });

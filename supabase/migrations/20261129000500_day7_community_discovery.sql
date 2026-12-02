@@ -86,7 +86,7 @@ create policy user_blocks_owner_can_delete
   on public.user_blocks for delete to authenticated
   using ((select auth.uid()) = blocker_user_id);
 
--- These local synthetic groups use the same safe DTO as the offline fixture.
+-- These curated groups use the discovery DTO consumed by the mobile client.
 insert into public.interest_groups (
   id, title, summary, campus_slug, interest_slugs, moderation_status
 ) values

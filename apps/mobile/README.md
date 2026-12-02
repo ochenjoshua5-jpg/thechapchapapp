@@ -5,13 +5,13 @@ Expo Router + React Native + TypeScript. This remains a local prototype, not a p
 ## Included
 
 - **Offline-first data boundary:** screens use a typed `BackendRepository` with `demo`, optional `local-supabase`, and a fail-closed `unavailable` configuration state. One runtime selection drives both data and auth modes.
-- **Deterministic demo catalogue:** synthetic campus options for Bweyogerere, Namugongo, and Lugazi; generic interests and groups; and explicitly fictional sample-member cards. A campus filter is stored only on the device. No real student records are used.
-- **Visible demo state:** every `AppShell` screen shows a `DEMO MODE · SYNTHETIC FIXTURES` banner. Discover labels made-up people as fictional; the demo repository makes no Supabase/fetch calls.
-- **Optional local Supabase:** typed queries read a small versioned catalogue only. Static catalogue tables are RLS-enabled/read-only to `anon` and `authenticated`; synthetic members are separate from auth users and private `profiles`.
+- **Community catalogue:** campus options for Bweyogerere, Namugongo, and Lugazi; interests, groups, and a community directory. Directory rows are static catalogue records, separate from authenticated accounts and private profiles; they do not verify student or school identity. The selected campus filter is stored only on the device.
+- **Offline guest access:** the entry option says “Continue as guest”; the bundled repository makes no Supabase or fetch calls. Community directory entries are not authenticated or school-verified accounts.
+- **Optional local Supabase:** campus and interest options are read from versioned catalogue tables; curated groups come from the filtered `discover_community` RPC. Catalogue reads are RLS-enabled and read-only to `anon` and `authenticated`; community directory entries are separate from auth users and private `profiles`.
 - **WelcomeFlow**, **AuthMethodPicker**, **SignIn**, and **SignUp** routes follow the supplied screenshot hierarchy. Phone/SMS OTP and school verification are not implemented.
-- **Local-only auth:** local Supabase email/password is available only with a local URL and public anon/publishable key; otherwise the synthetic fixture is used in development or an explicitly opted-in preview build. Hosted Supabase URLs and service-role/secret keys are rejected.
+- **Local-only auth:** local Supabase email/password is available only with a local URL and public anon/publishable key; otherwise the offline guest session is available in development or an explicitly opted-in preview build. Hosted Supabase URLs and service-role/secret keys are rejected.
 - **Session lifecycle:** native Supabase sessions use Expo SecureStore. The browser preview refuses Supabase endpoints and stores the development fixture marker in localStorage. Supabase refresh pauses in the background and resumes on foreground. Sign-out clears the local session and local account data.
-- **Route and profile boundary:** signed-out tabs are redirected, and the minimal `profiles.user_id` read relies on owner-only RLS. Profile/auth data remains separate from the demo catalogue.
+- **Route and profile boundary:** signed-out tabs are redirected, and the minimal `profiles.user_id` read relies on owner-only RLS. Profile/auth data remains separate from the community directory catalogue.
 - Accessible loading, validation, bad-credential, offline/retry, empty, and backend-unavailable states. Raw provider/SQL error text is not displayed or logged.
 
 ## Run the offline demo
@@ -25,11 +25,11 @@ npm run check
 EXPO_PUBLIC_BACKEND_MODE=demo npm run web -- --host lan
 ```
 
-Install JavaScript dependencies once; after that, the demo data and synthetic fixture account require no internet or Supabase service at runtime. Use **Continue as synthetic demo account**, then open **My Space** to sign out. Relaunching the development app restores the local fixture session and campus filter until sign-out. An Expo development preview still serves its bundle from the local development computer; no external backend is called.
+Install JavaScript dependencies once; after that, the offline catalogue and guest session require no internet or Supabase service at runtime. Use **Continue as guest**, then open **My Space** to sign out. Relaunching the development app restores the local guest session and campus filter until sign-out. An Expo development preview still serves its bundle from the local development computer; no external backend is called.
 
-For a dedicated offline release preview, set both `EXPO_PUBLIC_BACKEND_MODE=demo` and `EXPO_PUBLIC_ALLOW_PREVIEW_DEMO=true` at bundle time. The banner remains visible and all fixtures are synthetic. Without the explicit preview flag, a release bundle requesting demo fails closed. Never use that flag for a production build; Expo public environment values are embedded in the bundle, not secrets.
+For a dedicated offline release preview, set both `EXPO_PUBLIC_BACKEND_MODE=demo` and `EXPO_PUBLIC_ALLOW_PREVIEW_DEMO=true` at bundle time. The local guest session and catalogue remain preview data, not authenticated or verified user records. Without the explicit preview flag, a release bundle requesting demo fails closed. Never use that flag for a production build; Expo public environment values are embedded in the bundle, not secrets.
 
-Native session credentials and the demo session marker use SecureStore. Larger non-secret local state uses AsyncStorage 2.2.0 (the version bundled in Expo SDK 58's compatibility manifest), with localStorage on web. AsyncStorage is persistent but **not encrypted**: use synthetic data only in demo/preview builds. Sign-out and demo account deletion remove local account state, including drafts. This does not migrate data from earlier SecureStore-based demo installs.
+Native session credentials and the guest-session marker use SecureStore. Larger non-secret local state uses AsyncStorage 2.2.0 (the version bundled in Expo SDK 58's compatibility manifest), with localStorage on web. AsyncStorage is persistent but **not encrypted**: use non-sensitive fixture data only in development/preview builds. Sign-out and guest-account deletion remove local account state, including drafts. This does not migrate data from earlier SecureStore-based development installs.
 
 ## Android native preview configuration
 
@@ -56,9 +56,9 @@ To use local Supabase from a native development build, switch to `EXPO_PUBLIC_BA
 - Android emulator: local Supabase is normally reachable at `http://10.0.2.2:54321`.
 - Physical Android device: use the development computer's private LAN IP, not `localhost`.
 - Browser builds reject all Supabase endpoints because this preview has no backend proxy; browser code never calls a local/private backend directly.
-- If local Supabase is requested but unavailable in a development build, the app falls back to demo fixtures with a visible configuration notice. Demo mode remains the recommended no-network path.
+- If local Supabase is requested but unavailable in a development build, the app falls back to the offline catalogue and guest session. The no-network mode is the recommended local preview path.
 
-Local account creation is gated by default. Only after confirming the local auth configuration is suitable for synthetic testing, set `EXPO_PUBLIC_LOCAL_SIGNUP_ENABLED=true` in the ignored development `.env`. The checked-in local Supabase config disables email confirmation and phone signup for the local stack only; this is not a production auth bypass and does not implement custom OTP. Real-user signup, paid email/SMS delivery, and production verification remain out of scope.
+Local account creation is gated by default. Only after confirming the local auth configuration is suitable for isolated testing, set `EXPO_PUBLIC_LOCAL_SIGNUP_ENABLED=true` in the ignored development `.env`. The checked-in local Supabase config disables email confirmation and phone signup for the local stack only; this is not a production auth bypass and does not implement custom OTP. Real-user signup, paid email/SMS delivery, and production verification remain out of scope.
 
 Database tests are in `supabase/tests/database/`. `day3_catalog_readonly.test.sql` checks catalog reads and anonymous write denial. `profiles_owner_rls.test.sql` covers anonymous denial, owner read, and a second authenticated user's denied cross-read. They require a running local Supabase/Postgres stack and have **not** been executed in this sandbox.
 
@@ -67,7 +67,7 @@ Database tests are in `supabase/tests/database/`. `day3_catalog_readonly.test.sq
 - `/` — WelcomeFlow and session resume gate
 - `/auth/method` — email/password, disabled phone/SMS, development fixture, sign-up gate
 - `/auth/sign-in`, `/auth/sign-up` — local Supabase forms
-- `/(tabs)` — Home, Discover (sample groups/members), Mukwanos, Chats, My Space; protected by the auth session gate
+- `/(tabs)` — Home, Discover (community groups and directory), Mukwanos, Chats, My Space; protected by the auth session gate
 
 Run checks from `apps/mobile/`:
 
@@ -83,7 +83,7 @@ The export is a bundle check; interactive demo auth is gated by `__DEV__` unless
 
 ## Day 14 clean setup and current validation
 
-On 2026-11-29, the documented clean setup was followed with `cp .env.example .env` and `npm ci --no-audit --no-fund` (1,234 packages installed). `npm run check` passed: TypeScript and ESLint passed, with 42 Jest suites / 220 tests passing. `EXPO_PUBLIC_BACKEND_MODE=demo npx expo export --platform web` passed. The local web development preview also started on port 8081 without cloud login; it is a development preview, not an Android build or end-to-end browser result.
+On 2026-11-29, the documented clean setup was followed with `cp .env.example .env` and `npm ci --no-audit --no-fund` (1,234 packages installed). After the catalogue/name cleanup, `npm run check` passed: TypeScript, ESLint, and 43 Jest suites / 230 tests passed. Jest emitted non-fatal React `act(...)` warnings in component tests. `EXPO_PUBLIC_BACKEND_MODE=demo npx expo export --platform web` passed in the earlier Day 14 check. The local web development preview also started on port 8081 without cloud login; it is a development preview, not an Android build or end-to-end browser result.
 
 Supabase CLI 3.4.0 reports `supabase/config.toml` valid. `npx --yes supabase@3.4.0 start` is blocked because Docker and Podman are absent. No local database reset, migration execution, pgTAP/RLS test, or SQL allow/deny test ran; database access control remains unverified. No JDK/Android SDK/ADB/Gradle/device was available, so no APK or Android/Expo Go test was produced. Component tests cover small-width layout, offline/retry states, image-error fallbacks, accessibility roles/labels, and reduced motion, but hardware viewport, keyboard, screen-reader, and full click-through checks remain unverified.
 
@@ -91,9 +91,9 @@ The fresh npm audit reported 11 moderate advisories in the full dependency tree 
 
 ## Scope and security notes
 
-- ChapChap PRD v3 remains unlocated. The Day 3 fictional-member display names and campus/group catalogue are synthetic content explicitly scoped to demo cards; they are not real student records or new auth/profile fields. No school domain, student verification, age/consent, phone, or private profile field was inferred.
+- ChapChap PRD v3 remains unlocated. The Day 3 community-member directory and campus/group catalogue are static catalogue entries, separate from auth/profile records; they do not verify student identity. No school domain, student verification, age/consent, phone, or private profile field was inferred.
 - The screenshots contain phone/SMS and school-verification concepts. Those are intentionally not implemented: no paid SMS, fake OTP, email sender, verification badge, or claim that an account is a student.
 - `AuthSession` exposes only an internal user ID and a demo flag. The private `profiles` row contains the owner ID plus the allow-listed campus/onboarding/consent, display name, optional pronouns/bio, interests, visibility/preferences, and timestamps. The schema adds no email, phone, DOB, guardian contact, home address, photo URL, or coordinates; profile RLS and RPC authorization are statically defined but were not database-tested on Day 14.
-- `.env`/local Supabase env files and local/private seed files are ignored. The demo catalogue contains synthetic examples only. Do not log passwords, session tokens, email addresses, service-role keys, SQL/provider errors, or private profile data.
+- `.env`/local Supabase env files and local/private seed files are ignored. The offline catalogue is migration-managed and separate from account/profile records. Do not log passwords, session tokens, email addresses, service-role keys, SQL/provider errors, or private profile data.
 - The Day 14 dependency audit found 11 moderate advisories in the full tree and 3 moderate in the production-only tree; no high/critical advisory was listed. npm's forced fix suggestion would downgrade Expo to 52.0.49, incompatible with this Expo 58 app, and was not applied. See [`docs/DAY14_STABILIZATION.md`](../../docs/DAY14_STABILIZATION.md) for the exact report and all limits.
 - Day 14 had no Android SDK/JDK, ADB, Gradle, Docker, Podman, PostgreSQL client, browser automation binary, or physical device. No local database reset, pgTAP/RLS execution, APK, Expo Go, or device accessibility test was completed. These remain validation blockers; do not treat the prototype as production-ready or store-approved.

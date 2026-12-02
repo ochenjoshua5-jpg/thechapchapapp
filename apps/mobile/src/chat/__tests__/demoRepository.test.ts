@@ -43,7 +43,7 @@ async function createAcceptedAriFixture(storage: MemoryStorage) {
   await storage.setItem(DEMO_SESSION_KEY, DEMO_USER_ID);
   const connections = new DemoConnectionsRepository(storage);
   const snapshot = await connections.getConnections();
-  const ariRequest = snapshot.incoming.find((entry) => entry.displayName === 'Ari Example');
+  const ariRequest = snapshot.incoming.find((entry) => entry.displayName === 'Ari');
   if (!ariRequest) throw new Error('Expected the seeded Ari connection request');
   await connections.acceptRequest({ requestId: ariRequest.requestId, idempotencyKey: IDEMPOTENCY_KEY });
   return { connections, repository: new DemoChatRepository(storage, connections) };
@@ -67,7 +67,7 @@ describe('demo chat repository', () => {
     expect(await repository.listConversations()).toEqual([]);
 
     const snapshot = await connections.getConnections();
-    const ariRequest = snapshot.incoming.find((entry) => entry.displayName === 'Ari Example');
+    const ariRequest = snapshot.incoming.find((entry) => entry.displayName === 'Ari');
     expect(ariRequest).toBeDefined();
     await connections.acceptRequest({ requestId: ariRequest!.requestId, idempotencyKey: IDEMPOTENCY_KEY });
 
@@ -92,7 +92,7 @@ describe('demo chat repository', () => {
 
     const safety = new DemoSafetyRepository(storage);
     const ariUserId = DEMO_CHAT_FIXTURES[0]!.peerUserId;
-    await safety.blockTarget({ type: 'profile', id: ariUserId, label: 'Ari Example' });
+    await safety.blockTarget({ type: 'profile', id: ariUserId, label: 'Ari' });
 
     expect(await repository.listConversations()).toEqual([]);
     await expectFailureCode(repository.getConversation(ARI_CONVERSATION_ID), 'FORBIDDEN');

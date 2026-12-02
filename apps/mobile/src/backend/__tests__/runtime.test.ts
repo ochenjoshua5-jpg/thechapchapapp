@@ -79,7 +79,7 @@ describe('shared backend runtime selection', () => {
     expect(repositories.profileRepository.mode).toBe('demo');
     expect(repositories.chatRepository).toBeInstanceOf(DemoChatRepository);
     expect(repositories.notificationsRepository).toBeInstanceOf(DemoNotificationsRepository);
-    expect(repositories.backendRepository.configurationNotice).toContain('Falling back to offline synthetic demo data');
+    expect(repositories.backendRepository.configurationNotice).toContain('The app is using the offline guest session and catalogue');
   });
 
   it('keeps chat and notifications disabled when local Supabase is configured', () => {

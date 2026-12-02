@@ -185,7 +185,7 @@ export function resolveAuthConfiguration(environment: AuthEnvironment): AuthConf
   }
 
   const localModeNotice = requestedMode === 'local-supabase'
-    ? 'Local Supabase was requested but is not configured with a reachable local URL and public key. Falling back to offline synthetic demo data.'
+    ? 'Local Supabase was requested but is not configured with a reachable local URL and public key. The app is using the offline guest session and catalogue.'
     : rejectedSupabaseNotice;
 
   if (fixtureEnabled) {

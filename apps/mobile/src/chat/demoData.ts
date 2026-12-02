@@ -16,12 +16,12 @@ const ariUserId = DEMO_SAFETY_PEOPLE[0].userId;
 const kitoUserId = DEMO_SAFETY_PEOPLE[1].userId;
 const niaUserId = DEMO_SAFETY_PEOPLE[2].userId;
 
-/** Fictional conversations only. A fixture is visible only after its Mukwano is accepted. */
+/** Local conversations are visible only after the related Mukwano is accepted. */
 export const DEMO_CHAT_FIXTURES: readonly DemoChatFixture[] = [
   {
     conversationId: '00000000-0000-4000-8000-000013000001',
     peerUserId: ariUserId,
-    displayName: 'Ari Example',
+    displayName: 'Ari',
     campusLabel: 'Bweyogerere',
     memberUserIds: [DEMO_USER_ID, ariUserId],
     connectionStatus: 'accepted',
