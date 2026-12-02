@@ -57,6 +57,16 @@ describe('private in-app notification screen', () => {
     expect(repository.markAllRead).not.toHaveBeenCalled();
   });
 
+  it('opens a live notification after marking it read', async () => {
+    const notice = { ...demoNotifications[0]!, targetRoute: 'mukwanos' as const };
+    const repository = makeMockRepository('supabase', [notice]);
+    const onOpenNotification = jest.fn();
+    const view = await renderSafe(<NotificationsScreen isDemoSession={false} mode="supabase" onBack={jest.fn()} onOpenNotification={onOpenNotification} repository={repository} />);
+    await fireEvent.press(await view.findByTestId(`notice-${notice.id}`));
+    await waitFor(() => expect(onOpenNotification).toHaveBeenCalledWith(notice));
+    expect(repository.markRead).toHaveBeenCalledWith(notice.id);
+  });
+
   it('keeps real-account notices closed and does not call the disabled notification adapter', async () => {
     const repository = makeMockRepository('disabled', []);
     const { findByRole, findByText } = await renderSafe(

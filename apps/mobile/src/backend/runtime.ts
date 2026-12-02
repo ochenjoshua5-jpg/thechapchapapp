@@ -35,6 +35,7 @@ import { DemoChatRepository } from '@/src/chat/demoRepository';
 import { DisabledChatRepository } from '@/src/chat/disabledRepository';
 import type { ChatRepository } from '@/src/chat/types';
 import { DemoNotificationsRepository } from '@/src/notifications/demoRepository';
+import { LocalSupabaseNotificationsRepository } from '@/src/notifications/localSupabaseRepository';
 import { DisabledNotificationsRepository } from '@/src/notifications/disabledRepository';
 import type { NotificationsRepository } from '@/src/notifications/types';
 
@@ -97,7 +98,7 @@ export function createRuntimeRepositories(
       safetyRepository: new LocalSupabaseSafetyRepository(client),
       // Chat remains closed for every real/local-Supabase account until a reviewed server policy exists.
       chatRepository: new DisabledChatRepository(),
-      notificationsRepository: new DisabledNotificationsRepository(),
+      notificationsRepository: new LocalSupabaseNotificationsRepository(client),
     };
   }
 
