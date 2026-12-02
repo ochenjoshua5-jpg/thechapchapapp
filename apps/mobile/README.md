@@ -31,6 +31,14 @@ For a dedicated offline release preview, set both `EXPO_PUBLIC_BACKEND_MODE=demo
 
 Native session credentials and the demo session marker use SecureStore. Larger non-secret local state uses AsyncStorage 2.2.0 (the version bundled in Expo SDK 58's compatibility manifest), with localStorage on web. AsyncStorage is persistent but **not encrypted**: use synthetic data only in demo/preview builds. Sign-out and demo account deletion remove local account state, including drafts. This does not migrate data from earlier SecureStore-based demo installs.
 
+## Static web and Android build profiles
+
+`EXPO_PUBLIC_BACKEND_MODE=demo npx expo export --platform web` writes static files to `dist/`, suitable for static hosting such as Vercel. The export alone does not enable interactive demo authentication in a release bundle: for a synthetic-only preview, also set `EXPO_PUBLIC_ALLOW_PREVIEW_DEMO=true` at export time. For GitHub Pages under a repository subpath, configure and test Expo Router's `experiments.baseUrl` for that path before deployment. Hosting availability and free-tier limits depend on the provider.
+
+`eas.json` includes `preview` (standalone synthetic demo APK) and `production` (AAB) profiles. These are build configurations, not evidence of a built or production-ready app. EAS cloud builds are optional and subject to provider quotas; the existing GitHub Actions workflow builds a standalone demo APK without EAS cloud. Local Android builds require the Android SDK/JDK and appropriate signing; a production AAB needs owner-controlled signing and release approvals. The production profile does not opt into demo fixtures and the app is not ready for real users.
+
+The configured ID remains `ug.chapchap.preview` to avoid breaking updates to existing preview installs. `ug.chapchap.app` is a proposed final ID, not an ownership or availability claim; confirm Play Console ownership, signing and migration consequences before changing `app.json`. A different application ID installs as a separate app, not an update.
+
 ## Android native preview configuration
 
 The preview application ID is `ug.chapchap.preview`, with Android version code 1 and adaptive icon assets. The SDK 58 prebuild handles Android edge-to-edge automatically; the removed `android.edgeToEdgeEnabled` option must not be added. The status bar defaults to dark icons on the light app background, while the dark auth screen selects light icons. Native soft input is configured to resize, and chat hides the tab bar while the keyboard is open. Location, camera, contacts, microphone, and media/storage permissions are explicitly blocked from manifest merges for this pilot.

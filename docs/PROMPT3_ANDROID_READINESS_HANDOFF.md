@@ -1,5 +1,7 @@
 # Prompt 3: Android and real-user readiness handoff
 
+> Historical handoff: the unused release shell and its inspection script have since been removed. Results below describe the earlier state only.
+
 **Review date:** 1 December 2026. **Source:** commit `51b63e638b5f88b124d5b664e434c48ac8d09eb2`; working tree was clean before this documentation change. Prompt 1 and Prompt 2 handoffs were read. The owner requested a full improved APK via GitHub, then explicitly chose **not** to use a synthetic preview and to wait for the real app. No new build, publication, deployment, user invitation or remote project operation was started in this session.
 
 ## Decisions

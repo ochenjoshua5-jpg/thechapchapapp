@@ -2,10 +2,12 @@
 
 ChapChap, a school community app prototype for Naalya Schools. It uses synthetic demo data by default; it is not a production-ready student app.
 
-- [14-day, zero-cost build playbook (plain text)](CHAPCHAP_14_DAY_ZERO_COST_BUILD_PLAYBOOK.txt)
-- [Prompt-improver agent prompt (plain text)](CHAPCHAP_PROMPT_UPGRADER_AGENT_PROMPT.txt)
-- [One-week, 35-hour build playbook (plain text)](CHAPCHAP_ONE_WEEK_BUILD_PLAYBOOK.txt)
-- [One-week, 35-hour build playbook (Markdown)](CHAPCHAP_ONE_WEEK_BUILD_PLAYBOOK.md)
+- [14-day, zero-cost build playbook (plain text)](docs/archive/CHAPCHAP_14_DAY_ZERO_COST_BUILD_PLAYBOOK.txt)
+- [Prompt-improver agent prompt (plain text)](docs/archive/CHAPCHAP_PROMPT_UPGRADER_AGENT_PROMPT.txt)
+- [One-week, 35-hour build playbook (plain text)](docs/archive/CHAPCHAP_ONE_WEEK_BUILD_PLAYBOOK.txt)
+- [One-week, 35-hour build playbook (Markdown)](docs/archive/CHAPCHAP_ONE_WEEK_BUILD_PLAYBOOK.md)
+
+Historical root playbooks are preserved in [docs/archive](docs/archive/).
 
 ## Day 14 stabilization handoff
 
