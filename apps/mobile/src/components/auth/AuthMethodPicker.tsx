@@ -56,7 +56,7 @@ export function AuthMethodPicker() {
         </View>
         <View style={styles.methodCopy}>
           <Text style={styles.methodTitle}>Email and password</Text>
-          <Text style={styles.methodSubtitle}>{canUseEmail ? 'Connect to your Supabase account' : 'Available when Supabase is configured'}</Text>
+          <Text style={styles.methodSubtitle}>{canUseEmail ? 'Sign in with your email and password' : 'Available when Supabase is configured'}</Text>
         </View>
         <ArrowRight color={canUseEmail ? designTokens.verified.colors.primary : '#B8B5C2'} size={20} />
       </Pressable>

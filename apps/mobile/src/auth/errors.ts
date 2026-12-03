@@ -16,6 +16,8 @@ const safeMessages: Record<AuthErrorCode, string> = {
   CONFIRMATION_REQUIRED: 'If confirmation is required, check your email, then sign in.',
   BACKEND_UNAVAILABLE: 'Sign-in is not available right now. Please try again later.',
   PROFILE_UNAVAILABLE: "We couldn't load your private profile. Please retry.",
+  RATE_LIMITED: 'Too many attempts. Try again in an hour.',
+  EMAIL_NOT_CONFIRMED: 'Confirm your email first. Check your inbox for the link, then sign in.',
   UNKNOWN: 'Something went wrong. Try again in a moment.',
 };
 
@@ -41,6 +43,14 @@ export function mapAuthError(error: unknown, context: ErrorContext): AuthFailure
 
   if (context === 'restore' || context === 'sign-out') {
     return safeAuthFailure(message.includes('fetch') || message.includes('network') ? 'OFFLINE' : 'UNKNOWN', true);
+  }
+
+  if (status === 429 || code.includes('rate_limit') || message.includes('rate limit') || message.includes('too many')) {
+    return safeAuthFailure('RATE_LIMITED');
+  }
+
+  if (context === 'sign-in' && (code === 'email_not_confirmed' || message.includes('email not confirmed'))) {
+    return safeAuthFailure('EMAIL_NOT_CONFIRMED');
   }
 
   if (code === 'invalid_credentials'

@@ -29,3 +29,19 @@ describe('safe auth error mapping', () => {
     expect(error.message).not.toContain('42501');
   });
 });
+
+describe('sign-in edge cases', () => {
+  it('shows a plain rate-limit message for too many attempts or reset emails', () => {
+    const error = mapAuthError({ status: 429, message: 'email rate limit exceeded' }, 'reset');
+
+    expect(error.code).toBe('RATE_LIMITED');
+    expect(error.message).toBe('Too many attempts. Try again in an hour.');
+  });
+
+  it('explains an unconfirmed email at sign-in instead of a generic error', () => {
+    const error = mapAuthError({ code: 'email_not_confirmed', status: 400, message: 'Email not confirmed' }, 'sign-in');
+
+    expect(error.code).toBe('EMAIL_NOT_CONFIRMED');
+    expect(error.message).toBe('Confirm your email first. Check your inbox for the link, then sign in.');
+  });
+});
