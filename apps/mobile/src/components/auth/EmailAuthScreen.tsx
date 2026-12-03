@@ -78,7 +78,8 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
       if (isSignUp) {
         const result = await auth.signUpWithEmail(credentials);
         if (result.status === 'confirmation-required') {
-          setInfoMessage('If confirmation is enabled, check your email and then sign in.');
+          // Go straight to sign-in, the way most apps do. No extra explanation screen.
+          router.replace('/auth/sign-in');
           return;
         }
       } else {
