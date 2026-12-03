@@ -1,0 +1,15 @@
+{
+  "name": "ChapChap",
+  "short_name": "ChapChap",
+  "description": "ChapChap is a school community prototype for Naalya Schools. Demo content is synthetic.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#7957FF",
+  "lang": "en",
+  "icons": [
+    { "src": "/icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }
+  ]
+}
