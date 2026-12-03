@@ -8,15 +8,13 @@
 [build.environment]
   # Same Node major as the CI workflow.
   NODE_VERSION = "22"
-  # Synthetic demo mode by default. To use the Supabase backend, set these in
-  # Netlify > Environment variables instead (public values only, never a service-role key):
+  # Production uses the real Supabase backend. Set these in Netlify > Environment
+  # variables (public values only, never a service-role or sb_secret_ key):
   #   EXPO_PUBLIC_BACKEND_MODE=supabase
   #   EXPO_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
-  #   EXPO_PUBLIC_SUPABASE_ANON_KEY=<public anon or publishable key>
-  # and remove the two preview-demo flags below for that deployment.
-  EXPO_PUBLIC_BACKEND_MODE = "demo"
-  EXPO_PUBLIC_DEMO_AUTH = "true"
-  EXPO_PUBLIC_ALLOW_PREVIEW_DEMO = "true"
+  #   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key>
+  #   EXPO_PUBLIC_SIGNUP_ENABLED=true
+  # Demo flags are intentionally NOT set here. Keep demo data out of production.
 
 # Client-side routes (deep links such as /discover or /profile/settings) are
 # handled by Expo Router in the browser. Real files such as privacy.html and

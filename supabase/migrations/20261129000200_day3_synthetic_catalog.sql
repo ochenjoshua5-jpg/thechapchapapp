@@ -1,4 +1,5 @@
--- Day 3 community catalogue.
+-- Day 3 community catalogue. Reference rows only: campuses and interests.
+-- Sample groups and fictional member rows were removed for production (no demo data).
 -- Member directory entries are separate from authenticated accounts and profiles.
 
 begin;
@@ -47,24 +48,6 @@ insert into public.interests (slug, label) values
   ('study-skills', 'Study skills'),
   ('board-games', 'Board games')
 on conflict (slug) do nothing;
-
-insert into public.community_groups (id, title, summary, campus_slug, interest_slugs) values
-  ('bweyogerere-study-sprint', 'Study Sprint Circle', 'A friendly space for quiet study goals and sharing reading tips.', 'bweyogerere', array['study-skills', 'reading']),
-  ('bweyogerere-weekend-football', 'Weekend Football', 'Talk formations, favorite teams, and the next friendly match.', 'bweyogerere', array['football']),
-  ('namugongo-creative-corner', 'Creative Corner', 'Share small art ideas, playlists, and creative prompts.', 'namugongo', array['art', 'music']),
-  ('namugongo-board-games', 'Board Game Break', 'Swap easy-to-learn game ideas for a relaxed break.', 'namugongo', array['board-games']),
-  ('lugazi-green-steps', 'Green Steps Club', 'Collect simple ideas for caring for nearby shared spaces.', 'lugazi', array['environment', 'art']),
-  ('lugazi-code-and-create', 'Code & Create', 'Beginner-friendly coding puzzles and project sketches.', 'lugazi', array['coding', 'study-skills'])
-on conflict (id) do nothing;
-
-insert into public.community_members (id, display_name, campus_slug, interest_slugs, group_ids) values
-  ('member-ari', 'Ari', 'bweyogerere', array['reading', 'coding'], array['bweyogerere-study-sprint']),
-  ('member-kito', 'Kito', 'bweyogerere', array['football', 'music'], array['bweyogerere-weekend-football']),
-  ('member-lumi', 'Lumi', 'namugongo', array['art', 'music'], array['namugongo-creative-corner']),
-  ('member-nia', 'Nia', 'namugongo', array['reading', 'board-games'], array['namugongo-board-games']),
-  ('member-ayo', 'Ayo', 'lugazi', array['environment', 'art'], array['lugazi-green-steps']),
-  ('member-zuri', 'Zuri', 'lugazi', array['coding', 'study-skills'], array['lugazi-code-and-create'])
-on conflict (id) do nothing;
 
 alter table public.campuses enable row level security;
 alter table public.interests enable row level security;
