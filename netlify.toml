@@ -1,0 +1,41 @@
+# Netlify configuration for the ChapChap web app (static Expo Router export).
+# Netlify > Site settings > Build & deploy normally reads this file; the values here win.
+
+[build]
+  command = "cd apps/mobile && npm ci --no-audit --no-fund && npx expo export --platform web"
+  publish = "apps/mobile/dist"
+
+[build.environment]
+  # Same Node major as the CI workflow.
+  NODE_VERSION = "22"
+  # Synthetic demo mode by default. To use the Supabase backend, set these in
+  # Netlify > Environment variables instead (public values only, never a service-role key):
+  #   EXPO_PUBLIC_BACKEND_MODE=supabase
+  #   EXPO_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
+  #   EXPO_PUBLIC_SUPABASE_ANON_KEY=<public anon or publishable key>
+  # and remove the two preview-demo flags below for that deployment.
+  EXPO_PUBLIC_BACKEND_MODE = "demo"
+  EXPO_PUBLIC_DEMO_AUTH = "true"
+  EXPO_PUBLIC_ALLOW_PREVIEW_DEMO = "true"
+
+# Client-side routes (deep links such as /discover or /profile/settings) are
+# handled by Expo Router in the browser. Real files such as privacy.html and
+# delete-account.html are served first, because force is false.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+
+# Expo's hashed bundles can be cached for a year.
+[[headers]]
+  for = "/_expo/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
