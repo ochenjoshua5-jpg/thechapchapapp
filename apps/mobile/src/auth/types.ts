@@ -22,6 +22,8 @@ export type AuthErrorCode =
   | 'CONFIRMATION_REQUIRED'
   | 'BACKEND_UNAVAILABLE'
   | 'PROFILE_UNAVAILABLE'
+  | 'RATE_LIMITED'
+  | 'EMAIL_NOT_CONFIRMED'
   | 'UNKNOWN';
 
 export class AuthFailure extends Error {
