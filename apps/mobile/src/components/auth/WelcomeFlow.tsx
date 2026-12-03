@@ -44,7 +44,7 @@ export function WelcomeFlow() {
               </Pressable>
             </View>
           ) : null}
-          <Button onPress={() => router.push('/auth/method')} testID="welcome-join">
+          <Button onPress={() => router.push('/auth/sign-up')} testID="welcome-join">
             Join ChapChap
           </Button>
           <Button onPress={() => router.push('/auth/sign-in')} variant="dark" testID="welcome-sign-in">

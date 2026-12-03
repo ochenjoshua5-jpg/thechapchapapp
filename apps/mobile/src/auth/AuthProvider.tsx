@@ -18,6 +18,7 @@ export type AuthContextValue = {
   signInWithEmail(input: { email: string; password: string }): Promise<AuthSession>;
   signUpWithEmail(input: { email: string; password: string }): Promise<SignUpResult>;
   requestPasswordReset(email: string): Promise<void>;
+  resendConfirmation(email: string): Promise<void>;
   signInWithDemo(): Promise<AuthSession>;
   signOut(): Promise<void>;
   getMyProfile(): Promise<OwnProfile>;
@@ -119,6 +120,15 @@ export function AuthProvider({ children, repository = authRepository }: AuthProv
     }
   }, [repository]);
 
+  const resendConfirmation = useCallback(async (email: string) => {
+    if (!repository.resendConfirmation) throw mapAuthError(null, 'resend');
+    try {
+      await repository.resendConfirmation(email);
+    } catch (error) {
+      throw mapAuthError(error, 'resend');
+    }
+  }, [repository]);
+
   const signInWithDemo = useCallback(async () => {
     try {
       const nextSession = await repository.signInWithDemo();
@@ -151,6 +161,7 @@ export function AuthProvider({ children, repository = authRepository }: AuthProv
     signInWithEmail,
     signUpWithEmail,
     requestPasswordReset,
+    resendConfirmation,
     signInWithDemo,
     signOut,
     getMyProfile,
@@ -163,6 +174,7 @@ export function AuthProvider({ children, repository = authRepository }: AuthProv
     signInWithEmail,
     signUpWithEmail,
     requestPasswordReset,
+    resendConfirmation,
     signInWithDemo,
     signOut,
     getMyProfile,

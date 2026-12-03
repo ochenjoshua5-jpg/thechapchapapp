@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, type Ref } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import { designTokens } from '@/src/theme/tokens';
 
 export type TextFieldProps = Omit<TextInputProps, 'accessibilityLabel'> & {
   label: string;
+  ref?: Ref<TextInput>;
   accessibilityLabel?: string;
   error?: string;
   disabled?: boolean;

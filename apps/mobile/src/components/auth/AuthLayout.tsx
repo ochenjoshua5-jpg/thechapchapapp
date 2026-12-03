@@ -8,12 +8,11 @@ import { designTokens } from '@/src/theme/tokens';
 
 type AuthLayoutProps = {
   title: string;
-  step: 1 | 2;
   onBack: () => void;
   children: ReactNode;
 };
 
-export function AuthLayout({ title, step, onBack, children }: AuthLayoutProps) {
+export function AuthLayout({ title, onBack, children }: AuthLayoutProps) {
   return (
     <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.safeArea}>
       <StatusBar style="light" />
@@ -28,7 +27,6 @@ export function AuthLayout({ title, step, onBack, children }: AuthLayoutProps) {
           <ArrowLeft color={designTokens.provisional.colors.authForeground} size={24} />
         </Pressable>
         <View style={styles.headerTitle}>
-          <Text style={styles.eyebrow}>CHAPCHAP AUTH</Text>
           <Text accessibilityRole="header" style={styles.title}>{title}</Text>
         </View>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.headerSpacer} />
@@ -42,13 +40,6 @@ export function AuthLayout({ title, step, onBack, children }: AuthLayoutProps) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.card}>
-            <View accessible accessibilityLabel={`Step ${step} of 2`} style={styles.progressContainer}>
-              <View style={styles.progressBars}>
-                <View style={[styles.progressBar, styles.progressActive]} />
-                <View style={[styles.progressBar, step === 2 && styles.progressActive]} />
-              </View>
-              <Text style={styles.stepLabel}>STEP {step} OF 2 · {step === 1 ? 'ACCOUNT ACCESS' : 'EMAIL & PASSWORD'}</Text>
-            </View>
             {children}
           </View>
         </ScrollView>
@@ -69,7 +60,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: 12,
-    minHeight: 76,
+    minHeight: 64,
     paddingHorizontal: 18,
     paddingVertical: 8,
   },
@@ -86,12 +77,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     alignItems: 'center',
     flex: 1,
-  },
-  eyebrow: {
-    color: designTokens.provisional.colors.accentTeal,
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1.1,
   },
   title: {
     color: designTokens.provisional.colors.authForeground,
@@ -118,28 +103,6 @@ const styles = StyleSheet.create({
     maxWidth: 520,
     padding: 24,
     width: '100%',
-  },
-  progressContainer: {
-    gap: 10,
-  },
-  progressBars: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  progressBar: {
-    backgroundColor: '#EAE5F8',
-    borderRadius: 999,
-    flex: 1,
-    height: 6,
-  },
-  progressActive: {
-    backgroundColor: designTokens.verified.colors.primary,
-  },
-  stepLabel: {
-    color: designTokens.provisional.colors.mutedForeground,
-    fontSize: 12,
-    fontWeight: '600',
-    letterSpacing: 0.5,
   },
   footer: {
     color: designTokens.provisional.colors.authMuted,

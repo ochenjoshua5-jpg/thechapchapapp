@@ -1,6 +1,6 @@
 import { AuthFailure, type AuthErrorCode } from '@/src/auth/types';
 
-type ErrorContext = 'sign-in' | 'sign-up' | 'profile' | 'restore' | 'sign-out' | 'reset';
+type ErrorContext = 'sign-in' | 'sign-up' | 'profile' | 'restore' | 'sign-out' | 'reset' | 'resend';
 
 type UnknownAuthError = {
   code?: unknown;
@@ -14,6 +14,8 @@ const safeMessages: Record<AuthErrorCode, string> = {
   OFFLINE: "Can't reach sign-in right now. Check your connection and retry.",
   SIGNUP_GATED: 'New account creation is not available yet.',
   CONFIRMATION_REQUIRED: 'If confirmation is required, check your email, then sign in.',
+  EMAIL_NOT_CONFIRMED: 'Almost there. Tap the link we emailed you, then sign in.',
+  RATE_LIMITED: 'Too many tries. Wait a minute, then try again.',
   BACKEND_UNAVAILABLE: 'Sign-in is not available right now. Please try again later.',
   PROFILE_UNAVAILABLE: "We couldn't load your private profile. Please retry.",
   UNKNOWN: 'Something went wrong. Try again in a moment.',
@@ -41,6 +43,14 @@ export function mapAuthError(error: unknown, context: ErrorContext): AuthFailure
 
   if (context === 'restore' || context === 'sign-out') {
     return safeAuthFailure(message.includes('fetch') || message.includes('network') ? 'OFFLINE' : 'UNKNOWN', true);
+  }
+
+  if (code === 'email_not_confirmed' || message.includes('email not confirmed')) {
+    return safeAuthFailure('EMAIL_NOT_CONFIRMED');
+  }
+
+  if (status === 429 || code.includes('rate_limit') || message.includes('rate limit')) {
+    return safeAuthFailure('RATE_LIMITED', true);
   }
 
   if (code === 'invalid_credentials'

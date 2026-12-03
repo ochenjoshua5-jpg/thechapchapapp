@@ -30,7 +30,7 @@ export function AuthMethodPicker() {
   };
 
   return (
-    <AuthLayout onBack={() => router.back()} step={1} title="Choose how to join">
+    <AuthLayout onBack={() => router.back()} title="Choose how to join">
       <View style={styles.intro}>
         <Text accessibilityRole="header" style={styles.heading}>Jangu, join the vibe</Text>
         <Text style={styles.subheading}>Your people are waiting. Let’s get you in.</Text>

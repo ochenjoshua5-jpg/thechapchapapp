@@ -111,6 +111,15 @@ export class LocalSupabaseAuthRepository implements AuthRepository {
     }
   }
 
+  async resendConfirmation(email: string): Promise<void> {
+    try {
+      const { error } = await this.client.auth.resend({ type: 'signup', email });
+      if (error) throw error;
+    } catch (error) {
+      throw mapAuthError(error, 'resend');
+    }
+  }
+
   async signInWithDemo(): Promise<AuthSession> {
     throw safeAuthFailure('BACKEND_UNAVAILABLE');
   }
