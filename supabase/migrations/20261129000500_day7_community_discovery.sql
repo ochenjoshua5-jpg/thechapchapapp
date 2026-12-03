@@ -86,18 +86,6 @@ create policy user_blocks_owner_can_delete
   on public.user_blocks for delete to authenticated
   using ((select auth.uid()) = blocker_user_id);
 
--- These curated groups use the discovery DTO consumed by the mobile client.
-insert into public.interest_groups (
-  id, title, summary, campus_slug, interest_slugs, moderation_status
-) values
-  ('bweyogerere-study-sprint', 'Study Sprint Circle', 'A friendly space for quiet study goals and sharing reading tips.', 'bweyogerere', array['study-skills', 'reading'], 'approved'),
-  ('bweyogerere-weekend-football', 'Weekend Football', 'Talk formations, favorite teams, and the next friendly match.', 'bweyogerere', array['football'], 'approved'),
-  ('namugongo-creative-corner', 'Creative Corner', 'Share small art ideas, playlists, and creative prompts.', 'namugongo', array['art', 'music'], 'approved'),
-  ('namugongo-board-games', 'Board Game Break', 'Swap easy-to-learn game ideas for a relaxed break.', 'namugongo', array['board-games'], 'approved'),
-  ('lugazi-green-steps', 'Green Steps Club', 'Collect simple ideas for caring for nearby shared spaces.', 'lugazi', array['environment', 'art'], 'approved'),
-  ('lugazi-code-and-create', 'Code & Create', 'Beginner-friendly coding puzzles and project sketches.', 'lugazi', array['coding', 'study-skills'], 'approved')
-on conflict (id) do nothing;
-
 create or replace function public.discover_community(
   p_campus text default null,
   p_interest text default null,
