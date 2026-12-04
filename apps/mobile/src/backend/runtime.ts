@@ -1,40 +1,31 @@
 import { resolveAuthConfiguration, getBuildAuthEnvironment } from '@/src/auth/config';
-import { DEMO_SESSION_KEY, DemoAuthRepository } from '@/src/auth/demoAuthRepository';
 import { createLocalSupabaseClient, LocalSupabaseAuthRepository } from '@/src/auth/localSupabaseRepository';
 import { UnavailableAuthRepository } from '@/src/auth/unavailableAuthRepository';
 import { appDataStorage, authStorage, type KeyValueStorage } from '@/src/auth/storage';
 import type { AuthEnvironment } from '@/src/auth/config';
 import type { AuthRepository } from '@/src/auth/types';
 import { SELECTED_CAMPUS_KEY } from '@/src/backend/catalogConstants';
-import { DemoBackendRepository } from '@/src/backend/demoRepository';
 import { LocalSupabaseBackendRepository } from '@/src/backend/localSupabaseRepository';
 import { UnavailableBackendRepository } from '@/src/backend/unavailableRepository';
 import type { BackendRepository } from '@/src/backend/types';
-import { DemoOnboardingRepository } from '@/src/onboarding/demoRepository';
 import { LocalSupabaseOnboardingRepository } from '@/src/onboarding/localSupabaseRepository';
 import { UnavailableOnboardingRepository } from '@/src/onboarding/unavailableRepository';
 import type { OnboardingRepository } from '@/src/onboarding/types';
-import { DemoProfileRepository } from '@/src/profile/demoRepository';
 import { LocalSupabaseProfileRepository } from '@/src/profile/localSupabaseRepository';
 import { UnavailableProfileRepository } from '@/src/profile/unavailableRepository';
 import type { ProfileRepository } from '@/src/profile/types';
 import { clearUgcComposerDraft } from '@/src/ugc/draftStorage';
-import { DemoUgcRepository } from '@/src/ugc/demoRepository';
 import { LocalSupabaseUgcRepository } from '@/src/ugc/localSupabaseRepository';
 import { UnavailableUgcRepository } from '@/src/ugc/unavailableRepository';
 import type { UgcRepository } from '@/src/ugc/types';
-import { DemoConnectionsRepository } from '@/src/connections/demoRepository';
 import { LocalSupabaseConnectionsRepository } from '@/src/connections/localSupabaseRepository';
 import { UnavailableConnectionsRepository } from '@/src/connections/unavailableRepository';
 import type { CommunityConnectionsRepository } from '@/src/connections/types';
-import { DemoSafetyRepository } from '@/src/safety/demoRepository';
 import { LocalSupabaseSafetyRepository } from '@/src/safety/localSupabaseRepository';
 import { UnavailableSafetyRepository } from '@/src/safety/unavailableRepository';
 import type { SafetyRepository } from '@/src/safety/types';
-import { DemoChatRepository } from '@/src/chat/demoRepository';
 import { DisabledChatRepository } from '@/src/chat/disabledRepository';
 import type { ChatRepository } from '@/src/chat/types';
-import { DemoNotificationsRepository } from '@/src/notifications/demoRepository';
 import { LocalSupabaseNotificationsRepository } from '@/src/notifications/localSupabaseRepository';
 import { DisabledNotificationsRepository } from '@/src/notifications/disabledRepository';
 import type { NotificationsRepository } from '@/src/notifications/types';
@@ -60,12 +51,6 @@ export function createRuntimeRepositories(
   storage: KeyValueStorage = authStorage,
   dataStorage: KeyValueStorage = appDataStorage,
 ): RuntimeRepositories {
-  // Existing repositories check the session marker; route only that key to secure storage.
-  const demoStorage: KeyValueStorage = {
-    getItem: (key) => (key === DEMO_SESSION_KEY ? storage : dataStorage).getItem(key),
-    setItem: (key, value) => (key === DEMO_SESSION_KEY ? storage : dataStorage).setItem(key, value),
-    removeItem: (key) => (key === DEMO_SESSION_KEY ? storage : dataStorage).removeItem(key),
-  };
   const configuration = resolveAuthConfiguration(environment);
 
   if (configuration.mode === 'local-supabase' || configuration.mode === 'supabase') {
@@ -106,7 +91,24 @@ export function createRuntimeRepositories(
     };
   }
 
-  if (configuration.mode === 'demo') {
+  if (__DEV__ && configuration.mode === 'demo') {
+    // Metro can discard this development-only branch in release builds.
+    /* eslint-disable @typescript-eslint/no-require-imports */
+    const { DEMO_SESSION_KEY, DemoAuthRepository } = require('@/src/auth/demoAuthRepository') as typeof import('@/src/auth/demoAuthRepository');
+    const { DemoBackendRepository } = require('@/src/backend/demoRepository') as typeof import('@/src/backend/demoRepository');
+    const { DemoOnboardingRepository } = require('@/src/onboarding/demoRepository') as typeof import('@/src/onboarding/demoRepository');
+    const { DemoProfileRepository } = require('@/src/profile/demoRepository') as typeof import('@/src/profile/demoRepository');
+    const { DemoUgcRepository } = require('@/src/ugc/demoRepository') as typeof import('@/src/ugc/demoRepository');
+    const { DemoConnectionsRepository } = require('@/src/connections/demoRepository') as typeof import('@/src/connections/demoRepository');
+    const { DemoSafetyRepository } = require('@/src/safety/demoRepository') as typeof import('@/src/safety/demoRepository');
+    const { DemoChatRepository } = require('@/src/chat/demoRepository') as typeof import('@/src/chat/demoRepository');
+    const { DemoNotificationsRepository } = require('@/src/notifications/demoRepository') as typeof import('@/src/notifications/demoRepository');
+    /* eslint-enable @typescript-eslint/no-require-imports */
+    const demoStorage: KeyValueStorage = {
+      getItem: (key) => (key === DEMO_SESSION_KEY ? storage : dataStorage).getItem(key),
+      setItem: (key, value) => (key === DEMO_SESSION_KEY ? storage : dataStorage).setItem(key, value),
+      removeItem: (key) => (key === DEMO_SESSION_KEY ? storage : dataStorage).removeItem(key),
+    };
     const onboardingRepository = new DemoOnboardingRepository(demoStorage, configuration.configurationNotice);
     const connectionsRepository = new DemoConnectionsRepository(demoStorage);
     const ugcRepository = new DemoUgcRepository(demoStorage);

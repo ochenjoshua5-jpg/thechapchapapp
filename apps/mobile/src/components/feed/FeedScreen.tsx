@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { DEMO_CAMPUSES, DEMO_INTERESTS } from '@/src/backend/demoData';
+import { REFERENCE_CAMPUSES, REFERENCE_INTERESTS } from '@/src/backend/referenceCatalog';
 import { onboardingRepository } from '@/src/onboarding/runtime';
 import type { OnboardingRepository } from '@/src/onboarding/types';
 import { appDataStorage, type KeyValueStorage } from '@/src/auth/storage';
@@ -92,7 +92,7 @@ function appendUnique(existing: CampusFeedItem[], incoming: CampusFeedItem[]): C
 
 function getCampusLabel(slug: string | null): string | null {
   if (!slug) return null;
-  return DEMO_CAMPUSES.find((campus) => campus.slug === slug)?.label ?? null;
+  return REFERENCE_CAMPUSES.find((campus) => campus.slug === slug)?.label ?? null;
 }
 
 function statusCopy(state: UgcAuthorSubmission['moderationState']): { title: string; message: string; tone: 'pending' | 'approved' | 'rejected' } {
@@ -616,7 +616,7 @@ export function FeedScreen({
       <View style={styles.createCard}>
         <View style={styles.createCopy}>
           <Text style={styles.createTitle}>Share a thought</Text>
-          <Text style={styles.createSubtitle}>{backendMode === 'demo' ? 'Text and polls appear in your local demo.' : 'Text and polls only. New posts stay private while pending.'}</Text>
+          <Text style={styles.createSubtitle}>{__DEV__ && backendMode === 'demo' ? 'Text and polls appear in your local demo.' : 'Text and polls only. New posts stay private while pending.'}</Text>
         </View>
         <Button
           accessibilityLabel="Create a text post or poll"
@@ -707,7 +707,7 @@ export function FeedScreen({
         isDemo={backendMode === 'demo'}
         campusLabel={campusLabel}
         draft={composerDraft}
-        interests={[...DEMO_INTERESTS]}
+        interests={[...REFERENCE_INTERESTS]}
         isSubmitting={isSubmitting}
         onClose={() => setComposerVisible(false)}
         onDraftChange={updateDraft}
