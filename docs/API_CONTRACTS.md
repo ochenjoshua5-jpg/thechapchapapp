@@ -488,5 +488,5 @@ Tests: `deno test supabase/functions/delete-my-account/` (14 tests: guards and s
 
 ### Verification
 
-- pgTAP (`supabase/tests/database/`): `private_chat_authorization` 32/32, `replies_media_authorization` 59/59, `moderation_pagination_authorization` plan 27, and the earlier suites. Full run reports `TOTAL FAILURES: 0`. Run on a local PostgreSQL 16 harness, because Docker is not available here.
+- pgTAP (`supabase/tests/database/`): `private_chat_authorization` 32/32, `replies_media_authorization` 59/59, `moderation_pagination_authorization` plan 26, and the earlier suites. Full run reports `TOTAL FAILURES: 0`. Run on a local PostgreSQL 16 harness, because Docker is not available here.
 - Jest: `npm test` across the app (see `LAUNCH_SETUP.md` for the current counts).

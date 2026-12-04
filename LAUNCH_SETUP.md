@@ -14,7 +14,7 @@ Pass 2 implementation and verification details are in `docs/API_CONTRACTS.md` (s
    npx --yes supabase@3.4.0 link --project-ref YOUR_PROJECT_REF
    npx --yes supabase@3.4.0 db push --dry-run
    ```
-   Review the dry-run list. The Pass 2 migrations are `20261204000100_private_chat.sql`, `20261205000100_moderation_pagination_safety_updates.sql`, `20261206000100_post_replies.sql`, `20261206000200_post_media.sql`, and `20261206000300_reply_reports_daily_question.sql`, after the earlier Pass 1 migrations.
+   Review the dry-run list. The live project currently has only the first five migrations (through `20261129000500_day7_community_discovery.sql`). The dry run must list 18 pending migrations, from `20261129000600_day9_safe_ugc.sql` through `20261206000300_reply_reports_daily_question.sql`. If it lists anything else, stop and check first. Do not run the push until the project state has been reviewed and explicitly approved.
 4. Confirm in the dashboard that the `post-media` bucket exists, is private, has a 5 MB limit, and allows only JPEG, PNG, and WebP. Confirm Realtime is enabled for the project and that `realtime.messages` has the chat policy.
 5. Assign a moderator with the audited RPC from a trusted administrator session, replacing the UUID. See `docs/SAFETY_MODERATOR_BOOTSTRAP.md`:
    ```sql
