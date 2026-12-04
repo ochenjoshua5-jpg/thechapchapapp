@@ -48,6 +48,7 @@ export type AuthRepository = {
   signInWithEmail(input: { email: string; password: string }): Promise<AuthSession>;
   signUpWithEmail(input: { email: string; password: string }): Promise<SignUpResult>;
   requestPasswordReset?(email: string): Promise<void>;
+  updatePassword?(password: string): Promise<void>;
   signInWithDemo(): Promise<AuthSession>;
   signOut(): Promise<void>;
   getMyProfile(): Promise<OwnProfile>;

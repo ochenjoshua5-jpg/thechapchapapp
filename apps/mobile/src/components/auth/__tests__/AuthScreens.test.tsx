@@ -104,12 +104,27 @@ describe('auth/onboarding screens', () => {
 
     expect(submit.props.accessibilityState).toMatchObject({ disabled: true });
   });
-  it('does not offer a password reset button while reset email is unavailable', async () => {
-    const screen = await renderWithAuth(
-      <EmailAuthScreen mode="sign-in" />, makeRepository({ mode: 'supabase' }),
+  it('sends a password reset without revealing whether the account exists', async () => {
+    const reset = jest.fn().mockResolvedValue(undefined);
+    const { getByLabelText, getByRole, findByText } = await renderWithAuth(
+      <EmailAuthScreen mode="sign-in" />, makeRepository({ mode: 'supabase', requestPasswordReset: reset }),
     );
-    expect(screen.queryByRole('button', { name: 'Forgot password? Send reset link' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
+    await fireEvent.changeText(getByLabelText('Email address'), ' PERSON@example.test ');
+    await fireEvent.press(getByRole('button', { name: 'Forgot password? Send reset link' }));
+    expect(reset).toHaveBeenCalledWith('person@example.test');
+    expect(await findByText('If an account exists for that email, check your inbox for a reset link.')).toBeTruthy();
+  });
+
+  it('tells a new user to open the confirmation link when email confirmation is on', async () => {
+    const { getByLabelText, getByRole, findByText } = await renderWithAuth(
+      <EmailAuthScreen mode="sign-up" />,
+      makeRepository({ mode: 'supabase', canSignUp: true, signUpWithEmail: async () => ({ status: 'confirmation-required' }) }),
+    );
+    await fireEvent.changeText(getByLabelText('Email address'), 'new@example.test');
+    await fireEvent.changeText(getByLabelText('Create password'), 'long-enough-pass');
+    await fireEvent.changeText(getByLabelText('Confirm password'), 'long-enough-pass');
+    await fireEvent.press(getByRole('button', { name: 'Create account' }));
+    expect(await findByText('We sent a confirmation link to new@example.test. Open it on this device to finish signing up.')).toBeTruthy();
   });
 
   it('keeps demo entry hidden for Supabase even when demo availability is set', async () => {
