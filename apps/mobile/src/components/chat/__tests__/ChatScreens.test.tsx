@@ -28,6 +28,8 @@ function makeMockRepository(mode: ChatRepository['mode'], thread: ChatThread): j
     listConversations: jest.fn(async () => []),
     getConversation: jest.fn(async (_conversationId: string) => thread),
     markRead: jest.fn(async (_conversationId: string) => undefined),
+    openConversation: jest.fn(async (_peerUserId: string) => conversationId),
+    loadOlderMessages: jest.fn(async (_conversationId: string, _before: { createdAt: string; id: string }) => ({ messages: [], nextCursor: null })),
     sendMessage: jest.fn(async (_input: Parameters<ChatRepository['sendMessage']>[0]) => ({
       message: {
         id: '00000000-0000-4000-8000-000000013101',
@@ -47,6 +49,7 @@ const emptyThread: ChatThread = {
   displayName: 'Ari',
   campusLabel: 'Bweyogerere',
   messages: [],
+  olderCursor: null,
 };
 
 describe('chat screens', () => {
@@ -133,6 +136,7 @@ describe('chat screens', () => {
     const { findByText, getByLabelText, getByRole, queryByText } = await renderSafe(
       <ChatConversationView
         conversationId={conversationId}
+        currentUserId="viewer-1"
         onAccessRevoked={jest.fn()}
         onBack={jest.fn()}
         onUpdated={jest.fn()}
@@ -182,6 +186,7 @@ describe('chat screens', () => {
     const { findByText, findByTestId, getByLabelText, getByRole, queryByTestId } = await renderSafe(
       <ChatConversationView
         conversationId={conversationId}
+        currentUserId="viewer-1"
         onAccessRevoked={jest.fn()}
         onBack={jest.fn()}
         onUpdated={jest.fn()}
@@ -204,4 +209,77 @@ describe('chat screens', () => {
     await waitFor(() => expect(queryByTestId('chat-send-failure')).toBeNull());
     expect(getByLabelText('Type a text message').props.value).toBe('');
   });
+
+  it('keeps a rate-limited draft and offers a retry instead of dropping the message', async () => {
+    const repository = makeMockRepository('supabase', emptyThread);
+    repository.sendMessage.mockRejectedValueOnce(new ChatFailure('RATE_LIMITED', 'You are sending messages too quickly.', true));
+
+    const { findByLabelText, findByTestId, findByRole } = await renderSafe(
+      <ChatConversationView
+        conversationId={conversationId}
+        currentUserId="viewer-1"
+        onAccessRevoked={jest.fn()}
+        onBack={jest.fn()}
+        onUpdated={jest.fn()}
+        repository={repository}
+      />,
+    );
+
+    const composer = await findByLabelText('Type a text message');
+    await fireEvent.changeText(composer, 'Slow down, not lost');
+    await fireEvent.press(await findByRole('button', { name: 'Send message' }));
+    expect(await findByTestId('chat-send-failure')).toBeTruthy();
+    expect((await findByLabelText('Type a text message')).props.value).toBe('Slow down, not lost');
+    expect(await findByRole('button', { name: 'Retry sending message' })).toBeTruthy();
+  });
+
+  it('does not render chat in a supabase session that has no repository or session user', async () => {
+    const repository = makeMockRepository('disabled', emptyThread);
+    const { findByTestId } = await renderSafe(
+      <ChatScreen currentUserId={null} isDemoSession={false} mode="supabase" repository={repository} />,
+    );
+
+    expect(await findByTestId('chat-disabled-gate')).toBeTruthy();
+    expect(repository.listConversations).not.toHaveBeenCalled();
+  });
+  it('loads earlier messages with the server cursor and shows them above the current thread', async () => {
+    const olderCursor = { createdAt: '2026-11-29T09:00:00.000Z', id: '00000000-0000-4000-8000-000000013000' };
+    const current = {
+      id: '00000000-0000-4000-8000-000000013002',
+      conversationId,
+      senderUserId: '00000000-0000-4000-8000-000000000005',
+      body: 'Current message',
+      createdAt: '2026-11-29T10:00:00.000Z',
+    };
+    const repository = makeMockRepository('demo', { ...emptyThread, messages: [current], olderCursor });
+    repository.loadOlderMessages.mockResolvedValueOnce({
+      messages: [{
+        id: '00000000-0000-4000-8000-000000013001',
+        conversationId,
+        senderUserId: '00000000-0000-4000-8000-000000000005',
+        body: 'Earlier message',
+        createdAt: '2026-11-29T08:00:00.000Z',
+      }],
+      nextCursor: null,
+    });
+
+    const { findByText, getByRole, queryByRole } = await renderSafe(
+      <ChatConversationView
+        conversationId={conversationId}
+        currentUserId="viewer-1"
+        onAccessRevoked={jest.fn()}
+        onBack={jest.fn()}
+        onUpdated={jest.fn()}
+        repository={repository}
+      />,
+    );
+
+    expect(await findByText('Current message')).toBeTruthy();
+    await fireEvent.press(getByRole('button', { name: 'Load earlier messages' }));
+
+    expect(repository.loadOlderMessages).toHaveBeenCalledWith(conversationId, olderCursor);
+    expect(await findByText('Earlier message')).toBeTruthy();
+    expect(queryByRole('button', { name: 'Load earlier messages' })).toBeNull();
+  });
+
 });

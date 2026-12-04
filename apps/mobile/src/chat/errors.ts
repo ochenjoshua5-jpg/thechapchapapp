@@ -4,6 +4,7 @@ export type ChatErrorCode =
   | 'INVALID_INPUT'
   | 'FORBIDDEN'
   | 'CONFLICT'
+  | 'RATE_LIMITED'
   | 'INVALID_DATA'
   | 'UNAVAILABLE';
 

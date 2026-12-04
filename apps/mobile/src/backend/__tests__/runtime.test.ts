@@ -6,6 +6,7 @@ import { DemoConnectionsRepository } from '@/src/connections/demoRepository';
 import { DemoSafetyRepository } from '@/src/safety/demoRepository';
 import { DemoChatRepository } from '@/src/chat/demoRepository';
 import { DisabledChatRepository } from '@/src/chat/disabledRepository';
+import { LocalSupabaseChatRepository } from '@/src/chat/localSupabaseRepository';
 import { DemoNotificationsRepository } from '@/src/notifications/demoRepository';
 import { LocalSupabaseNotificationsRepository } from '@/src/notifications/localSupabaseRepository';
 import { DisabledNotificationsRepository } from '@/src/notifications/disabledRepository';
@@ -83,7 +84,7 @@ describe('shared backend runtime selection', () => {
     expect(repositories.backendRepository.configurationNotice).toContain('No demo data was loaded');
   });
 
-  it('keeps chat disabled and wires notifications when local Supabase is configured', () => {
+  it('wires the Supabase chat repository and notifications when local Supabase is configured', () => {
     const repositories = createRuntimeRepositories({
       isDevelopmentBuild: true,
       platform: 'android',
@@ -93,7 +94,7 @@ describe('shared backend runtime selection', () => {
     }, new MemoryStorage());
 
     expect(repositories.authRepository.mode).toBe('local-supabase');
-    expect(repositories.chatRepository).toBeInstanceOf(DisabledChatRepository);
+    expect(repositories.chatRepository).toBeInstanceOf(LocalSupabaseChatRepository);
     expect(repositories.notificationsRepository).toBeInstanceOf(LocalSupabaseNotificationsRepository);
   });
   it('wires hosted mode with signup closed by default', () => {

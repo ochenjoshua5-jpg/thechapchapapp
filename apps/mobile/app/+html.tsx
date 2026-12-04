@@ -9,7 +9,7 @@ export default function Root({ children }: { children: ReactNode }) {
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <meta name="theme-color" content="#7957FF" />
-        <meta name="description" content="ChapChap is a school community prototype for Naalya Schools. Demo content is synthetic." />
+        <meta name="description" content="ChapChap is a school community app for Naalya Schools." />
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/icon-1024.png" />
         <ScrollViewStyleReset />

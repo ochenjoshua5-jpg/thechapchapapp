@@ -1,21 +1,7 @@
-import type { CampusOption, CommunityDiscoveryItem, InterestOption } from '@/src/backend/types';
+import { CAMPUS_OPTIONS as DEMO_CAMPUSES, INTEREST_OPTIONS as DEMO_INTERESTS } from '@/src/backend/catalog';
+import type { CommunityDiscoveryItem } from '@/src/backend/types';
 
-export const DEMO_CAMPUSES: readonly CampusOption[] = [
-  { slug: 'bweyogerere', label: 'Bweyogerere' },
-  { slug: 'namugongo', label: 'Namugongo' },
-  { slug: 'lugazi', label: 'Lugazi' },
-];
-
-export const DEMO_INTERESTS: readonly InterestOption[] = [
-  { slug: 'reading', label: 'Reading' },
-  { slug: 'music', label: 'Music' },
-  { slug: 'football', label: 'Football' },
-  { slug: 'art', label: 'Art & design' },
-  { slug: 'coding', label: 'Coding' },
-  { slug: 'environment', label: 'Environment' },
-  { slug: 'study-skills', label: 'Study skills' },
-  { slug: 'board-games', label: 'Board games' },
-];
+export { DEMO_CAMPUSES, DEMO_INTERESTS };
 
 /** Synthetic community fixture. It deliberately contains no person/profile cards. */
 export const DEMO_GROUPS: readonly CommunityDiscoveryItem[] = [

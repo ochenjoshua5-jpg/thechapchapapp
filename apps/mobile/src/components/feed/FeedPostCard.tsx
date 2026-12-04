@@ -1,9 +1,11 @@
 import { Flag } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { CampusFeedItem } from '@/src/ugc/types';
+import type { CampusFeedItem, UgcRepository } from '@/src/ugc/types';
 import type { ReactionViewState, VoteViewState } from '@/src/components/feed/types';
 import { PollCard } from '@/src/components/feed/PollCard';
+import { PostMedia } from '@/src/components/feed/PostMedia';
+import { PostReplies } from '@/src/components/feed/PostReplies';
 import { designTokens } from '@/src/theme/tokens';
 
 type FeedPostCardProps = {
@@ -13,6 +15,7 @@ type FeedPostCardProps = {
   onReact: (postId: string) => void;
   onVote: (postId: string, optionId: string) => void;
   onReport: (post: CampusFeedItem) => void;
+  repository: UgcRepository;
 };
 
 function formatPostTime(value: string): string {
@@ -28,6 +31,7 @@ export function FeedPostCard({
   onReact,
   onVote,
   onReport,
+  repository,
 }: FeedPostCardProps) {
   const reactionSaved = reaction?.status === 'saved';
   const reactionLabel = reactionSaved
@@ -65,6 +69,8 @@ export function FeedPostCard({
         <Text style={styles.body}>{post.body}</Text>
       )}
 
+      {post.hasMedia ? <PostMedia postId={post.id} repository={repository} /> : null}
+
       <View accessible={false} style={styles.divider} />
       <View style={styles.actions}>
         <Pressable
@@ -95,14 +101,8 @@ export function FeedPostCard({
             {reactionSaved ? 'Supported' : 'Support'}
           </Text>
         </Pressable>
-        <View
-          accessibilityLabel="Public replies are paused until moderation is operational"
-          accessible
-          style={styles.repliesGate}
-        >
-          <Text style={styles.repliesGateText}>Replies paused</Text>
-        </View>
       </View>
+      <PostReplies postId={post.id} repository={repository} />
       {reaction?.status === 'sending' ? (
         <Text accessibilityLiveRegion="polite" style={styles.actionFeedback}>Saving your reaction…</Text>
       ) : null}
@@ -215,18 +215,6 @@ const styles = StyleSheet.create({
   },
   supportLabelSaved: {
     color: designTokens.verified.colors.primary,
-  },
-  repliesGate: {
-    alignItems: 'center',
-    backgroundColor: designTokens.colors.primaryWash,
-    borderRadius: designTokens.radii.pill,
-    justifyContent: 'center',
-    minHeight: 40,
-    paddingHorizontal: designTokens.spacing.md,
-  },
-  repliesGateText: {
-    color: designTokens.provisional.colors.mutedForeground,
-    fontSize: 12,
   },
   actionFeedback: {
     color: designTokens.provisional.colors.mutedForeground,

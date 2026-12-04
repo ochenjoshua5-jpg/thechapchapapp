@@ -9,12 +9,12 @@ import { PrivateNote, SectionHeading, SurfaceCard } from '@/src/components/profi
 import { SafetyFailure } from '@/src/safety/errors';
 import { moderationRepository, safetyRepository } from '@/src/backend/runtime';
 import type { ModerationRepository } from '@/src/moderation/repository';
+import { SAFETY_CONTACT_EMAIL } from '@/src/safety/contactEmail';
 import type { SafetyCentreSnapshot, SafetyRepository, SafetyReportStatus } from '@/src/safety/types';
 import { designTokens } from '@/src/theme/tokens';
 import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 
-const configuredEmail = process.env.EXPO_PUBLIC_SAFETY_EMAIL?.trim() ?? '';
-const SAFETY_EMAIL = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(configuredEmail) ? configuredEmail : null;
+const SAFETY_EMAIL = SAFETY_CONTACT_EMAIL;
 
 const STATUS_LABEL: Record<SafetyReportStatus, string> = {
   open: 'Open',

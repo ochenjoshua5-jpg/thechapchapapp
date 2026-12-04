@@ -1,5 +1,5 @@
 import {
-  isDevelopmentFixtureEnabled,
+  isDevelopmentDemoEnabled,
   isLocalSupabaseUrl,
   resolveAuthConfiguration,
   type AuthEnvironment,
@@ -18,9 +18,9 @@ const baseEnvironment: AuthEnvironment = {
 
 describe('auth runtime configuration', () => {
   it('keeps the fixture strictly development-only even when its env flag is true', () => {
-    expect(isDevelopmentFixtureEnabled(true, 'true')).toBe(true);
-    expect(isDevelopmentFixtureEnabled(true, 'false')).toBe(false);
-    expect(isDevelopmentFixtureEnabled(false, 'true')).toBe(false);
+    expect(isDevelopmentDemoEnabled(true, 'true')).toBe(true);
+    expect(isDevelopmentDemoEnabled(true, 'false')).toBe(false);
+    expect(isDevelopmentDemoEnabled(false, 'true')).toBe(false);
   });
 
   it('allows local addresses on native and keeps browser builds on the offline fixture', () => {

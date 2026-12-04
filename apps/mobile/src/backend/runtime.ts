@@ -25,12 +25,19 @@ import { LocalSupabaseSafetyRepository } from '@/src/safety/localSupabaseReposit
 import { UnavailableSafetyRepository } from '@/src/safety/unavailableRepository';
 import type { SafetyRepository } from '@/src/safety/types';
 import { DisabledChatRepository } from '@/src/chat/disabledRepository';
+import { LocalSupabaseChatRepository } from '@/src/chat/localSupabaseRepository';
 import type { ChatRepository } from '@/src/chat/types';
 import { LocalSupabaseNotificationsRepository } from '@/src/notifications/localSupabaseRepository';
 import { DisabledNotificationsRepository } from '@/src/notifications/disabledRepository';
 import type { NotificationsRepository } from '@/src/notifications/types';
 import { SupabaseModerationRepository } from '@/src/moderation/repository';
 import type { ModerationRepository } from '@/src/moderation/repository';
+
+/**
+ * Inlined at build time. Any build that declares supabase mode drops the demo branch
+ * (and its module graph) entirely; unset or demo builds keep it for development and previews.
+ */
+const BUILD_PERMITS_DEMO = process.env.EXPO_PUBLIC_BACKEND_MODE !== 'supabase';
 
 export type RuntimeRepositories = {
   authRepository: AuthRepository;
@@ -84,52 +91,17 @@ export function createRuntimeRepositories(
       ugcRepository: new LocalSupabaseUgcRepository(client),
       connectionsRepository: new LocalSupabaseConnectionsRepository(client),
       safetyRepository: new LocalSupabaseSafetyRepository(client),
-      // Chat remains closed for every real/local-Supabase account until a reviewed server policy exists.
-      chatRepository: new DisabledChatRepository(),
+      chatRepository: new LocalSupabaseChatRepository(client),
       notificationsRepository: new LocalSupabaseNotificationsRepository(client),
       moderationRepository: new SupabaseModerationRepository(client),
     };
   }
 
-  if (__DEV__ && configuration.mode === 'demo') {
-    // Metro can discard this development-only branch in release builds.
-    /* eslint-disable @typescript-eslint/no-require-imports */
-    const { DEMO_SESSION_KEY, DemoAuthRepository } = require('@/src/auth/demoAuthRepository') as typeof import('@/src/auth/demoAuthRepository');
-    const { DemoBackendRepository } = require('@/src/backend/demoRepository') as typeof import('@/src/backend/demoRepository');
-    const { DemoOnboardingRepository } = require('@/src/onboarding/demoRepository') as typeof import('@/src/onboarding/demoRepository');
-    const { DemoProfileRepository } = require('@/src/profile/demoRepository') as typeof import('@/src/profile/demoRepository');
-    const { DemoUgcRepository } = require('@/src/ugc/demoRepository') as typeof import('@/src/ugc/demoRepository');
-    const { DemoConnectionsRepository } = require('@/src/connections/demoRepository') as typeof import('@/src/connections/demoRepository');
-    const { DemoSafetyRepository } = require('@/src/safety/demoRepository') as typeof import('@/src/safety/demoRepository');
-    const { DemoChatRepository } = require('@/src/chat/demoRepository') as typeof import('@/src/chat/demoRepository');
-    const { DemoNotificationsRepository } = require('@/src/notifications/demoRepository') as typeof import('@/src/notifications/demoRepository');
-    /* eslint-enable @typescript-eslint/no-require-imports */
-    const demoStorage: KeyValueStorage = {
-      getItem: (key) => (key === DEMO_SESSION_KEY ? storage : dataStorage).getItem(key),
-      setItem: (key, value) => (key === DEMO_SESSION_KEY ? storage : dataStorage).setItem(key, value),
-      removeItem: (key) => (key === DEMO_SESSION_KEY ? storage : dataStorage).removeItem(key),
-    };
-    const onboardingRepository = new DemoOnboardingRepository(demoStorage, configuration.configurationNotice);
-    const connectionsRepository = new DemoConnectionsRepository(demoStorage);
-    const ugcRepository = new DemoUgcRepository(demoStorage);
-    const profileRepository = new DemoProfileRepository(
-      demoStorage,
-      onboardingRepository,
-      configuration.configurationNotice,
-      () => ugcRepository.clearLocalData(),
-    );
-    return {
-      authRepository: new DemoAuthRepository(storage, true, configuration.configurationNotice, () => profileRepository.deleteMyAccount()),
-      backendRepository: new DemoBackendRepository(demoStorage, configuration.configurationNotice),
-      onboardingRepository,
-      profileRepository,
-      ugcRepository,
-      connectionsRepository,
-      safetyRepository: new DemoSafetyRepository(demoStorage),
-      chatRepository: new DemoChatRepository(demoStorage, connectionsRepository),
-      notificationsRepository: new DemoNotificationsRepository(demoStorage),
-      moderationRepository: null,
-    };
+  if (configuration.mode === 'demo' && BUILD_PERMITS_DEMO) {
+    // Loaded lazily so production (EXPO_PUBLIC_BACKEND_MODE=supabase) never reaches this module.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { createDemoRuntimeRepositories } = require('@/src/backend/demoRuntime') as typeof import('@/src/backend/demoRuntime');
+    return createDemoRuntimeRepositories(configuration, storage, dataStorage);
   }
 
   return {

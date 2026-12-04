@@ -17,6 +17,14 @@ export class DisabledChatRepository implements ChatRepository {
     throw disabledChatFailure();
   }
 
+  async openConversation(_peerUserId: string): Promise<string> {
+    throw disabledChatFailure();
+  }
+
+  async loadOlderMessages(_conversationId: string, _before: { createdAt: string; id: string }): Promise<{ messages: []; nextCursor: null }> {
+    throw disabledChatFailure();
+  }
+
   async sendMessage(_input: {
     conversationId: string;
     body: string;

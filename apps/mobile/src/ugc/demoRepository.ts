@@ -14,8 +14,12 @@ import type {
   UgcReactionType,
   UgcRepository,
   UgcWriteResult,
+  UgcReply,
+  UgcReplyCursor,
+  UgcReplyPage,
+  UgcReplyResult,
 } from '@/src/ugc/types';
-import { isIdempotencyKey } from '@/src/ugc/idempotency';
+import { createIdempotencyKey, isIdempotencyKey } from '@/src/ugc/idempotency';
 import { getDemoBlockedUserIds } from '@/src/safety/demoRepository';
 import { DEMO_POST_AUTHOR_BY_ID } from '@/src/safety/demoData';
 
@@ -347,6 +351,78 @@ export class DemoUgcRepository implements UgcRepository {
         nextCursor: remaining.length > pageSize && lastItem ? encodeCursor(lastItem) : null,
       };
     });
+  }
+
+  /** Demo replies live only in memory for this session and are never persisted or sent anywhere. */
+  private readonly demoReplies = new Map<string, { reply: UgcReply; key: string }[]>();
+
+  async listReplies(postId: string, cursor: UgcReplyCursor | null = null, limit = 20): Promise<UgcReplyPage> {
+    if (!UUID_PATTERN.test(postId) || !Number.isInteger(limit) || limit < 1 || limit > 50) {
+      throw invalidUgcInputFailure();
+    }
+    const ordered = [...(this.demoReplies.get(postId) ?? [])]
+      .map((entry) => entry.reply)
+      .sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt) || right.id.localeCompare(left.id));
+    const startIndex = cursor
+      ? ordered.findIndex((reply) => reply.id === cursor.id) + 1
+      : 0;
+    const page = ordered.slice(startIndex, startIndex + limit);
+    const hasMore = startIndex + limit < ordered.length;
+    const last = page[page.length - 1];
+    return {
+      replies: page,
+      hasMore,
+      nextCursor: hasMore && last ? { createdAt: last.createdAt, id: last.id } : null,
+    };
+  }
+
+  async createReply(input: { postId: string; body: string; idempotencyKey: string }): Promise<UgcReplyResult> {
+    validateIdempotencyKey(input.idempotencyKey);
+    if (!UUID_PATTERN.test(input.postId)) throw invalidUgcInputFailure();
+    const body = input.body.trim();
+    if (body.length < 1 || Array.from(body).length > 500 || /[\u0000-\u001f\u007f]/.test(body)) {
+      throw invalidUgcInputFailure();
+    }
+    const entries = this.demoReplies.get(input.postId) ?? [];
+    const existing = entries.find((entry) => entry.key === input.idempotencyKey);
+    if (existing) {
+      return { replyId: existing.reply.id, createdAt: existing.reply.createdAt, idempotent: true };
+    }
+    const reply: UgcReply = {
+      id: createIdempotencyKey(),
+      body,
+      createdAt: new Date().toISOString(),
+      authorLabel: 'Community member',
+      isOwn: true,
+    };
+    entries.push({ reply, key: input.idempotencyKey });
+    this.demoReplies.set(input.postId, entries);
+    return { replyId: reply.id, createdAt: reply.createdAt, idempotent: false };
+  }
+
+  async deleteMyReply(replyId: string): Promise<void> {
+    if (!UUID_PATTERN.test(replyId)) throw invalidUgcInputFailure();
+    for (const [postId, entries] of this.demoReplies) {
+      const remaining = entries.filter((entry) => entry.reply.id !== replyId);
+      if (remaining.length !== entries.length) {
+        this.demoReplies.set(postId, remaining);
+        return;
+      }
+    }
+    throw new UgcFailure('NOT_FOUND', 'The previous content request is no longer available.');
+  }
+
+  async uploadPostPhoto(_input: { localUri: string; mimeType: string }): Promise<string> {
+    // Photos need a live account and the post-media bucket; demo mode never uploads.
+    throw ugcUnavailableFailure();
+  }
+
+  async createPhotoPost(_input: { body: string; storagePath: string; idempotencyKey: string }): Promise<UgcWriteResult> {
+    throw ugcUnavailableFailure();
+  }
+
+  async getPostMediaUrl(_postId: string): Promise<string | null> {
+    return null;
   }
 
   async getMySubmissions(): Promise<UgcAuthorSubmission[]> {

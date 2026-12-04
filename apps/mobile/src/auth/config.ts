@@ -40,7 +40,7 @@ export type AuthConfiguration =
 const LOCAL_SIGNUP_NOTICE = 'New account creation is off by default. Enable it only for a verified local test setup.';
 
 /** A fixture may only be used by a development bundle; the env flag cannot override this guard. */
-export function isDevelopmentFixtureEnabled(
+export function isDevelopmentDemoEnabled(
   isDevelopmentBuild: boolean,
   flag: string | undefined,
 ): boolean {
@@ -133,7 +133,7 @@ function hasAnonymousClientRole(key: string): boolean {
 }
 
 export function resolveAuthConfiguration(environment: AuthEnvironment): AuthConfiguration {
-  const fixtureEnabled = isDevelopmentFixtureEnabled(environment.isDevelopmentBuild, environment.demoAuth);
+  const fixtureEnabled = isDevelopmentDemoEnabled(environment.isDevelopmentBuild, environment.demoAuth);
   const requestedMode = environment.backendMode?.trim().toLowerCase();
   const url = environment.supabaseUrl?.trim() ?? '';
   const clientKey = environment.supabasePublishableKey?.trim()
@@ -160,7 +160,7 @@ export function resolveAuthConfiguration(environment: AuthEnvironment): AuthConf
       mode: 'unavailable',
       demoLoginAvailable: false,
       canSignUp: false,
-      configurationNotice: 'Demo mode was requested, but the fixture is disabled in this build.',
+      configurationNotice: 'Demo mode was requested, but demo data is disabled in this build.',
     };
   }
 

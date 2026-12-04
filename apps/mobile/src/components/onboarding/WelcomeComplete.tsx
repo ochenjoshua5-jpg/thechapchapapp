@@ -37,7 +37,7 @@ export function WelcomeComplete({
           <Sparkles color={designTokens.colors.white} size={34} />
         </View>
         <Text style={styles.celebrationTitle}>You’re all set to explore</Text>
-        <Text style={styles.celebrationCopy}>This is a synthetic prototype, not access to a live community.</Text>
+        <Text style={styles.celebrationCopy}>Your onboarding is complete. Community content is reviewed before it appears.</Text>
       </View>
 
       <View style={styles.summaryCard}>
@@ -49,14 +49,14 @@ export function WelcomeComplete({
         <View style={styles.summaryRow}>
           <View style={styles.pendingDot} />
           <Text style={styles.summaryLabel}>Community access</Text>
-          <Text style={styles.pendingValue} testID="community-access-status">Demo only</Text>
+          <Text style={styles.pendingValue} testID="community-access-status">Approved content only</Text>
         </View>
       </View>
 
       <View accessibilityRole="text" style={styles.pendingNotice}>
-        <Text style={styles.pendingNoticeTitle}>Synthetic preview only</Text>
+        <Text style={styles.pendingNoticeTitle}>Before you post</Text>
         <Text style={styles.pendingNoticeCopy}>
-          This preview does not check age or provide real-user access. Please use fictional information only.
+          Share only information you are comfortable with. Report anything that makes you feel unsafe.
         </Text>
       </View>
     </OnboardingPage>

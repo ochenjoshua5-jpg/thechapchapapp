@@ -1,6 +1,7 @@
 // Account deletion runs in the trusted Supabase Edge Function runtime.
 // Never move SUPABASE_SERVICE_ROLE_KEY into the mobile app or accept a caller-selected user ID.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { validateDeleteRequest } from './guards.ts';
 import { removeUserPostMedia } from './storage.ts';
 
 const headersFor = (request: Request) => {
@@ -26,34 +27,19 @@ Deno.serve(async (request: Request) => {
   if (request.method === 'OPTIONS') {
     return new Response('ok', { headers: headersFor(request) });
   }
-  if (request.method !== 'POST') {
-    return jsonResponse(request, 405, { error: 'Method not allowed.' });
-  }
 
-  const origin = request.headers.get('origin');
-  const allowedOrigin = Deno.env.get('CHAPCHAP_ALLOWED_ORIGIN');
-  if (origin && allowedOrigin && origin !== allowedOrigin) {
-    return jsonResponse(request, 403, { error: 'This app origin is not allowed.' });
+  const guard = validateDeleteRequest({
+    method: request.method,
+    origin: request.headers.get('origin'),
+    allowedOrigin: Deno.env.get('CHAPCHAP_ALLOWED_ORIGIN') ?? undefined,
+    rawBody: await request.text(),
+    authorization: request.headers.get('authorization'),
+  });
+  if (!guard.ok) {
+    return jsonResponse(request, guard.status, { error: guard.error });
   }
-
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse(request, 400, { error: 'This endpoint accepts no account identifier.' });
-  }
-  if (typeof body !== 'object' || body === null || Array.isArray(body) || Object.keys(body).length > 0) {
-    return jsonResponse(request, 400, { error: 'This endpoint accepts no account identifier.' });
-  }
-
-  const authorization = request.headers.get('authorization');
-  if (!authorization?.startsWith('Bearer ')) {
-    return jsonResponse(request, 401, { error: 'Sign in again before deleting your account.' });
-  }
-  const bearerToken = authorization.slice('Bearer '.length).trim();
-  if (!bearerToken) {
-    return jsonResponse(request, 401, { error: 'Sign in again before deleting your account.' });
-  }
+  const { bearerToken } = guard;
+  const authorization = `Bearer ${bearerToken}`;
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY');

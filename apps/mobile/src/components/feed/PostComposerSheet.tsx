@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Alert, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { InterestOption } from '@/src/backend/types';
@@ -22,6 +22,17 @@ type PostComposerSheetProps = {
   onDraftChange: (draft: PostComposerDraft) => void;
   onClose: () => void;
   onSubmit: () => void;
+  /** Photo state lives outside the persisted draft, so a local photo URI is never saved to storage. */
+  photo?: PostComposerPhoto | null;
+  photoMessage?: string | null;
+  canAttachPhoto?: boolean;
+  onAttachPhoto?: () => void;
+  onRemovePhoto?: () => void;
+};
+
+export type PostComposerPhoto = {
+  uri: string;
+  mimeType: string;
 };
 
 export function resolveComposerKeyboardBehavior(platform: string = Platform.OS): 'padding' | 'height' {
@@ -38,13 +49,14 @@ type ContentTileProps = {
   color: string;
   textColor: string;
   disabled?: boolean;
+  disabledHint?: string;
   onPress?: () => void;
 };
 
-function ContentTile({ label, description, color, textColor, disabled = false, onPress }: ContentTileProps) {
+function ContentTile({ label, description, color, textColor, disabled = false, disabledHint, onPress }: ContentTileProps) {
   return (
     <Pressable
-      accessibilityHint={disabled ? `${label} is paused until moderation is operational.` : undefined}
+      accessibilityHint={disabled ? (disabledHint ?? `${label} is paused until moderation is operational.`) : undefined}
       accessibilityLabel={disabled ? `${label}, paused` : label}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
@@ -79,6 +91,11 @@ export function PostComposerSheet({
   onDraftChange,
   onClose,
   onSubmit,
+  photo = null,
+  photoMessage = null,
+  canAttachPhoto = false,
+  onAttachPhoto,
+  onRemovePhoto,
 }: PostComposerSheetProps) {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
@@ -203,11 +220,29 @@ export function PostComposerSheet({
                       onPress={() => chooseKind('poll')}
                       textColor={designTokens.colors.primaryStrong}
                     />
-                    <ContentTile color="#F1F0F6" description="Paused" disabled label="Photo" textColor="#777482" />
-                    <ContentTile color="#F1F0F6" description="Open replies paused" disabled label="Daily question" textColor="#777482" />
+                    <ContentTile
+                      color={canAttachPhoto ? designTokens.colors.primary : '#F1F0F6'}
+                      description={canAttachPhoto ? 'Add one JPEG, PNG, or WebP' : 'Live accounts only'}
+                      disabled={!canAttachPhoto}
+                      disabledHint="Photos need a signed-in account."
+                      label="Photo"
+                      onPress={() => {
+                        chooseKind('text');
+                        onAttachPhoto?.();
+                      }}
+                      textColor={canAttachPhoto ? designTokens.colors.primaryStrong : '#777482'}
+                    />
+                    <ContentTile
+                      color="#F1F0F6"
+                      description="Moderator-published"
+                      disabled
+                      disabledHint="Daily questions are published by campus moderators and appear in the feed with replies."
+                      label="Daily question"
+                      textColor="#777482"
+                    />
                   </View>
                   <Text style={styles.safetyNote}>
-                    Photos, video, music, stories and public replies are paused until moderation is operational.
+                    Video, music and stories are paused until moderation is operational. Replies are open on approved posts.
                   </Text>
                 </>
               ) : (
@@ -238,6 +273,35 @@ export function PostComposerSheet({
                     value={draft.body}
                   />
                   <Text style={styles.counter}>{bodyCount}/{bodyLimit}</Text>
+
+                  {draft.kind === 'text' && (photo || photoMessage) ? (
+                    <View style={styles.photoSection}>
+                      {photo ? (
+                        <>
+                          <Image
+                            accessibilityIgnoresInvertColors
+                            accessibilityLabel="Selected photo preview"
+                            resizeMode="cover"
+                            source={{ uri: photo.uri }}
+                            style={styles.photoPreview}
+                          />
+                          <Pressable
+                            accessibilityHint="Removes the photo from this post. Your text is kept."
+                            accessibilityLabel="Remove photo"
+                            accessibilityRole="button"
+                            disabled={isSubmitting}
+                            onPress={() => onRemovePhoto?.()}
+                            style={styles.removePhotoButton}
+                          >
+                            <Text style={styles.changeTypeText}>Remove photo</Text>
+                          </Pressable>
+                        </>
+                      ) : null}
+                      {photoMessage ? (
+                        <Text accessibilityRole="alert" style={styles.photoError}>{photoMessage}</Text>
+                      ) : null}
+                    </View>
+                  ) : null}
 
                   {draft.kind === 'poll' ? (
                     <View style={styles.pollOptionsSection}>
@@ -494,6 +558,25 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 15,
     textAlign: 'center',
+  },
+  photoSection: {
+    gap: designTokens.spacing.sm,
+  },
+  photoPreview: {
+    backgroundColor: designTokens.colors.primarySoft,
+    borderRadius: designTokens.radii.control,
+    height: 200,
+    width: '100%',
+  },
+  removePhotoButton: {
+    alignSelf: 'flex-start',
+    justifyContent: 'center',
+    minHeight: 48,
+    minWidth: 48,
+  },
+  photoError: {
+    color: designTokens.colors.danger,
+    fontSize: 13,
   },
   disabledTileText: {
     color: designTokens.colors.mutedStrong,

@@ -15,11 +15,10 @@ export default function MySpaceRoute() {
 
   useFocusEffect(useCallback(() => {
     let isActive = true;
-    const canReadDemoNotices = mode === 'demo'
-      && session?.isDemo === true
-      && notificationsRepository.mode === 'demo';
+    const canReadNotices = (mode === 'demo' && session?.isDemo === true && notificationsRepository.mode === 'demo')
+      || ((mode === 'supabase' || mode === 'local-supabase') && session !== null && session.isDemo !== true && notificationsRepository.mode === 'supabase');
 
-    if (!canReadDemoNotices) {
+    if (!canReadNotices) {
       setUnreadNotificationCount(0);
       return () => {
         isActive = false;
@@ -37,7 +36,7 @@ export default function MySpaceRoute() {
     return () => {
       isActive = false;
     };
-  }, [mode, session?.isDemo]));
+  }, [mode, session]));
 
   const handleSignOut = async () => {
     setSignOutError(null);
@@ -56,6 +55,7 @@ export default function MySpaceRoute() {
     <ProfileOverviewScreen
       hasSession={Boolean(session)}
       isDemoSession={session?.isDemo === true}
+      noticesEnabled={(mode === 'demo' && session?.isDemo === true) || ((mode === 'supabase' || mode === 'local-supabase') && session !== null && session.isDemo !== true)}
       onEdit={() => router.push('/profile/edit')}
       onNotifications={() => router.push('/profile/notifications')}
       onSettings={() => router.push('/profile/settings')}

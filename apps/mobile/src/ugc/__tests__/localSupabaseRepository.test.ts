@@ -62,6 +62,7 @@ describe('local Supabase UGC repository', () => {
           createdAt: timestamp,
           moderationState: 'approved',
           options: [],
+          hasMedia: false,
         },
         {
           id: pollId,
@@ -73,6 +74,7 @@ describe('local Supabase UGC repository', () => {
             { id: optionId, position: 1, text: 'Science' },
             { id: '00000000-0000-4000-8000-000000000105', position: 2, text: 'Reading' },
           ],
+          hasMedia: false,
         },
       ],
       nextCursor: 'opaque_cursor_1',
@@ -239,4 +241,94 @@ describe('local Supabase UGC repository', () => {
       expect((error as Error).message).not.toContain('private database detail');
     }
   });
+
+  it('lists replies with a keyset cursor and never exposes author identifiers', async () => {
+    const replyId = '00000000-0000-4000-8000-000000000201';
+    const { client, rpc } = makeClient({
+      replies: [{ id: replyId, body: 'Good luck!', createdAt: timestamp, authorLabel: 'Community member', isOwn: false, authorUserId: 'private-author' }],
+      hasMore: true,
+      nextCursor: { createdAt: timestamp, id: replyId },
+    });
+    const repository = new LocalSupabaseUgcRepository(client);
+
+    const page = await repository.listReplies(postId, null, 20);
+
+    expect(rpc).toHaveBeenCalledWith('list_post_replies', {
+      p_post_id: postId,
+      p_before_created_at: null,
+      p_before_id: null,
+      p_limit: 20,
+    });
+    expect(page.replies).toEqual([{ id: replyId, body: 'Good luck!', createdAt: timestamp, authorLabel: 'Community member', isOwn: false }]);
+    expect(page.nextCursor).toEqual({ createdAt: timestamp, id: replyId });
+    expect(JSON.stringify(page)).not.toContain('private-author');
+  });
+
+  it('fails closed on malformed reply pages and invalid reply input before any request', async () => {
+    const malformed = makeClient({ replies: [], hasMore: 'yes' });
+    await expect(new LocalSupabaseUgcRepository(malformed.client).listReplies(postId)).rejects.toMatchObject({ code: 'INVALID_DATA' });
+
+    const unused = makeClient({});
+    const repository = new LocalSupabaseUgcRepository(unused.client);
+    await expect(repository.createReply({ postId, body: '   ', idempotencyKey })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    await expect(repository.createReply({ postId, body: 'x'.repeat(501), idempotencyKey })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    await expect(repository.createReply({ postId, body: 'bad\u0001text', idempotencyKey })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    await expect(repository.listReplies('not-a-uuid')).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    expect(unused.rpc).not.toHaveBeenCalled();
+  });
+
+  it('sends a reply with its idempotency key and maps a reused key to a conflict', async () => {
+    const ok = makeClient({ replyId: postId, createdAt: timestamp, idempotent: false });
+    await expect(new LocalSupabaseUgcRepository(ok.client).createReply({ postId, body: ' Thanks ', idempotencyKey }))
+      .resolves.toEqual({ replyId: postId, createdAt: timestamp, idempotent: false });
+    expect(ok.rpc).toHaveBeenCalledWith('create_post_reply', { p_post_id: postId, p_body: 'Thanks', p_idempotency_key: idempotencyKey });
+
+    const reused = makeClient(null, { code: '23505', message: 'Idempotency key was already used for a different request.' });
+    await expect(new LocalSupabaseUgcRepository(reused.client).createReply({ postId, body: 'Thanks', idempotencyKey }))
+      .rejects.toMatchObject({ code: 'CONFLICT' });
+  });
+
+  it('deletes only through the owner RPC and reports ownership failures as not found', async () => {
+    const replyId = '00000000-0000-4000-8000-000000000202';
+    const ok = makeClient(null);
+    await new LocalSupabaseUgcRepository(ok.client).deleteMyReply(replyId);
+    expect(ok.rpc).toHaveBeenCalledWith('delete_my_post_reply', { p_reply_id: replyId });
+
+    const denied = makeClient(null, { code: 'P0002', message: 'Reply is not available.' });
+    await expect(new LocalSupabaseUgcRepository(denied.client).deleteMyReply(replyId)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('creates photo posts only for owner-scoped storage paths and never sends a client-chosen campus', async () => {
+    const path = `${'00000000-0000-4000-8000-000000000301'}/${'00000000-0000-4000-8000-000000000302'}.jpg`;
+    const { client, rpc } = makeClient({ postId, moderationState: 'pending', createdAt: timestamp, idempotent: false });
+    const repository = new LocalSupabaseUgcRepository(client);
+
+    await repository.createPhotoPost({ body: 'Library view', storagePath: path, idempotencyKey });
+    expect(rpc).toHaveBeenCalledWith('create_community_photo_post', {
+      p_body: 'Library view',
+      p_storage_path: path,
+      p_idempotency_key: idempotencyKey,
+    });
+
+    await expect(repository.createPhotoPost({ body: 'Library view', storagePath: 'someone-else/photo.jpg', idempotencyKey }))
+      .rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses to upload disallowed MIME types and returns a display URL only for a visible photo', async () => {
+    const { client } = makeClient(null);
+    const repository = new LocalSupabaseUgcRepository(client);
+    await expect(repository.uploadPostPhoto({ localUri: 'file:///photo.gif', mimeType: 'image/gif' }))
+      .rejects.toMatchObject({ code: 'INVALID_INPUT' });
+
+    const visible = makeClient('00000000-0000-4000-8000-000000000301/00000000-0000-4000-8000-000000000302.jpg');
+    const signed = jest.fn().mockResolvedValue({ data: { signedUrl: 'https://storage.example/signed' }, error: null });
+    (visible.client as unknown as { storage: unknown }).storage = { from: jest.fn(() => ({ createSignedUrl: signed })) };
+    await expect(new LocalSupabaseUgcRepository(visible.client).getPostMediaUrl(postId)).resolves.toBe('https://storage.example/signed');
+    expect(signed).toHaveBeenCalledWith('00000000-0000-4000-8000-000000000301/00000000-0000-4000-8000-000000000302.jpg', 300);
+
+    const hidden = makeClient(null);
+    await expect(new LocalSupabaseUgcRepository(hidden.client).getPostMediaUrl(postId)).resolves.toBeNull();
+  });
+
 });
