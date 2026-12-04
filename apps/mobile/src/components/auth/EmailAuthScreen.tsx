@@ -78,7 +78,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
       if (isSignUp) {
         const result = await auth.signUpWithEmail(credentials);
         if (result.status === 'confirmation-required') {
-          setInfoMessage('If confirmation is enabled, check your email and then sign in.');
+          setInfoMessage(`We sent a confirmation link to ${credentials.email}. Open it on this device to finish signing up.`);
           return;
         }
       } else {

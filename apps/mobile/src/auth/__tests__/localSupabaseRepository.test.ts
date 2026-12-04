@@ -44,7 +44,7 @@ describe('local Supabase auth adapter', () => {
     const { client, auth } = makeClient();
     const repository = new LocalSupabaseAuthRepository(client, false);
     await repository.requestPasswordReset('user@example.test');
-    expect(auth.resetPasswordForEmail).toHaveBeenCalledWith('user@example.test');
+    expect(auth.resetPasswordForEmail).toHaveBeenCalledWith('user@example.test', expect.anything());
   });
 
   it('uses local-scope sign-out so leaving a session does not require network access', async () => {

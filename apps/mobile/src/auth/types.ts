@@ -22,6 +22,8 @@ export type AuthErrorCode =
   | 'CONFIRMATION_REQUIRED'
   | 'BACKEND_UNAVAILABLE'
   | 'PROFILE_UNAVAILABLE'
+  | 'RATE_LIMITED'
+  | 'EMAIL_NOT_CONFIRMED'
   | 'UNKNOWN';
 
 export class AuthFailure extends Error {
@@ -46,6 +48,7 @@ export type AuthRepository = {
   signInWithEmail(input: { email: string; password: string }): Promise<AuthSession>;
   signUpWithEmail(input: { email: string; password: string }): Promise<SignUpResult>;
   requestPasswordReset?(email: string): Promise<void>;
+  updatePassword?(password: string): Promise<void>;
   signInWithDemo(): Promise<AuthSession>;
   signOut(): Promise<void>;
   getMyProfile(): Promise<OwnProfile>;
