@@ -152,7 +152,6 @@ export function CommunityGroupCard({ group, campusLabel, interestLabels, onRepor
         <View style={[styles.groupArtworkBadge, { backgroundColor: palette.iconSurface }]}>
           <Text style={[styles.groupArtworkBadgeText, { color: palette.accent }]}>INTEREST GROUP</Text>
         </View>
-        <View accessible={false} pointerEvents="none" style={[styles.groupArtworkOrb, { borderColor: palette.iconSurface }]} />
       </View>
 
       <View style={styles.groupCardBody}>

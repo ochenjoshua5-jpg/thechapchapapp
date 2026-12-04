@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     paddingVertical: designTokens.spacing.sm,
     shadowColor: designTokens.colors.foreground,
     shadowOffset: { width: 0, height: designTokens.spacing.xs / 2 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0,
     shadowRadius: designTokens.spacing.sm,
   },
   message: {
