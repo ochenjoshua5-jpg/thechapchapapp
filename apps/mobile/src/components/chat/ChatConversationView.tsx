@@ -2,7 +2,6 @@ import { ChevronLeft, UserRound } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
-import { DEMO_USER_ID } from '@/src/auth/demoAuthRepository';
 import { ChatFailure } from '@/src/chat/errors';
 import type { ChatMessage, ChatRepository, ChatThread } from '@/src/chat/types';
 import { ChatComposer } from '@/src/components/chat/ChatComposer';
@@ -14,6 +13,8 @@ import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 
 type ChatConversationViewProps = {
   conversationId: string;
+  /** Auth-derived id of the signed-in viewer; used only to align the viewer's own bubbles. */
+  currentUserId: string | null;
   repository: ChatRepository;
   onBack: () => void;
   onUpdated: () => void;
@@ -38,6 +39,7 @@ function getFailure(error: unknown): SendFailure {
 
 export function ChatConversationView({
   conversationId,
+  currentUserId,
   repository,
   onBack,
   onUpdated,
@@ -55,6 +57,7 @@ export function ChatConversationView({
   const sendInFlight = useRef(false);
   const loadSequence = useRef(0);
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const stickToEnd = useRef(true);
 
   const loadThread = useCallback(async () => {
     const request = ++loadSequence.current;
@@ -96,6 +99,37 @@ export function ChatConversationView({
     };
   }, [loadThread]);
 
+  // Refresh signal only: the callback re-reads through the RPCs, so broadcasts carry no message content.
+  const refreshFromServer = useCallback(() => {
+    if (sendInFlight.current) return;
+    void loadThread();
+  }, [loadThread]);
+
+  useEffect(() => {
+    if (!repository.subscribe) return undefined;
+    return repository.subscribe(conversationId, refreshFromServer);
+  }, [conversationId, refreshFromServer, repository]);
+
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const olderCursor = thread?.olderCursor ?? null;
+  const loadOlder = useCallback(async () => {
+    if (!olderCursor || loadingOlder) return;
+    setLoadingOlder(true);
+    try {
+      const page = await repository.loadOlderMessages(conversationId, olderCursor);
+      setThread((current) => current ? {
+        ...current,
+        messages: [...page.messages, ...current.messages.filter((item) => !page.messages.some((older) => older.id === item.id))],
+        olderCursor: page.nextCursor,
+      } : current);
+    } catch (error) {
+      if (error instanceof ChatFailure && error.code === 'FORBIDDEN') onAccessRevoked();
+      else setLoadFailure('Earlier messages could not be loaded. Try again.');
+    } finally {
+      setLoadingOlder(false);
+    }
+  }, [conversationId, loadingOlder, olderCursor, onAccessRevoked, repository]);
+
   const changeDraft = useCallback((value: string) => {
     if (sendState === 'failed' && value !== draftRef.current) {
       idempotencyKeyRef.current = null;
@@ -119,7 +153,7 @@ export function ChatConversationView({
     setPendingMessage({
       id: `pending-${idempotencyKey}`,
       conversationId,
-      senderUserId: DEMO_USER_ID,
+      senderUserId: currentUserId ?? '',
       body,
       createdAt: new Date().toISOString(),
     });
@@ -151,7 +185,7 @@ export function ChatConversationView({
     } finally {
       sendInFlight.current = false;
     }
-  }, [conversationId, onAccessRevoked, onUpdated, repository, thread]);
+  }, [conversationId, currentUserId, onAccessRevoked, onUpdated, repository, thread]);
 
   const retrySend = useCallback(() => {
     if (sendState !== 'failed' || !sendFailure?.retryable) return;
@@ -191,7 +225,14 @@ export function ChatConversationView({
           <ScrollView
             contentContainerStyle={[styles.messageList, renderedMessages.length === 0 && styles.messageListEmpty]}
             keyboardShouldPersistTaps="handled"
-            onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: false })}
+            onContentSizeChange={() => {
+              if (stickToEnd.current) scrollRef.current?.scrollToEnd({ animated: false });
+            }}
+            onScroll={(event) => {
+              const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+              stickToEnd.current = contentOffset.y + layoutMeasurement.height >= contentSize.height - 48;
+            }}
+            scrollEventThrottle={120}
             ref={scrollRef}
             showsVerticalScrollIndicator={false}
             testID="chat-message-list"
@@ -199,6 +240,18 @@ export function ChatConversationView({
             <View style={styles.privateHint}>
               <Text style={styles.privateHintText}>Text messages only. Calls and attachments are not available.</Text>
             </View>
+            {thread.olderCursor ? (
+              <Pressable
+                accessibilityLabel="Load earlier messages"
+                accessibilityRole="button"
+                accessibilityState={{ busy: loadingOlder, disabled: loadingOlder }}
+                disabled={loadingOlder}
+                onPress={() => void loadOlder()}
+                style={styles.loadOlder}
+              >
+                <Text style={styles.loadOlderText}>{loadingOlder ? 'Loading earlier messages…' : 'Load earlier messages'}</Text>
+              </Pressable>
+            ) : null}
             {renderedMessages.length === 0 ? (
               <View style={styles.emptyThread}>
                 <Text accessibilityRole="header" style={styles.emptyTitle}>No messages yet</Text>
@@ -207,7 +260,7 @@ export function ChatConversationView({
             ) : renderedMessages.map((message) => (
               <MessageBubble
                 deliveryState={pendingMessage?.id === message.id ? 'sending' : 'sent'}
-                isOwnMessage={message.senderUserId === DEMO_USER_ID}
+                isOwnMessage={currentUserId !== null && message.senderUserId === currentUserId}
                 key={message.id}
                 message={message}
               />
@@ -234,6 +287,19 @@ export function ChatConversationView({
 }
 
 const styles = StyleSheet.create({
+  loadOlder: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+    minWidth: 48,
+    paddingHorizontal: 16,
+  },
+  loadOlderText: {
+    color: designTokens.colors.primaryStrong,
+    fontSize: 14,
+    fontWeight: '600',
+  },
   container: {
     flex: 1,
     gap: designTokens.spacing.sm,

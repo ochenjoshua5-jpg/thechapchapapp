@@ -41,7 +41,7 @@ export function AgeConsentGate({ initialVisibility, hasCampus, onContinue, onBac
         </View>
         <View style={styles.bulletRow}>
           <Text accessibilityElementsHidden style={styles.bullet}>•</Text>
-          <Text style={styles.bulletCopy}>No school or identity verification workflow is used in this demo.</Text>
+          <Text style={styles.bulletCopy}>No school or identity verification workflow is used in this app yet.</Text>
         </View>
       </View>
 

@@ -385,3 +385,108 @@ export type SafeNotification = {
 - `NotificationFailure` codes are `DISABLED`, `NOT_AUTHENTICATED`, `INVALID_INPUT`, `INVALID_DATA`, and `UNAVAILABLE`; provider/storage details are not included in UI copy.
 
 A future Supabase-backed chat cannot use this local contract as authorization. Before enabling it, server-side policies must recheck the seeded-account allow-list, current `auth.uid()`, accepted relationship, current channel membership, and both block directions for every read/write. Supabase Realtime must use a private channel (`private: true`, public access disabled) with tested authorization policies; do not attempt to enable RLS on the managed `realtime.messages` table through an app migration. See `docs/DAY13_CHAT_NOTIFICATIONS.md` for UI states, operational limitations, and validation evidence.
+
+## Pass 1 production isolation and notices — implementation note
+
+Status: partial Pass 1. Items below are implemented and locally verified. Items under "Deferred" are not implemented.
+
+### Implemented
+
+- **Production bundle isolation.** `apps/mobile/metro.config.js` resolves `@/src/backend/demoRuntime` to an empty module when `EXPO_PUBLIC_BACKEND_MODE=supabase`. The demo repositories, fixture data, and demo-only copy therefore never enter a supabase export. `src/backend/runtime.ts` loads the demo runtime lazily and only when `BUILD_PERMITS_DEMO` (mode not `supabase`) holds. Demo and unset builds keep demo mode.
+- **Shared catalogue.** `src/backend/catalog.ts` holds the real campus and interest options (`CAMPUS_OPTIONS`, `INTEREST_OPTIONS`). It replaces the demo-named constants in production screens. No RPC or DTO changed.
+- **Production copy.** Synthetic and prototype wording was removed from production-reachable screens and the web manifest. Demo-only copy is gated inline on the build mode so the minifier drops it from supabase builds.
+- **Chat own-message alignment.** `ChatConversationView` takes `currentUserId` from the auth session, not a demo UUID.
+- **Notifications badge.** `my-space.tsx` reads unread counts from `LocalSupabaseNotificationsRepository` for real signed-in accounts (`list_my_notifications` RPC, owner-only RLS). `ProfileOverviewScreen` takes a `noticesEnabled` prop.
+- **Scanner.** `scripts/scan-production-bundle.cjs` now also rejects demo repository class names, `DEMO_*` identifiers, `demoRuntime`, fixture UUIDs, `synthetic`, `fixture`, and the demo copy phrases listed in the script.
+
+### Corrected statement
+
+The Day 13 note above says real and local-Supabase notifications use `DisabledNotificationsRepository`. That is no longer true. Supabase mode uses `LocalSupabaseNotificationsRepository` for the in-app notice list and unread count. The existing `community_notifications` table and RPCs (`list_my_notifications`, `mark_notification_read`, `mark_all_notifications_read`) are the only server surface for it.
+
+### Deferred (not implemented in this pass)
+
+- **Campus model for users with `campus_slug IS NULL`.** The `20261202000100` migration permits null campus, but the campus helpers (`ugc_private_actor_campus`, `private.connection_eligible_campus`, `private.safety_actor_campus`) and about 65 campus joins still fail closed without a campus. The existing test `optional_campus_onboarding.test.sql` asserts that behaviour. Changing it needs a product decision on the single shared scope. It is not changed here.
+- **Post replies** (`community_post_replies`, keyset list RPC, create RPC, `post_reply` trigger), **Daily Question replies**, and **photo uploads** (`post-media` bucket, `storage.objects` RLS). None is implemented, and no migration for them exists.
+- **`safety_update` trigger.** The `community_notifications.kind` check already allows it. No trigger writes it yet.
+
+### Verification
+
+- Local PostgreSQL 16 with a Supabase auth stub, pgTAP 1.3.3 built from its upstream source. All 16 migrations apply in order. The 15 existing pgTAP files pass 282/282 on a clean reset.
+- No Docker or `supabase` CLI runtime was available. `supabase db reset` and `supabase test db` were not run here.
+
+## Pass 2 — private chat, replies, photos, moderation, and account deletion
+
+Status: implemented on branch `arena/ed578fab-thechapchapapp` and verified locally. Remote Supabase migrations and any Vercel or Netlify deployment have **not** been applied or triggered; they need explicit confirmation first.
+
+Shared rules for every RPC below:
+- Callers must be signed in (`auth.uid()`), with `account_status = 'active'`. Anonymous calls get SQLSTATE `42501`.
+- Blocks apply in both directions. A block or suspension revokes access on the next call, with no cached allow.
+- Clients never read or write the base tables directly. Row-level security limits direct reads to the same predicates the RPCs use.
+- Keyset pagination only. Cursors are `(created_at, id)` pairs. There are no offset pages.
+- Idempotent writes take a caller-generated UUID key. The server stores a SHA-256 request digest. Replaying the same key returns the stored result with `idempotent: true`. Reusing a key for different content returns `23505`.
+- Free text is plain text: control characters are rejected and nothing is rendered as HTML or Markdown.
+
+### Private chat (accepted connections only)
+
+Access requires an `accepted` row in `community_connection_requests` between the two users, both accounts active, and no block in either direction. The rule lives in `private.chat_access_allowed(user, conversation)`.
+
+| RPC | Arguments | Returns | Notes |
+| --- | --- | --- | --- |
+| `chat_open_conversation` | `p_peer_user_id uuid` | conversation id | Opens or reuses the 1:1 thread. Denied unless the connection is accepted. |
+| `chat_list_conversations` | none | conversations with unread status | Only conversations the caller can still access. |
+| `chat_get_messages` | `p_conversation_id, p_before_created_at, p_before_id, p_limit` | oldest-first page + cursor | `p_limit` is clamped to 1–50. |
+| `chat_send_message` | `p_conversation_id, p_body, p_idempotency_key` | message + `idempotent` | 1–500 plain-text characters. Rate limit: 20 messages per sender per minute, `53400`. |
+| `chat_mark_read` | `p_conversation_id` | void | Members only. |
+
+Realtime: `realtime.messages` has RLS limited to conversation participants who still pass `chat_access_allowed`. The client subscribes to a private channel per conversation and falls back to polling when the channel drops. Blocking or suspension removes the subscription's authority on the server side, so the client must treat a `FORBIDDEN` response as final and close the thread.
+
+Client: `LocalSupabaseChatRepository` (`apps/mobile/src/chat/localSupabaseRepository.ts`). `ChatScreen` and `ChatConversationView` use it for `supabase` and `local-supabase`. Failed sends keep the draft and retry with the same key.
+
+### Post replies
+
+Table `community_post_replies` (RLS on, no direct client grants).
+
+| RPC | Arguments | Returns | Notes |
+| --- | --- | --- | --- |
+| `create_post_reply` | `p_post_id, p_body, p_idempotency_key` | `{ replyId, createdAt, idempotent }` | Post must be approved and visible to the caller on the same campus. Body 1–500 characters. Rate limit: 20 replies per hour (`P0001`). Blocks apply both ways. |
+| `list_post_replies` | `p_post_id, p_before_created_at, p_before_id, p_limit` | `{ replies, hasMore, nextCursor }` | Oldest first within a page. Replies from blocked users are hidden from the blocker and from the blocked user. Replies carry the neutral label `Community member`, never a display name or campus. |
+| `delete_my_post_reply` | `p_reply_id` | void | Author only. Otherwise `P0002`. |
+
+Trigger `private.guard_reply_author_active` rejects inserts from non-active authors. Trigger `private.notify_post_reply` writes a `post_reply` notice to the post author, except when the author replies to their own post or a block applies.
+
+Daily Question: `publish_daily_question(p_campus_slug, p_question, p_question_date)` is moderator-only, one per campus per day in `Africa/Kampala`. It creates an ordinary approved post authored by the moderator account. `get_daily_question()` returns today's question for the caller's campus. Replies on the Daily Question use the normal reply path.
+
+### Photo posts
+
+- Bucket `post-media`: private, 5 MB limit, MIME allow-list `image/jpeg`, `image/png`, `image/webp`.
+- `storage.objects` policies: insert, update, and delete only inside the caller's own folder, `{auth.uid()}/…`. Read is granted only through `private.can_read_post_media_object`, which allows the owner and viewers who can see the approved post.
+- `create_community_photo_post(p_body, p_storage_path, p_idempotency_key)`: body 1–1000 characters. The path must match the caller's folder. The object's stored MIME type and size are checked from storage metadata, not from client values. Each object attaches to one post. Rate limit: 10 uploads per hour.
+- `get_post_media_path(p_post_id)`: returns the path only for a visible post. The client then requests a signed URL with a short TTL (300 seconds). Storage paths are never included in the feed.
+- `get_campus_feed` adds a boolean `hasMedia` only.
+- Client: `LocalSupabaseUgcRepository.uploadPostPhoto`, `createPhotoPost`, `getPostMediaUrl`. The composer keeps the photo in memory and never writes it to the saved draft. Upload failures and load failures show a retry control.
+
+### Reply reports and moderation
+
+- `create_safety_report` accepts target type `reply`. Visibility is checked against the reply's post and author.
+- `inspect_safety_report_content(p_report_id)` returns the content for `post`, `reply`, and `profile` targets. Each call writes an audit row.
+- `review_safety_report(p_report_id, p_decision, p_moderator_note)`: decisions `dismiss`, `remove_content`, `suspend_account`. The reporter gets a `safety_update` notice that does not name the subject, the content, or the moderator.
+- `list_safety_reports(p_status, p_target_type, p_after_created_at, p_after_report_id, p_page_size)` returns `{ reports, hasMore, nextCursor }`, with page size clamped 1–50. The former 50-report cap is gone; the client pages with "Load more reports". The client fails closed when `hasMore` is absent.
+
+### Account deletion (`supabase/functions/delete-my-account`)
+
+Order of operations in `index.ts`:
+1. Validate the bearer token through Auth. Reject missing or malformed requests (`guards.ts`, `validateDeleteRequest`).
+2. Remove the caller's `post-media` objects, walking `{userId}/` recursively (`storage.ts`, `removeUserPostMedia`). Storage failures stop the flow before the account is deleted, so a retry can finish.
+3. Delete the Auth user. Foreign keys from `profiles` cascade to posts, replies, reactions, poll votes, photo records, chat conversation members, chat messages, connection requests, blocks, notices, and idempotency rows. `profiles` itself cascades from `auth.users`.
+
+Retained on purpose, and disclosed in `public/delete-account.html` and `public/privacy.html`:
+- `safety_reports` has no profile foreign key, so moderation evidence survives deletion with its subject ID detached from any profile.
+- Safety audit records are append-only and are retained.
+- Database backups expire on the hosting provider's schedule. No retention period has been approved.
+
+Tests: `deno test supabase/functions/delete-my-account/` (14 tests: guards and storage cleanup, using local assertion helpers because `jsr:` imports cannot load in this sandbox).
+
+### Verification
+
+- pgTAP (`supabase/tests/database/`): `private_chat_authorization` 32/32, `replies_media_authorization` 59/59, `moderation_pagination_authorization` plan 27, and the earlier suites. Full run reports `TOTAL FAILURES: 0`. Run on a local PostgreSQL 16 harness, because Docker is not available here.
+- Jest: `npm test` across the app (see `LAUNCH_SETUP.md` for the current counts).

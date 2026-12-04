@@ -63,6 +63,12 @@ function makeRepository(items: CampusFeedItem[] = [textPost, pollPost]) {
     }),
     reactToPost: jest.fn().mockResolvedValue({ id: '00000000-0000-4000-8000-000000000407', idempotent: false }),
     voteInPoll: jest.fn().mockResolvedValue({ id: '00000000-0000-4000-8000-000000000408', idempotent: false }),
+    listReplies: jest.fn().mockResolvedValue({ replies: [], hasMore: false, nextCursor: null }),
+    createReply: jest.fn().mockResolvedValue({ replyId: '00000000-0000-4000-8000-000000000409', createdAt: '2026-11-29T10:05:00.000Z', idempotent: false }),
+    deleteMyReply: jest.fn().mockResolvedValue(undefined),
+    uploadPostPhoto: jest.fn().mockResolvedValue('00000000-0000-4000-8000-000000000410/00000000-0000-4000-8000-000000000411.jpg'),
+    createPhotoPost: jest.fn().mockResolvedValue({ postId: '00000000-0000-4000-8000-000000000412', moderationState: 'pending', createdAt: '2026-11-29T10:06:00.000Z', idempotent: false }),
+    getPostMediaUrl: jest.fn().mockResolvedValue(null),
   };
   return repository;
 }
@@ -195,7 +201,7 @@ describe('FeedScreen', () => {
     const { findByRole, getByRole, queryByText, findByText, getByText } = await renderFeed(repository);
 
     await findByText('A post about campus life.');
-    expect(queryByText('Text and polls appear in your local demo.')).toBeTruthy();
+    expect(queryByText('Text and polls appear in your local test feed.')).toBeTruthy();
     await fireEvent.press(getByRole('button', { name: 'Polls' }));
     expect(queryByText('A post about campus life.')).toBeNull();
     expect(getByRole('radio', { name: 'Vote for Mathematics' })).toBeTruthy();

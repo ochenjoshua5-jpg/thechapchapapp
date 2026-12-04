@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import * as ImagePicker from 'expo-image-picker';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { DEMO_CAMPUSES, DEMO_INTERESTS } from '@/src/backend/demoData';
+import { CAMPUS_OPTIONS, INTEREST_OPTIONS } from '@/src/backend/catalog';
 import { onboardingRepository } from '@/src/onboarding/runtime';
 import type { OnboardingRepository } from '@/src/onboarding/types';
 import { appDataStorage, type KeyValueStorage } from '@/src/auth/storage';
@@ -10,7 +11,7 @@ import { Button } from '@/src/components/Button';
 import { DailyQuestionCard } from '@/src/components/feed/DailyQuestionCard';
 import { FeedList } from '@/src/components/feed/FeedList';
 import { FeedPostCard } from '@/src/components/feed/FeedPostCard';
-import { PostComposerSheet } from '@/src/components/feed/PostComposerSheet';
+import { PostComposerSheet, type PostComposerPhoto } from '@/src/components/feed/PostComposerSheet';
 import {
   createEmptyPostComposerDraft,
   parsePostComposerDraft,
@@ -21,6 +22,7 @@ import {
 import type { BackendMode } from '@/src/backend/types';
 import type { UgcAuthorSubmission, UgcRepository, CampusFeedItem } from '@/src/ugc/types';
 import { UgcFailure } from '@/src/ugc/errors';
+import { POST_PHOTO_MAX_BYTES, POST_PHOTO_MIME_TYPES } from '@/src/ugc/types';
 import { describeFailure } from '@/src/components/feed/feedFailure';
 import { usePostActions } from '@/src/components/feed/usePostActions';
 import { createIdempotencyKey } from '@/src/ugc/idempotency';
@@ -90,9 +92,16 @@ function appendUnique(existing: CampusFeedItem[], incoming: CampusFeedItem[]): C
   return [...existing, ...additions];
 }
 
+function guessPhotoMimeType(uri: string): string {
+  const path = uri.split('?')[0]?.toLowerCase() ?? '';
+  if (path.endsWith('.png')) return 'image/png';
+  if (path.endsWith('.webp')) return 'image/webp';
+  return 'image/jpeg';
+}
+
 function getCampusLabel(slug: string | null): string | null {
   if (!slug) return null;
-  return DEMO_CAMPUSES.find((campus) => campus.slug === slug)?.label ?? null;
+  return CAMPUS_OPTIONS.find((campus) => campus.slug === slug)?.label ?? null;
 }
 
 function statusCopy(state: UgcAuthorSubmission['moderationState']): { title: string; message: string; tone: 'pending' | 'approved' | 'rejected' } {
@@ -256,6 +265,10 @@ export function FeedScreen({
   const [draftStorageWarning, setDraftStorageWarning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitFailure, setSubmitFailure] = useState<SubmitFailure | null>(null);
+  // Photo selection and its uploaded path live in memory only. They are never written to the draft storage.
+  const [photoSelection, setPhotoSelection] = useState<PostComposerPhoto | null>(null);
+  const [uploadedPhotoPath, setUploadedPhotoPath] = useState<string | null>(null);
+  const [photoMessage, setPhotoMessage] = useState<string | null>(null);
   const [lastSubmission, setLastSubmission] = useState<UgcAuthorSubmission | null>(null);
   const [submissionStatusUnavailable, setSubmissionStatusUnavailable] = useState(false);
   const [submissionStatusAttempt, setSubmissionStatusAttempt] = useState(0);
@@ -526,8 +539,18 @@ export function FeedScreen({
     }
   }, [feed.failure?.scope, feed.items.length, feed.nextCursor, loadMore, refreshFeed]);
 
+  const clearPhoto = useCallback(() => {
+    setPhotoSelection(null);
+    setUploadedPhotoPath(null);
+    setPhotoMessage(null);
+  }, []);
+
   const updateDraft = useCallback((nextDraft: PostComposerDraft) => {
     const current = composerDraftRef.current;
+    if (nextDraft.kind === 'poll') {
+      // Photos attach to text posts only.
+      clearPhoto();
+    }
     const requestChanged = current.kind !== nextDraft.kind
       || current.body !== nextDraft.body
       || JSON.stringify(current.options) !== JSON.stringify(nextDraft.options);
@@ -538,6 +561,39 @@ export function FeedScreen({
     composerDraftRef.current = normalized;
     setComposerDraft(normalized);
     if (requestChanged) setSubmitFailure(null);
+  }, [clearPhoto]);
+
+  const handleAttachPhoto = useCallback(async () => {
+    setPhotoMessage(null);
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync(false);
+      if (!permission.granted) {
+        setPhotoMessage('Allow photo library access in your device settings to add a photo.');
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        allowsMultipleSelection: false,
+        mediaTypes: ['images'],
+        preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+        quality: 0.8,
+      });
+      if (result.canceled || result.assets.length === 0) return;
+      const asset = result.assets[0]!;
+      const mimeType = asset.mimeType ?? guessPhotoMimeType(asset.uri);
+      if (!(POST_PHOTO_MIME_TYPES as readonly string[]).includes(mimeType)) {
+        setPhotoMessage('Choose a JPEG, PNG, or WebP photo.');
+        return;
+      }
+      if (typeof asset.fileSize === 'number' && asset.fileSize > POST_PHOTO_MAX_BYTES) {
+        setPhotoMessage('Photos must be 5 MB or smaller. Choose a smaller photo.');
+        return;
+      }
+      setPhotoSelection({ uri: asset.uri, mimeType });
+      setUploadedPhotoPath(null);
+      setSubmitFailure(null);
+    } catch {
+      setPhotoMessage('That photo could not be opened. Try another photo.');
+    }
   }, []);
 
   const handleSubmit = useCallback(async () => {
@@ -559,9 +615,21 @@ export function FeedScreen({
     }
 
     try {
-      const result = preparedDraft.kind === 'text'
-        ? await repository.createPost({ body: preparedDraft.body, idempotencyKey })
-        : await repository.createPoll({ prompt: preparedDraft.body, options: preparedDraft.options, idempotencyKey });
+      let result;
+      if (preparedDraft.kind === 'poll') {
+        result = await repository.createPoll({ prompt: preparedDraft.body, options: preparedDraft.options, idempotencyKey });
+      } else if (photoSelection) {
+        // Upload once; a retry after a failed post reuses the stored object path.
+        const storagePath = uploadedPhotoPath ?? await repository.uploadPostPhoto({
+          localUri: photoSelection.uri,
+          mimeType: photoSelection.mimeType,
+        });
+        if (!isMounted.current) return;
+        setUploadedPhotoPath(storagePath);
+        result = await repository.createPhotoPost({ body: preparedDraft.body, storagePath, idempotencyKey });
+      } else {
+        result = await repository.createPost({ body: preparedDraft.body, idempotencyKey });
+      }
       if (!isMounted.current) return;
       setLastSubmission({
         id: result.postId,
@@ -572,6 +640,7 @@ export function FeedScreen({
       });
       setSubmissionStatusUnavailable(false);
       setSubmitFailure(null);
+      clearPhoto();
       setComposerVisible(false);
       const emptyDraft = createEmptyPostComposerDraft();
       composerDraftRef.current = emptyDraft;
@@ -588,7 +657,7 @@ export function FeedScreen({
       submitInFlight.current = false;
       if (isMounted.current) setIsSubmitting(false);
     }
-  }, [removeSavedDraft, refreshFeed, repository, writeDraft]);
+  }, [clearPhoto, photoSelection, uploadedPhotoPath, removeSavedDraft, refreshFeed, repository, writeDraft]);
 
 
   const startComposer = () => {
@@ -616,7 +685,7 @@ export function FeedScreen({
       <View style={styles.createCard}>
         <View style={styles.createCopy}>
           <Text style={styles.createTitle}>Share a thought</Text>
-          <Text style={styles.createSubtitle}>{backendMode === 'demo' ? 'Text and polls appear in your local demo.' : 'Text and polls only. New posts stay private while pending.'}</Text>
+          <Text style={styles.createSubtitle}>{process.env.EXPO_PUBLIC_BACKEND_MODE !== 'supabase' && backendMode === 'demo' ? 'Text and polls appear in your local test feed.' : 'Text, photos and polls. New posts stay private while pending.'}</Text>
         </View>
         <Button
           accessibilityLabel="Create a text post or poll"
@@ -660,7 +729,7 @@ export function FeedScreen({
       <View style={styles.contentFilterSection}>
         <View style={styles.filterHeadingRow}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>Browse posts</Text>
-          <Text style={styles.filterNote}>No public replies</Text>
+          <Text style={styles.filterNote}>Replies on approved posts</Text>
         </View>
         <View style={styles.filterRow}>
           <FeedFilterChip label="All posts" selected={contentFilter === 'all'} onPress={() => setContentFilter('all')} />
@@ -697,6 +766,7 @@ export function FeedScreen({
               onVote={(postId, optionId) => void handleVote(postId, optionId)}
               post={post}
               reaction={reactions[post.id]}
+              repository={repository}
               vote={votes[post.id]}
             />
           )}
@@ -707,11 +777,16 @@ export function FeedScreen({
         isDemo={backendMode === 'demo'}
         campusLabel={campusLabel}
         draft={composerDraft}
-        interests={[...DEMO_INTERESTS]}
+        interests={[...INTEREST_OPTIONS]}
         isSubmitting={isSubmitting}
         onClose={() => setComposerVisible(false)}
         onDraftChange={updateDraft}
         onSubmit={() => void handleSubmit()}
+        canAttachPhoto={backendMode !== 'demo'}
+        onAttachPhoto={() => void handleAttachPhoto()}
+        onRemovePhoto={clearPhoto}
+        photo={photoSelection}
+        photoMessage={photoMessage}
         submissionError={submitFailure?.message ?? null}
         submissionRetryable={submitFailure?.retryable ?? false}
         visible={composerVisible}

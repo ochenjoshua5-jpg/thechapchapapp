@@ -34,6 +34,8 @@ type ProfileOverviewScreenProps = {
   onSettings: () => void;
   onNotifications: () => void;
   isDemoSession: boolean;
+  /** True when the notifications repository can report unread counts for this account. */
+  noticesEnabled?: boolean;
   unreadNotificationCount: number;
   onSignOut: () => void;
   signingOut?: boolean;
@@ -47,6 +49,7 @@ export function ProfileOverviewScreen({
   onSettings,
   onNotifications,
   isDemoSession,
+  noticesEnabled = isDemoSession,
   unreadNotificationCount,
   onSignOut,
   signingOut = false,
@@ -100,7 +103,7 @@ export function ProfileOverviewScreen({
 
           <Pressable
             accessibilityHint="Opens your private in-app notice list. Unread counts are visible only in your own space."
-            accessibilityLabel={`What's new${isDemoSession && unreadNotificationCount > 0 ? `, ${unreadNotificationCount} unread` : ''}`}
+            accessibilityLabel={`What's new${noticesEnabled && unreadNotificationCount > 0 ? `, ${unreadNotificationCount} unread` : ''}`}
             accessibilityRole="button"
             onPress={onNotifications}
             style={styles.notificationsCard}
@@ -112,10 +115,10 @@ export function ProfileOverviewScreen({
             <View style={styles.notificationsCopy}>
               <Text style={styles.notificationsTitle}>What’s new</Text>
               <Text style={styles.notificationsDescription}>
-                {isDemoSession ? 'Private notices saved on this device.' : 'In-app notices are not available for this account yet.'}
+                {noticesEnabled ? (isDemoSession ? 'Private notices saved on this device.' : 'Private in-app notices for your account.') : 'In-app notices are not available for this account yet.'}
               </Text>
             </View>
-            {isDemoSession && unreadNotificationCount > 0 ? (
+            {noticesEnabled && unreadNotificationCount > 0 ? (
               <View accessible accessibilityLabel={`${unreadNotificationCount} unread private notices`} style={styles.notificationsCount}>
                 <Text style={styles.notificationsCountText}>{unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}</Text>
               </View>

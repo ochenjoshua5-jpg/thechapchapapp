@@ -1,7 +1,7 @@
 {
   "name": "ChapChap",
   "short_name": "ChapChap",
-  "description": "ChapChap is a school community prototype for Naalya Schools. Demo content is synthetic.",
+  "description": "ChapChap is a school community app for Naalya Schools.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

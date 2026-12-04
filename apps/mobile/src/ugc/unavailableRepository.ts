@@ -5,6 +5,9 @@ import type {
   UgcActionResult,
   UgcAuthorSubmission,
   UgcReactionType,
+  UgcReplyCursor,
+  UgcReplyPage,
+  UgcReplyResult,
   UgcRepository,
   UgcWriteResult,
 } from '@/src/ugc/types';
@@ -40,6 +43,30 @@ export class UnavailableUgcRepository implements UgcRepository {
     optionId: string;
     idempotencyKey: string;
   }): Promise<UgcActionResult> {
+    throw ugcUnavailableFailure();
+  }
+
+  async listReplies(_postId: string, _cursor?: UgcReplyCursor | null, _limit?: number): Promise<UgcReplyPage> {
+    throw ugcUnavailableFailure();
+  }
+
+  async createReply(_input: { postId: string; body: string; idempotencyKey: string }): Promise<UgcReplyResult> {
+    throw ugcUnavailableFailure();
+  }
+
+  async deleteMyReply(_replyId: string): Promise<void> {
+    throw ugcUnavailableFailure();
+  }
+
+  async uploadPostPhoto(_input: { localUri: string; mimeType: string }): Promise<string> {
+    throw ugcUnavailableFailure();
+  }
+
+  async createPhotoPost(_input: { body: string; storagePath: string; idempotencyKey: string }): Promise<UgcWriteResult> {
+    throw ugcUnavailableFailure();
+  }
+
+  async getPostMediaUrl(_postId: string): Promise<string | null> {
     throw ugcUnavailableFailure();
   }
 }

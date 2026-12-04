@@ -175,7 +175,7 @@ export function NotificationsScreen({
         disabled: saving || loading,
       } : undefined}
       onBack={onBack}
-      subtitle={enabled ? (repository.mode === 'demo' ? 'Private, on-device demo notices' : 'Private in-app notices') : 'No real-account delivery is configured'}
+      subtitle={enabled ? (process.env.EXPO_PUBLIC_BACKEND_MODE !== 'supabase' && repository.mode === 'demo' ? 'Private, on-device test notices' : 'Private in-app notices') : 'No real-account delivery is configured'}
       title="What’s new"
       testID="notifications-screen"
     >

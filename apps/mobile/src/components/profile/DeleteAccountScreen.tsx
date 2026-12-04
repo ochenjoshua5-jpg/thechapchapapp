@@ -72,7 +72,7 @@ export function DeleteAccountScreen({ mode, repository, onBack, onDeleted }: Del
         <View style={styles.warningIcon}><AlertTriangle color={designTokens.colors.dangerStrong} size={22} /></View>
         <Text style={styles.warningTitle}>We’ll miss you.</Text>
         <Text style={styles.warningText}>
-          {mode === 'demo'
+          {process.env.EXPO_PUBLIC_BACKEND_MODE !== 'supabase' && mode === 'demo'
             ? 'This clears the local demo account from this device. It does not delete or change a Supabase account.'
             : 'This requests permanent deletion of the signed-in account. If the request fails, try again or contact the operator.'}
         </Text>
@@ -87,7 +87,7 @@ export function DeleteAccountScreen({ mode, repository, onBack, onDeleted }: Del
           </View>
         ))}
         <Text style={styles.scopeFootnote}>
-          {mode === 'demo'
+          {process.env.EXPO_PUBLIC_BACKEND_MODE !== 'supabase' && mode === 'demo'
             ? 'The sample catalogue itself stays in the app; it is not personal account data.'
             : 'Storage cleanup and account deletion must succeed before confirmation. Complete erasure of safety records and backups has not been verified.'}
         </Text>

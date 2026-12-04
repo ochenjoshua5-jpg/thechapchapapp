@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { UsersRound } from 'lucide-react-native';
 
 import { ConnectionFailure } from '@/src/connections/errors';
-import { connectionsRepository, safetyRepository } from '@/src/backend/runtime';
+import { chatRepository, connectionsRepository, safetyRepository } from '@/src/backend/runtime';
+import { ChatFailure } from '@/src/chat/errors';
+import type { ChatRepository } from '@/src/chat/types';
 import type {
   CommunityConnectionEntry,
   CommunityConnectionSnapshot,
@@ -22,6 +25,7 @@ import type { SafetyRepository, SafetyTarget } from '@/src/safety/types';
 type MukwanosScreenProps = {
   repository?: CommunityConnectionsRepository;
   safety?: SafetyRepository;
+  chat?: ChatRepository;
 };
 
 type Failure = { message: string; retryable: boolean; scope: 'load' | 'action' };
@@ -133,7 +137,9 @@ function CandidateRow({
   );
 }
 
-export function MukwanosScreen({ repository = connectionsRepository, safety = safetyRepository }: MukwanosScreenProps) {
+export function MukwanosScreen({ repository = connectionsRepository, safety = safetyRepository, chat = chatRepository }: MukwanosScreenProps) {
+  const router = useRouter();
+  const [openingChatUserId, setOpeningChatUserId] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState<CommunityConnectionSnapshot | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -175,6 +181,25 @@ export function MukwanosScreen({ repository = connectionsRepository, safety = sa
       requestSequence.current += 1;
     };
   }, [loadConnections]);
+
+  const openChat = useCallback(async (peerUserId: string) => {
+    setOpeningChatUserId(peerUserId);
+    setFailure(null);
+    try {
+      const conversationId = await chat.openConversation(peerUserId);
+      if (!isMounted.current) return;
+      router.push({ pathname: '/chats', params: { conversationId } });
+    } catch (error) {
+      if (!isMounted.current) return;
+      setFailure({
+        message: error instanceof ChatFailure ? error.message : 'Messages could not be opened. Try again.',
+        retryable: error instanceof ChatFailure ? error.retryable : true,
+        scope: 'action',
+      });
+    } finally {
+      if (isMounted.current) setOpeningChatUserId(null);
+    }
+  }, [chat, router]);
 
   const performAction = useCallback(async (action: PendingAction) => {
     if (pendingAction) return;
@@ -309,6 +334,17 @@ export function MukwanosScreen({ repository = connectionsRepository, safety = sa
             onReport={() => setReportTarget({ type: 'profile', id: entry.userId, label: entry.displayName })}
             subtitle={item.kind === 'accepted' ? 'Accepted community connection' : item.kind === 'incoming' ? 'Wants to connect as a community member' : 'Request sent · Waiting for a response'}
           >
+            {item.kind === 'accepted' && chat.mode === 'supabase' ? <View style={styles.inlineActions}>
+              <Button
+                accessibilityLabel={`Message ${entry.displayName}`}
+                loading={openingChatUserId === entry.userId}
+                onPress={() => void openChat(entry.userId)}
+                style={styles.inlineButton}
+                variant="secondary"
+              >
+                Message
+              </Button>
+            </View> : null}
             {item.kind === 'incoming' ? <View style={styles.inlineActions}>
               <Button accessibilityLabel={`Accept community request from ${entry.displayName}`} loading={pendingAction?.key === entry.requestId && pendingAction.kind === 'accept'} onPress={() => void performAction({ key: entry.requestId, kind: 'accept' })} style={styles.inlineButton}>Accept</Button>
               <Button accessibilityLabel={`Decline community request from ${entry.displayName}`} loading={pendingAction?.key === entry.requestId && pendingAction.kind === 'reject'} onPress={() => void performAction({ key: entry.requestId, kind: 'reject' })} variant="ghost" style={styles.inlineButton}>Decline</Button>

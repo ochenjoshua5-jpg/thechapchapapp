@@ -288,7 +288,26 @@ export class DemoChatRepository implements ChatRepository {
         displayName: authorized.displayName,
         campusLabel: authorized.campusLabel,
         messages: threadMessages(authorized.conversationId, authorized.messages, state),
+        olderCursor: null,
       };
+    });
+  }
+
+  /** Demo threads are fixed fixtures; there is no older history to page. */
+  async loadOlderMessages(_conversationId: string, _before: { createdAt: string; id: string }): Promise<{ messages: ChatMessage[]; nextCursor: null }> {
+    return { messages: [], nextCursor: null };
+  }
+
+  async openConversation(peerUserId: string): Promise<string> {
+    return this.runExclusive(async () => {
+      const actorUserId = await requireDemoActor(this.storage);
+      const connections = await this.connectionsRepository.getConnections();
+      const accepted = connections.accepted.some((entry) => entry.userId === peerUserId);
+      const fixture = DEMO_CHAT_FIXTURES.find((item) => item.peerUserId === peerUserId);
+      if (!accepted || !fixture) throw new ChatFailure('FORBIDDEN', 'Messaging is available only with accepted community connections.');
+      const blockedUserIds = await getDemoBlockedUserIds(this.storage);
+      requireAuthorizedFixture(fixture, actorUserId, connections, blockedUserIds);
+      return fixture.conversationId;
     });
   }
 

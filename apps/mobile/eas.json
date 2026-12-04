@@ -27,6 +27,9 @@
       "developmentClient": false,
       "android": {
         "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_BACKEND_MODE": "supabase"
       }
     }
   }

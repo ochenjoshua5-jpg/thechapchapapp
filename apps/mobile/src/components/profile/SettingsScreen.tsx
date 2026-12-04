@@ -1,6 +1,8 @@
 import { Bell, ChevronRight, ShieldCheck, Trash2, UserRound } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { SAFETY_CONTACT_EMAIL } from '@/src/safety/contactEmail';
+
 import { Button } from '@/src/components/Button';
 import {
   ChoiceButton,
@@ -125,6 +127,11 @@ export function SettingsScreen({
             </View>
             <ChevronRight color={designTokens.colors.mutedStrong} size={20} />
           </Pressable>
+          <View accessibilityLabel="Safety contact" style={styles.safetyContact} testID="settings-safety-contact">
+            <Text style={styles.mutedText}>
+              {SAFETY_CONTACT_EMAIL ? `Safety contact: ${SAFETY_CONTACT_EMAIL}` : 'A safety contact email has not been configured yet. Use the Safety Centre to report content.'}
+            </Text>
+          </View>
 
           <SectionHeading title="In-app notifications" detail="Choose the in-app updates you would like to receive. Background delivery is not available." />
           <SurfaceCard style={styles.sectionCard}>
@@ -225,6 +232,10 @@ const styles = StyleSheet.create({
   },
   sectionCard: {
     gap: designTokens.spacing.md,
+  },
+  safetyContact: {
+    paddingHorizontal: 16,
+    paddingBottom: 12,
   },
   safetyRow: {
     alignItems: 'center',

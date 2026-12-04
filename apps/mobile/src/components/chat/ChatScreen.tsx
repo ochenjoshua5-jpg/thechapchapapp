@@ -15,8 +15,10 @@ import { LoadingIndicator } from '@/src/components/LoadingIndicator';
 type ChatScreenProps = {
   mode: AuthMode;
   isDemoSession: boolean;
+  currentUserId?: string | null;
   repository: ChatRepository;
   refreshKey?: number;
+  initialConversationId?: string | null;
   isFocused?: boolean;
   onOpenConnections?: () => void;
 };
@@ -40,12 +42,17 @@ function ChatFilterChip({ label, selected, onPress }: { label: string; selected:
 export function ChatScreen({
   mode,
   isDemoSession,
+  currentUserId = null,
   repository,
   refreshKey = 0,
+  initialConversationId = null,
   isFocused = true,
   onOpenConnections,
 }: ChatScreenProps) {
-  const canOpenChat = mode === 'demo' && isDemoSession && repository.mode === 'demo';
+  // Demo sessions need the demo repository; real accounts need the Supabase repository.
+  // Anything else (disabled repository, mismatched mode) stays closed.
+  const canOpenChat = (mode === 'demo' && isDemoSession && repository.mode === 'demo')
+    || (mode !== 'demo' && !isDemoSession && repository.mode === 'supabase' && currentUserId !== null);
   const [conversations, setConversations] = useState<ChatConversationSummary[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(canOpenChat);
@@ -73,7 +80,11 @@ export function ChatScreen({
       const loaded = await repository.listConversations();
       if (requestSequence.current !== request) return;
       setConversations(loaded);
-      setActiveConversationId((current) => current && !loaded.some((item) => item.conversationId === current) ? null : current);
+      setActiveConversationId((current) => {
+        if (current && !loaded.some((item) => item.conversationId === current)) return null;
+        if (!current && initialConversationId && loaded.some((item) => item.conversationId === initialConversationId)) return initialConversationId;
+        return current;
+      });
     } catch (error) {
       if (requestSequence.current !== request) return;
       setFailure(error instanceof ChatFailure
@@ -85,7 +96,7 @@ export function ChatScreen({
         setIsRefreshing(false);
       }
     }
-  }, [canOpenChat, repository]);
+  }, [canOpenChat, initialConversationId, repository]);
 
   useEffect(() => {
     if (!canOpenChat) return undefined;
@@ -136,6 +147,7 @@ export function ChatScreen({
       ) : activeConversationId ? (
         <ChatConversationView
           conversationId={activeConversationId}
+          currentUserId={currentUserId}
           key={activeConversationId}
           onAccessRevoked={closeUnavailableConversation}
           onBack={() => {

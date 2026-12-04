@@ -16,6 +16,6 @@ select throws_ok($$select public.save_my_onboarding_step('age-consent', '{"campu
 select lives_ok($$select public.save_my_onboarding_step('welcome', '{"consent_state":"accepted","consent_version":"chapchap-onboarding-notice-v1"}'::jsonb)$$, 'owner accepts the versioned notice');
 select lives_ok($$select public.complete_my_onboarding()$$, 'owner completes onboarding without a campus');
 select is((select verification_status from public.profiles), 'pending', 'onboarding does not verify eligibility');
-select throws_ok($$select public.get_campus_feed()$$, '42501', null, 'campus-dependent feed remains fail-closed without campus');
+select lives_ok($$select public.get_campus_feed()$$, 'campus-less onboarding user reads the shared open-community feed');
 select * from finish();
 rollback;
