@@ -94,22 +94,6 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
     }
   };
 
-  const requestReset = async () => {
-    setFormError(null);
-    setAuthError(null);
-    setInfoMessage(null);
-    const emailError = validateEmail(email);
-    if (emailError) { setFormError(emailError); return; }
-    setSubmitting(true);
-    try {
-      await auth.requestPasswordReset(email.trim().toLowerCase());
-      setInfoMessage('If an account exists for that email, check your inbox for a reset link.');
-    } catch (error) {
-      const mapped = error instanceof AuthFailure ? error : new AuthFailure('UNKNOWN', getSafeErrorMessage(error));
-      setAuthError(mapped);
-    } finally { setSubmitting(false); }
-  };
-
   const continueAsDemo = async () => {
     setFormError(null);
     setAuthError(null);
@@ -187,11 +171,7 @@ export function EmailAuthScreen({ mode }: EmailAuthScreenProps) {
           </Pressable>
         </View>
 
-        {isSignUp ? <Text style={styles.subheading}>Choose a unique password of at least 8 characters.</Text> : (
-          <Pressable accessibilityRole="button" accessibilityState={{ disabled: !emailAvailable || submitting }} disabled={!emailAvailable || submitting} onPress={() => void requestReset()} style={styles.linkButton}>
-            <Text style={styles.linkText}>Forgot password? Send reset link</Text>
-          </Pressable>
-        )}
+        {isSignUp ? <Text style={styles.subheading}>Choose a unique password of at least 8 characters.</Text> : null}
 
         {isSignUp ? (
           <TextField

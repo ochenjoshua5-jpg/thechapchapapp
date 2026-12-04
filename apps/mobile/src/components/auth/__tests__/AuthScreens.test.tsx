@@ -104,15 +104,12 @@ describe('auth/onboarding screens', () => {
 
     expect(submit.props.accessibilityState).toMatchObject({ disabled: true });
   });
-  it('sends a password reset without revealing whether the account exists', async () => {
-    const reset = jest.fn().mockResolvedValue(undefined);
-    const { getByLabelText, getByRole, findByText } = await renderWithAuth(
-      <EmailAuthScreen mode="sign-in" />, makeRepository({ mode: 'supabase', requestPasswordReset: reset }),
+  it('does not offer a password reset button while reset email is unavailable', async () => {
+    const screen = await renderWithAuth(
+      <EmailAuthScreen mode="sign-in" />, makeRepository({ mode: 'supabase' }),
     );
-    await fireEvent.changeText(getByLabelText('Email address'), ' PERSON@example.test ');
-    await fireEvent.press(getByRole('button', { name: 'Forgot password? Send reset link' }));
-    expect(reset).toHaveBeenCalledWith('person@example.test');
-    expect(await findByText('If an account exists for that email, check your inbox for a reset link.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Forgot password? Send reset link' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
   });
 
   it('keeps demo entry hidden for Supabase even when demo availability is set', async () => {
