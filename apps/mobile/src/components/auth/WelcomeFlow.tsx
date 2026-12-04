@@ -26,8 +26,6 @@ export function WelcomeFlow() {
   return (
     <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.safeArea}>
       <StatusBar style="light" />
-      <View pointerEvents="none" style={styles.glowLarge} />
-      <View pointerEvents="none" style={styles.glowSmall} />
       <View style={styles.container}>
         <View style={styles.hero}>
           <BrandMark />
@@ -62,24 +60,6 @@ const styles = StyleSheet.create({
     backgroundColor: designTokens.provisional.colors.authCanvas,
     flex: 1,
     overflow: 'hidden',
-  },
-  glowLarge: {
-    backgroundColor: designTokens.colors.primaryGlow,
-    borderRadius: designTokens.radii.pill,
-    height: 460,
-    left: '4%',
-    position: 'absolute',
-    top: '10%',
-    width: 460,
-  },
-  glowSmall: {
-    backgroundColor: designTokens.colors.tealGlow,
-    borderRadius: designTokens.radii.pill,
-    height: 200,
-    position: 'absolute',
-    right: -110,
-    top: '33%',
-    width: 220,
   },
   container: {
     flex: 1,

@@ -1,19 +1,19 @@
 /**
  * Shared design tokens for surfaces, typography, controls, and motion.
- * Spacing follows a 4 dp rhythm; semantic states and visual assets live here
+ * Spacing follows the shared layout scale; semantic states and visual assets live here
  * so screen-level styles stay consistent and reduced-motion friendly.
  */
 const spacing = {
   none: 0,
-  xxs: 2,
-  xs: 4,
+  xxs: 8,
+  xs: 8,
   sm: 8,
   md: 12,
   lg: 16,
-  xl: 20,
+  xl: 24,
   xxl: 24,
   xxxl: 32,
-  xxxxl: 40,
+  xxxxl: 48,
   xxxxxl: 48,
 } as const;
 
@@ -27,7 +27,7 @@ const radii = {
 
 const colors = {
   // Brand and neutral foundation.
-  primary: '#7957FF',
+  primary: '#5635B5',
   primaryHover: '#6B4FE5',
   primaryPressed: '#6144D8',
   primaryStrong: '#7049D8',
@@ -93,7 +93,7 @@ const colors = {
   scrim: 'rgba(21, 19, 41, 0.48)',
   shadow: '#271C4C',
   shadowTint: 'rgba(21, 19, 41, 0.07)',
-  glassSurface: 'rgba(255, 255, 255, 0.78)',
+  glassSurface: '#FFFFFF',
   glassHighlight: 'rgba(255, 255, 255, 0.44)',
   glassBorder: 'rgba(255, 255, 255, 0.72)',
   glassMuted: 'rgba(255, 255, 255, 0.28)',
@@ -121,7 +121,7 @@ const colors = {
 const motion = {
   duration: {
     fast: 100,
-    standard: 200,
+    standard: 150,
     slow: 300,
     shimmer: 1200,
   },
@@ -184,28 +184,29 @@ export const designTokens = {
   radii,
   radius: { control: radii.control, pill: radii.pill },
   typography: {
-    displayFamilyTarget: 'Manrope',
-    uiFamilyTarget: 'Inter',
-    size: { caption: 12, body: 16, title: 20, display: 28 },
+    displayFamilyTarget: 'system',
+    uiFamilyTarget: 'system',
+    size: { caption: 12, secondary: 14, body: 16, title: 24, display: 24 },
+    weights: { regular: '400', semibold: '600' },
     button: 16,
     body: 16,
     bodyLineHeight: 22,
-    screenTitle: 22,
+    screenTitle: 24,
     screenTitleLineHeight: 28,
-    sectionTitle: 20,
-    pill: 13,
+    sectionTitle: 16,
+    pill: 14,
   },
   motion,
   elevation: {
-    subtle: 1,
-    card: 2,
-    toast: 3,
+    subtle: 0,
+    card: 0,
+    toast: 0,
     offsetSmall: { width: 0, height: 2 },
     offsetMedium: { width: 0, height: 4 },
     offsetLarge: { width: 0, height: 6 },
-    shadowOpacitySubtle: 0.05,
-    shadowOpacitySoft: 0.08,
-    shadowOpacityRaised: 0.16,
+    shadowOpacitySubtle: 0,
+    shadowOpacitySoft: 0,
+    shadowOpacityRaised: 0,
     shadowRadiusSmall: 5,
     shadowRadiusMedium: 9,
     shadowRadiusCard: 12,
@@ -223,7 +224,7 @@ export const designTokens = {
       navigationInactive: colors.muted,
       inputDefault: colors.primarySoft,
       disabled: colors.disabledSurface,
-      error: '#FF7185',
+      error: colors.danger,
       divider: colors.border,
       toastBackground: colors.toastBackground,
       white: colors.surface,

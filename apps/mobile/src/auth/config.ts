@@ -148,7 +148,7 @@ export function resolveAuthConfiguration(environment: AuthEnvironment): AuthConf
     : null;
 
   if (requestedMode === 'demo') {
-    if (fixtureEnabled || environment.allowPreviewDemo === 'true') {
+    if (fixtureEnabled) {
       return {
         mode: 'demo',
         demoLoginAvailable: true,

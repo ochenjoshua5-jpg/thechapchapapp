@@ -108,6 +108,15 @@ describe('Discover safe community groups', () => {
     expect(queryByText('Ari')).toBeNull();
   });
 
+  it('does not show illustrative campus moments on a non-demo backend', async () => {
+    const demoRepository = new DemoBackendRepository(new MemoryStorage());
+    const repository = wrapDemoRepository(demoRepository, { mode: 'supabase' });
+    const { findByText, queryByText } = await renderScreen(repository);
+    expect(await findByText('Study Sprint Circle')).toBeTruthy();
+    expect(queryByText('Campus moments')).toBeNull();
+    expect(queryByText('Sample ideas only — not live posts or event listings.')).toBeNull();
+  });
+
   it('filters groups by campus and interest', async () => {
     const repository = new DemoBackendRepository(new MemoryStorage());
     const { findByText, getByRole, getByText, queryByText } = await renderScreen(repository);

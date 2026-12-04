@@ -516,7 +516,7 @@ export function DiscoverScreen({ repository = backendRepository, safety = safety
               </View>
             ) : null}
 
-            <CampusMoments />
+            {repository.mode === 'demo' ? <CampusMoments /> : null}
           </View>
         ) : undefined}
       />

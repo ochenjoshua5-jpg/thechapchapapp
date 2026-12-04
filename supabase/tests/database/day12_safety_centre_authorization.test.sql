@@ -54,7 +54,8 @@ on conflict (post_id, position) do nothing;
 insert into public.interest_groups (
   id, title, summary, campus_slug, interest_slugs, created_by_user_id, moderation_status
 ) values
-  ('day12-authored-group', 'Day12 authored group', 'Synthetic moderated group fixture.', 'bweyogerere', array['reading'], '00000000-0000-4000-8000-000000000103', 'approved')
+  ('day12-authored-group', 'Day12 authored group', 'Synthetic moderated group fixture.', 'bweyogerere', array['reading'], '00000000-0000-4000-8000-000000000103', 'approved'),
+  ('bweyogerere-weekend-football', 'Synthetic curated group', 'Test-only curated group fixture.', 'bweyogerere', array['football'], null, 'approved')
 on conflict (id) do nothing;
 
 insert into public.community_connection_requests (

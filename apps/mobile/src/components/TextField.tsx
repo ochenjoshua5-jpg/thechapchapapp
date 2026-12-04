@@ -72,6 +72,8 @@ const styles = StyleSheet.create({
   },
   label: {
     color: designTokens.provisional.colors.foreground,
+    fontSize: designTokens.typography.size.secondary,
+    fontWeight: designTokens.typography.weights.semibold,
   },
   input: {
     backgroundColor: designTokens.verified.colors.inputDefault,
@@ -80,6 +82,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     color: designTokens.provisional.colors.foreground,
     minHeight: designTokens.verified.dimensions.textFieldHeight,
+    fontSize: designTokens.typography.size.body,
     paddingHorizontal: designTokens.spacing.md,
     paddingVertical: designTokens.spacing.sm,
   },

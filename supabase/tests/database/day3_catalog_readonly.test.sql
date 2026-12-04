@@ -2,7 +2,26 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(10);
+-- Synthetic catalog rows are test-local and rolled back, not production seed data.
+insert into public.community_groups (id, title, summary, campus_slug, interest_slugs) values
+  ('bweyogerere-study-sprint', 'Study Sprint Circle', 'A friendly space for quiet study goals and sharing reading tips.', 'bweyogerere', array['study-skills', 'reading']),
+  ('bweyogerere-weekend-football', 'Weekend Football', 'Talk formations, favorite teams, and the next friendly match.', 'bweyogerere', array['football']),
+  ('namugongo-creative-corner', 'Creative Corner', 'Share small art ideas, playlists, and creative prompts.', 'namugongo', array['art', 'music']),
+  ('namugongo-board-games', 'Board Game Break', 'Swap easy-to-learn game ideas for a relaxed break.', 'namugongo', array['board-games']),
+  ('lugazi-green-steps', 'Green Steps Club', 'Collect simple ideas for caring for nearby shared spaces.', 'lugazi', array['environment', 'art']),
+  ('lugazi-code-and-create', 'Code & Create', 'Beginner-friendly coding puzzles and project sketches.', 'lugazi', array['coding', 'study-skills'])
+on conflict (id) do nothing;
+
+insert into public.community_members (id, display_name, campus_slug, interest_slugs, group_ids) values
+  ('member-ari', 'Ari', 'bweyogerere', array['reading', 'coding'], array['bweyogerere-study-sprint']),
+  ('member-kito', 'Kito', 'bweyogerere', array['football', 'music'], array['bweyogerere-weekend-football']),
+  ('member-lumi', 'Lumi', 'namugongo', array['art', 'music'], array['namugongo-creative-corner']),
+  ('member-nia', 'Nia', 'namugongo', array['reading', 'board-games'], array['namugongo-board-games']),
+  ('member-ayo', 'Ayo', 'lugazi', array['environment', 'art'], array['lugazi-green-steps']),
+  ('member-zuri', 'Zuri', 'lugazi', array['coding', 'study-skills'], array['lugazi-code-and-create'])
+on conflict (id) do nothing;
+
+select plan(12);
 
 set local role anon;
 select is((select count(*)::int from public.campuses), 3, 'anonymous clients can read the campus catalogue');

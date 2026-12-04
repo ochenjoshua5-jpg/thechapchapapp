@@ -16,7 +16,7 @@ class SecureLimitStorage implements KeyValueStorage {
   async removeItem(key: string) { this.values.delete(key); }
 }
 
-const environment = { isDevelopmentBuild: false, platform: 'android' as const, backendMode: 'demo', allowPreviewDemo: 'true' };
+const environment = { isDevelopmentBuild: true, platform: 'android' as const, backendMode: 'demo', allowPreviewDemo: 'true' };
 const id = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
 describe('native app data storage integration', () => {
@@ -60,21 +60,11 @@ describe('native app data storage integration', () => {
     expect(await runtime.ugcRepository.getMySubmissions()).toEqual([]);
   });
 
-  it('uses the resolved release configuration even when the global development flag is false', async () => {
-    const globals = globalThis as typeof globalThis & { __DEV__: boolean };
-    const previous = globals.__DEV__;
-    globals.__DEV__ = false;
-    try {
-      const secure = new SecureLimitStorage();
-      const blocked = createRuntimeRepositories({ ...environment, allowPreviewDemo: undefined }, secure, appDataStorage);
-      expect(blocked.authRepository.mode).toBe('unavailable');
-      const preview = createRuntimeRepositories(environment, secure, appDataStorage);
-      expect(preview.authRepository.demoLoginAvailable).toBe(true);
-      await expect(preview.authRepository.signInWithDemo()).resolves.toMatchObject({ isDemo: true });
-      await preview.authRepository.signOut();
-    } finally {
-      globals.__DEV__ = previous;
-    }
+  it('rejects the preview flag in a release configuration', async () => {
+    const secure = new SecureLimitStorage();
+    const blocked = createRuntimeRepositories({ ...environment, isDevelopmentBuild: false }, secure, appDataStorage);
+    expect(blocked.authRepository.mode).toBe('unavailable');
+    expect(blocked.authRepository.demoLoginAvailable).toBe(false);
   });
 
   it('deletes both secure session and app data on account deletion', async () => {

@@ -66,6 +66,9 @@ jobs:
           cache: npm
           cache-dependency-path: apps/mobile/package-lock.json
 
+      - name: Scan tracked text for credential patterns
+        run: python3 scripts/scan-tracked-secrets.py
+
       - name: Install mobile dependencies
         working-directory: apps/mobile
         run: npm ci
@@ -93,7 +96,21 @@ jobs:
         run: npx --yes supabase@3.4.0 db reset
 
       - name: Run pgTAP authorization tests
-        run: npx --yes supabase@3.4.0 test db
+        shell: bash
+        run: |
+          set -o pipefail
+          set +e
+          npx --yes supabase@3.4.0 test db 2>&1 | tee "$RUNNER_TEMP/pgtap-output.txt"
+          result=${PIPESTATUS[0]}
+          set -e
+          if [ "$result" -ne 0 ]; then
+            echo "::error::pgTAP failed; diagnostic lines follow (local synthetic test database only)."
+            while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              echo "::error::$line"
+            done < <(grep -E 'not ok|Failed test|Failed [0-9]+/|Parse errors|Test Summary Report|ERROR:' "$RUNNER_TEMP/pgtap-output.txt" | tail -40 || true)
+          fi
+          exit "$result"
 
       - name: Stop local Supabase stack
         if: always()
