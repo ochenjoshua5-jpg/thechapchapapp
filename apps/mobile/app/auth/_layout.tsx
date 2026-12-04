@@ -1,4 +1,4 @@
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, Stack, usePathname } from 'expo-router';
 
 import { resolveAuthRoute, useAuth } from '@/src/auth/AuthProvider';
 import { AuthLoadingView } from '@/src/components/auth/AuthLoadingView';
@@ -6,7 +6,10 @@ import { designTokens } from '@/src/theme/tokens';
 
 export default function AuthLayoutRoute() {
   const { status } = useAuth();
-  const routeDecision = resolveAuthRoute(status);
+  const pathname = usePathname();
+  // A reset link signs the user in briefly. Keep them on the set-password screen instead of sending them home.
+  const isPasswordReset = pathname === '/auth/new-password';
+  const routeDecision = isPasswordReset && status !== 'loading' ? 'allow' : resolveAuthRoute(status);
 
   if (routeDecision === 'loading') {
     return <AuthLoadingView />;
@@ -25,6 +28,7 @@ export default function AuthLayoutRoute() {
       <Stack.Screen name="method" />
       <Stack.Screen name="sign-in" />
       <Stack.Screen name="sign-up" />
+      <Stack.Screen name="new-password" />
     </Stack>
   );
 }

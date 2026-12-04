@@ -1,8 +1,9 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
+import { Platform } from 'react-native';
 
 import { mapAuthError, safeAuthFailure } from '@/src/auth/errors';
 import type { KeyValueStorage } from '@/src/auth/storage';
-import type { AuthRepository, AuthSession, OwnProfile, SignUpResult } from '@/src/auth/types';
+import { AuthFailure, type AuthRepository, type AuthSession, type OwnProfile, type SignUpResult } from '@/src/auth/types';
 
 function toAppSession(session: Session | null): AuthSession | null {
   return session ? { userId: session.user.id, isDemo: false } : null;
@@ -12,7 +13,8 @@ export function createLocalSupabaseClient(url: string, clientKey: string, storag
   return createClient(url, clientKey, {
     auth: {
       autoRefreshToken: true,
-      detectSessionInUrl: false,
+      // Web only: confirmation and reset links from email arrive with a PKCE code in the URL.
+      detectSessionInUrl: Platform.OS === 'web',
       flowType: 'pkce',
       persistSession: true,
       storage,
@@ -103,9 +105,23 @@ export class LocalSupabaseAuthRepository implements AuthRepository {
   }
 
   async requestPasswordReset(email: string): Promise<void> {
+    const redirectTo = Platform.OS === 'web' && typeof window !== 'undefined'
+      ? `${window.location.origin}/auth/new-password`
+      : undefined;
     try {
-      const { error } = await this.client.auth.resetPasswordForEmail(email);
+      const { error } = await this.client.auth.resetPasswordForEmail(email, { redirectTo });
       if (error) throw error;
+    } catch (error) {
+      throw mapAuthError(error, 'reset');
+    }
+  }
+
+  async updatePassword(password: string): Promise<void> {
+    try {
+      const { error } = await this.client.auth.updateUser({ password });
+      if (error) {
+        throw new AuthFailure('UNKNOWN', "We couldn't update your password. Request a new reset link and try again.");
+      }
     } catch (error) {
       throw mapAuthError(error, 'reset');
     }
