@@ -165,7 +165,7 @@ export function PostComposerSheet({
                   {draft.kind === null ? 'Drop something' : draft.kind === 'poll' ? 'Create a poll' : 'Create a text post'}
                 </Text>
                 <Text style={styles.subtitle}>
-                  {draft.kind === null ? 'Choose a format that is available now.' : isDemo ? 'Your post appears in this device’s demo feed.' : 'Your submission stays private while it is pending review.'}
+                  {draft.kind === null ? 'Choose a format that is available now.' : __DEV__ && isDemo ? 'Your post appears in this device’s demo feed.' : 'Your submission stays private while it is pending review.'}
                 </Text>
               </View>
               <Pressable
@@ -335,9 +335,9 @@ export function PostComposerSheet({
                   </Pressable>
 
                   <View style={styles.moderationNotice}>
-                    <Text style={styles.moderationTitle}>{isDemo ? 'Local demo' : 'Review before public visibility'}</Text>
+                    <Text style={styles.moderationTitle}>{__DEV__ && isDemo ? 'Local demo' : 'Review before public visibility'}</Text>
                     <Text style={styles.moderationText}>
-                      {isDemo ? 'Posts are visible only in this device’s synthetic demo.' : draft.kind === 'poll'
+                      {__DEV__ && isDemo ? 'Posts are visible only in this device’s synthetic demo.' : draft.kind === 'poll'
                         ? 'Polls remain private until they are approved. Votes and totals are not shown while pending.'
                         : 'Text posts remain private until they are approved.'}
                     </Text>

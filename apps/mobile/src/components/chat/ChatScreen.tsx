@@ -7,10 +7,15 @@ import { ChatFailure } from '@/src/chat/errors';
 import type { ChatConversationSummary, ChatRepository } from '@/src/chat/types';
 import { AppShell } from '@/src/components/AppShell';
 import { Button } from '@/src/components/Button';
-import { ChatConversationView } from '@/src/components/chat/ChatConversationView';
 import { ChatListRow } from '@/src/components/chat/ChatListRow';
 import { designTokens } from '@/src/theme/tokens';
 import { LoadingIndicator } from '@/src/components/LoadingIndicator';
+
+// Conversation UI is available only to development fixtures; live chat stays disabled.
+const ChatConversationView = __DEV__
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  ? (require('@/src/components/chat/ChatConversationView') as typeof import('@/src/components/chat/ChatConversationView')).ChatConversationView
+  : null;
 
 type ChatScreenProps = {
   mode: AuthMode;
@@ -133,7 +138,7 @@ export function ChatScreen({
           <Text style={styles.disabledCopy}>Messaging is not available for this account yet. Conversations are limited to people you have accepted in Mukwanos.</Text>
           <Text style={styles.disabledFootnote}>You can’t start conversations with people you haven’t accepted.</Text>
         </View>
-      ) : activeConversationId ? (
+      ) : activeConversationId && ChatConversationView ? (
         <ChatConversationView
           conversationId={activeConversationId}
           key={activeConversationId}
