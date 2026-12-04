@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../dist');
-const markers = [/Preview Demo Mode/i, /Demo[A-Za-z]*Repository/, /DEMO_[A-Z0-9_]{3,}/, /demoRuntime/, /synthetic/i, /sample catalogue/i, /sample choice/i, /local demo/i, /test feed/i, /demo notices/i, /on-device demo/i, /this demo/i, /demo content/i, /demo-ugc-v1/, /demo-notice-/, /00000000-0000-4000-8000-0000000000[0-9a-f]{2}/, /synthetic account/i, /demoData/, /fixture/i];
+const markers = [/Preview Demo Mode/i, /Demo[A-Za-z]*Repository/, /DEMO_[A-Z0-9_]{3,}/, /demoRuntime/, /synthetic/i, /sample catalogue/i, /sample choice/i, /local demo/i, /test feed/i, /demo notices/i, /on-device demo/i, /this demo/i, /demo content/i, /demo-ugc-v1/, /demo-notice-/, /00000000-0000-4000-8000-0000000000[0-9a-f]{2}/, /synthetic account/i, /demoData/, /fixture/i, /local demo/i, /synthetic demo/i, /sample ideas only/i, /Study Sprint Circle/i, /DemoAuthRepository/, /DemoBackendRepository/, /DemoOnboardingRepository/, /DemoConnectionsRepository/, /DemoChatRepository/, /DemoSafetyRepository/, /DemoNotificationsRepository/, /DEMO_SESSION_KEY/];
 let files = 0, jsFiles = 0, hits = 0;
 function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

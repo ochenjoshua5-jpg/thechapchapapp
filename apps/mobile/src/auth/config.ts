@@ -209,7 +209,7 @@ export function resolveAuthConfiguration(environment: AuthEnvironment): AuthConf
     demoLoginAvailable: false,
     canSignUp: false,
     configurationNotice: localModeNotice
-      ?? 'Sign-in is not configured for this build. Start local Supabase for development.',
+      ?? 'Sign-in is not configured. Please try again later.',
   };
 }
 

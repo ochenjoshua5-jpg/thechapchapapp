@@ -201,7 +201,7 @@ describe('FeedScreen', () => {
     const { findByRole, getByRole, queryByText, findByText, getByText } = await renderFeed(repository);
 
     await findByText('A post about campus life.');
-    expect(queryByText('Text and polls appear in your local test feed.')).toBeTruthy();
+    expect(queryByText('Text and polls appear in your local demo.')).toBeTruthy();
     await fireEvent.press(getByRole('button', { name: 'Polls' }));
     expect(queryByText('A post about campus life.')).toBeNull();
     expect(getByRole('radio', { name: 'Vote for Mathematics' })).toBeTruthy();

@@ -214,7 +214,7 @@ const campusMomentIdeas: readonly Moment[] = [
 ];
 
 export function CampusMoments() {
-  return (
+  return __DEV__ ? (
     <View style={styles.momentsSection}>
       <View style={styles.momentsHeading}>
         <View style={styles.momentsTitleGroup}>
@@ -251,7 +251,7 @@ export function CampusMoments() {
         ))}
       </ScrollView>
     </View>
-  );
+  ) : null;
 }
 
 export function DiscoverGroupSkeleton({ columns }: { columns: 1 | 2 }) {
